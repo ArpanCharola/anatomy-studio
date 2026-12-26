@@ -117,6 +117,21 @@ function watchPhone(listener: () => void) {
 
 interface Tick { key: string; at: number; text: string; rank: number }
 
+// Keep the viewer's orbit shortcuts out of the two segmented controls.
+function stepChoice(event: KeyboardEvent<HTMLDivElement>) {
+  const { target, key } = event;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !(target instanceof HTMLButtonElement)) return;
+  if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
+  const group = target.closest('.section-ways, .section-types');
+  if (!group) return;
+  event.preventDefault();
+  const buttons = [...group.querySelectorAll('button')];
+  const index = buttons.indexOf(target) + (key === 'ArrowRight' ? 1 : -1);
+  const next = buttons[(index + buttons.length) % buttons.length];
+  next.focus();
+  next.click();
+}
+
 /** The position control. It runs the way the cut runs through the body. */
 function Track({ vertical, at, text, ends, ticks, marks, step, page, toEnd, moveTo, release }: {
   vertical: boolean;
@@ -622,7 +637,7 @@ export function CrossSection({
         <button type="button" className="icon-button close" aria-label={t('Close cross section')} title={t('Close (S)')} onClick={onClose}><X /></button>
       </header>
 
-      <div className="section-view" data-vertical={transverse || undefined}>
+      <div className="section-view" data-vertical={transverse || undefined} onKeyDown={stepChoice}>
         {!bare && (
           <div className="section-picture">
             {shown && rebuilt ? (
