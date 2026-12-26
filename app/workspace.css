@@ -806,10 +806,34 @@
     display: none;
   }
 }
-@media (min-width: 851px) {
-  .studio.is-studying .stage-bottom:has(.lab-tools) {
-    bottom: 9px;
+
+/* Give the lab credit its own row below the camera frame. */
+.studio.is-studying:has(.lab-tools) .model-caption {
+  display: flex;
+  max-width: none;
+  bottom: 5px;
+}
+@media (min-width: 851px) and (min-height: 551px) {
+  .studio.is-studying:has(.lab-tools) { --floor: 88px; }
+  .studio.is-studying .stage-bottom:has(.lab-tools) { bottom: 32px; inset-inline: var(--start) var(--end); }
+  .lab-tools.float { max-width: 100%; }
+}
+@media (max-width: 850px), (max-height: 550px) {
+  .study .lab-view-toolbar:has(.lab-move-mobile) { padding-inline: 6px; gap: 4px; }
+  .study .lab-view-toolbar:has(.lab-move-mobile) button {
+    flex: 1 1 min-content;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    white-space: normal;
+    overflow-wrap: break-word;
   }
+  .study .lab-view-toolbar button span { max-width: 100%; }
+  .studio.is-studying:has(.lab-tools) .aperture { bottom: max(var(--floor), 30px); }
+}
+@media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
+  .studio.is-studying:has(.lab-tools) .model-caption { bottom: var(--floor); }
+  .studio.is-studying:has(.lab-tools) .aperture { bottom: calc(var(--floor) + 24px); }
 }
 
 /* Reserve space for the two-row phone dock even on short screens. */
