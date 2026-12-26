@@ -1,5 +1,7 @@
 # Contributing to Anatomy Studio
 
+Anatomy Studio is entirely volunteer-run. We do not monetize the project or pay for contributions.
+
 [Report a problem or suggest a change](https://github.com/anaba5is/anatomy-studio/issues/new/choose). You can report a missing structure or a confusing lab step without writing code. In the viewer, select a structure, open its **•••** menu and choose **Report a problem** to start an issue with the details filled in.
 
 ## Anatomy and teaching
@@ -40,7 +42,13 @@ Keep existing links, structure IDs and saved progress working. For lab changes, 
 
 ## First code change
 
-For [search terms](https://github.com/anaba5is/anatomy-studio/issues/4), reproduce the missing query on both models. Check that the structure exists under its anatomical name. In [common-names.ts](app/common-names.ts), append the synonym to the relevant entry. Keep the first term in place since the viewer displays it. Add a regression case in [the discovery checks](scripts/validate-discovery.mjs) and run `node scripts/validate-discovery.mjs`. Include the query and expected structure in your pull request.
+To add a [search term](https://github.com/anaba5is/anatomy-studio/issues/4), try the missing query on both models in English. Check which models include the structure under its anatomical name.
+
+1. Add a row to `everydayQueries` in [the discovery checks](scripts/validate-discovery.mjs). Each row gives the query and the expected top result. Add a third value if the female model differs. For example, `['quads', 'Quadriceps femoris']` checks both models. In `['tailbone', null, 'Coccyx']`, the male model should return no results.
+2. Run `node scripts/validate-discovery.mjs` and check that it fails on your query. If it already passes, double-check the model and language.
+3. Append the synonym in [common-names.ts](app/common-names.ts). Keep the first term in place because the viewer displays it. Run the same check again and confirm it passes.
+
+Include the query and expected results in your pull request.
 
 ## How review works
 

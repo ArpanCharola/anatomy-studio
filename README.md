@@ -30,13 +30,19 @@ Study progress is saved in your browser. Unfinished quizzes can resume on the sa
 
 ## Contribute
 
-Try the atlas and tell us where you get stuck. Help us review a structure, find a reusable anatomy dataset, or improve a translation. You can start with a single example or a small pull request.
+Anatomy Studio is entirely volunteer-run. We do not monetize the project or pay for contributions.
+
+You can help without writing code. Open the [female model](https://anatomystudio.org/?body=female), search for **Right clavicle** and select it. Expand **Fitted anatomy** and follow **Sources and licenses** to **Female skeletal completion** in [Attribution](public/ATTRIBUTION.md#female-skeletal-completion-bonehub-and-hra). [Reply in #27](https://github.com/anaba5is/anatomy-studio/issues/27) with the source and license you found or the first step that was unclear.
+
+This checks the model’s source. [Independent anatomical review](docs/review-and-models.md#record-the-outcome) requires a qualified reviewer to sign off on the specific anatomy examined.
 
 | Start here | What to share |
 | --- | --- |
 | [Try the viewer on your phone](https://github.com/anaba5is/anatomy-studio/issues/2) | Which control did you try first when switching models? |
 | [Review the female calf muscles](https://github.com/anaba5is/anatomy-studio/issues/6) | Check one attachment on both sides and include a reference. |
 | [Find a female diaphragm dataset](https://github.com/anaba5is/anatomy-studio/issues/5) | Link the original dataset and its reuse terms. |
+| [Test offline study on Windows](https://github.com/anaba5is/anatomy-studio/issues/28) | After restarting the browser and preview offline, does Course show your completed lab at the same address in the same profile? |
+| [Compare translation files](https://github.com/anaba5is/anatomy-studio/issues/26) | Build a read-only Node 24 command. Use the [sample report](https://github.com/anaba5is/anatomy-studio/issues/26#issuecomment-8098415589) as a test. |
 | [Help with localization](https://github.com/anaba5is/anatomy-studio/issues/23) | Discuss a language you would like to help add. |
 
 [All tasks](https://github.com/anaba5is/anatomy-studio/issues) · [Contribution guide](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md) · [Contributors](https://github.com/anaba5is/anatomy-studio/graphs/contributors)
