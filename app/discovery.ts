@@ -4,6 +4,8 @@ import { commonGroups, everyday, familiar, groupTerms, knownWords, nearMissing }
 import { isGuide } from './guides.ts';
 import { provenanceOf, nativeExclusions, type Atlas, type Concept, type Part } from './anatomy.ts';
 import { fittedBounds } from './female-fit.ts';
+import { lineaAlbaBounds, lineaAlbaId } from './male-abdomen-fit.ts';
+import { pelvicVeinBounds } from './male-pelvic-fit.ts';
 import { resolveGroup } from './dissection.ts';
 
 // These are view-level corrections. Keep the original files, identifiers, geometry,
@@ -148,6 +150,9 @@ export function prepareAtlas(atlas: Atlas): Atlas {
     );
   } else {
     parts = parts.map((p): Part => {
+      if (p.id === lineaAlbaId) return lineaAlbaBounds(p);
+      const pelvic = pelvicVeinBounds(p);
+      if (pelvic !== p) return pelvic;
       // These meshes are solid liver segments, despite the venous-sounding
       // names. Keep the vascular trees in their own circulation layers.
       if (/^hepatovenous segment /i.test(p.name)) return { ...p, system: 'digestive' };

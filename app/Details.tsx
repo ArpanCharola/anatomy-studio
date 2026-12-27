@@ -28,7 +28,7 @@ import {
   provenanceLabel,
   fitSummary,
   femaleRegistration,
-  thoraxFitNote,
+  modelFitWarning,
 } from './anatomy';
 import { displayName, getRegions } from './discovery';
 import { findNeighbors, neighborPartId } from './neighbors';
@@ -323,7 +323,7 @@ export function Details({
   const ids = parts.map((p) => p.id);
   const prov = provenanceLabel(atlas.sex, ids, isBoneHub);
   const registration = !isBoneHub && atlas.sex === 'female' ? femaleRegistration(parts) : undefined;
-  const fitNote = registration?.detail ?? thoraxFitNote(atlas.sex, ids);
+  const fitNote = registration?.detail ?? modelFitWarning(atlas.sex, ids)?.detail;
   const syss = new Set(parts.map((m) => m.system));
   const id = first.system;
   const sources = new Set(

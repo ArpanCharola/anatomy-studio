@@ -11,7 +11,7 @@ import { PLAIN_SUMMARIES, plainSummary } from '../app/plain-summaries.ts';
 import { reference } from '../app/i18n/reference-es.ts';
 import { medicalCards } from '../app/medical-notes.ts';
 import { commonGroups, groupDescription } from '../app/common-names.ts';
-import { EDITIONS, EXPLANATIONS, SYSTEMS, explanation, fitSummary, thoraxFitNote, femaleRegistration } from '../app/anatomy.ts';
+import { EDITIONS, EXPLANATIONS, SYSTEMS, explanation, fitSummary, modelFitWarning, femaleRegistration } from '../app/anatomy.ts';
 import { boneNote, modelBoneNote } from '../app/bone-notes.ts';
 import { boneRegions, boneSource } from '../app/osteology.ts';
 import { earMatches, earViews } from '../app/ear-views.ts';
@@ -243,7 +243,7 @@ for (const file of ['atlas', 'atlas-female', 'bonehub']) {
     checkReference(explanation(part.name, part.system, atlas.sex));
     const notice = fitSummary(atlas.sex, [part], file === 'bonehub');
     if (notice) hasMessage(notice);
-    const detail = atlas.sex === 'female' ? femaleRegistration([part])?.detail : thoraxFitNote(atlas.sex, [part.id]);
+    const detail = atlas.sex === 'female' ? femaleRegistration([part])?.detail : modelFitWarning(atlas.sex, [part.id])?.detail;
     if (detail) hasMessage(detail);
   }
   for (const key of index) {

@@ -1,3 +1,4 @@
+import { sacralFitEnabled } from './male-pelvic-fit.ts';
 import { isThoraxFit } from './thorax-fit.ts';
 import { isEstimatedThoraxNerve } from './male-thorax-nerves.ts';
 export type SystemId = 'skeletal'|'muscular'|'arterial'|'venous'|'nervous'|'digestive'|'respiratory'|'urinary'|'reproductive'|'lymphatic'|'endocrine'|'integumentary'|'connective'|'sensory'|'cardiac'|'pregnancy'|'brain'|'borrowed'|'donor-muscle';
@@ -476,6 +477,33 @@ export function thoraxFitNote(sex: Sex | undefined, ids: string[]) {
  return thoraxFitWarning(sex, ids)?.detail;
 }
 
+// Limit contact notes to the inspected parts. The other body and the CT
+// skeleton have different surfaces and identifiers.
+const contactNotes = [
+ {
+  parts: new Set(['ZA:abd-linea-alba', 'FJ2570', 'FJ2572', 'FJ2612', 'FJ2613', 'FJ2601', 'FJ2602', 'FJ2578', 'FJ2579']),
+  label: 'Abdominal wall · Surface overlap',
+  detail: 'The linea alba was aligned to the abdominal wall. Its deep surface still overlaps parts of the bowel and the internal oblique muscles in this model.',
+ },
+ {
+  parts: new Set(['FJ1418M', 'FJ3513', 'FJ3470', 'FJ3471']),
+  label: 'Left gluteal region · Estimated fit',
+  detail: 'The left gluteus maximus was mirrored from the right. After adjustments to the muscle and two branches of the left internal iliac vein, one branch still extends through the muscle surface in this model.',
+ },
+ {
+  parts: new Set(['FJ3526', 'FJ3393']),
+  label: sacralFitEnabled ? 'Left lateral sacral vein · Estimated course' : 'Sacrum · Surface overlap',
+  detail: sacralFitEnabled
+   ? 'The left lateral sacral vein was repositioned between the sacrum and rectum. Its course in this model is approximate.'
+   : 'The left lateral sacral vein intersects the surface of the sacrum in this model.',
+ },
+];
+
+export function modelFitWarning(sex: Sex | undefined, ids: string[]) {
+ if (sex !== 'male') return undefined;
+ return thoraxFitWarning(sex, ids) ?? contactNotes.find(note => ids.some(id => note.parts.has(id)));
+}
+
 // Keep the separate CT scan in its original pose. In the composite, explain
 // adaptations where the user selects them, including grouped selections.
 export function femaleRegistration(parts: Part[]) {
@@ -527,7 +555,7 @@ export function fitSummary(sex: Sex | undefined, parts: Part[], isBoneHub: boole
  const registered = sex === 'female' ? femaleRegistration(parts) : undefined;
  if (registered) return registered.label;
  const ids = parts.map(p => p.id);
- const warning = thoraxFitWarning(sex, ids);
+ const warning = modelFitWarning(sex, ids);
  if (warning) return warning.label;
  const tiers = new Set(ids.map(id => provenanceOf(sex, id)));
  if (tiers.has('approximate')) return 'Reconstruction · Approximate shape';

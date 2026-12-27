@@ -17,6 +17,8 @@ import {
   type Inventory,
 } from './explosion-layout';
 import { fitFemaleChunk } from './female-fit';
+import { fitMaleMidline } from './male-abdomen-fit';
+import { fitMaleSurface } from './male-surface-fit';
 import { createChunkQueue, decodeModelResponse, loadModelChunk, neededChunks } from './model-download';
 import { viewProgress } from './view-progress';
 import { PointerTap } from './pointer-tap';
@@ -852,14 +854,13 @@ export default function AnatomyScene(props: Props) {
               if (slot >= HD_CAPACITY) return;
               const hdIndex = parts.length + slot;
               const g = new T.BufferGeometry();
-              g.setAttribute(
-                'position',
-                new T.BufferAttribute(new Float32Array(buffer, meta.positions, meta.verts * 3), 3),
+              const { positions, normals } = fitMaleMidline(
+                id,
+                new Float32Array(buffer, meta.positions, meta.verts * 3),
+                new Int16Array(buffer, meta.normals, meta.verts * 3),
               );
-              g.setAttribute(
-                'normal',
-                new T.BufferAttribute(new Int16Array(buffer, meta.normals, meta.verts * 3), 3, true),
-              );
+              g.setAttribute('position', new T.BufferAttribute(positions, 3));
+              g.setAttribute('normal', new T.BufferAttribute(normals, 3, true));
               g.setAttribute('partIndex', new T.BufferAttribute(new Float32Array(meta.verts).fill(hdIndex), 1));
               const indexArr =
                 meta.indexType === 'u16'
@@ -894,14 +895,16 @@ export default function AnatomyScene(props: Props) {
       for (const i of chunkParts[ci]) {
         const p = parts[i];
         const g = new T.BufferGeometry();
-        const positions = new Float32Array(buffer, p.positions, p.vertexCount * 3);
+        const raw = new Float32Array(buffer, p.positions, p.vertexCount * 3);
+        const normal = new Int16Array(buffer, p.normals, p.vertexCount * 3);
+        const indices = new Uint32Array(buffer, p.indices, p.indexCount);
+        const { positions, normals } = atlas.sex === 'male'
+          ? fitMaleSurface(p.id, raw, normal, indices)
+          : { positions: raw, normals: normal };
         if (!latest.current.state.hideHints) registerNeighborSurface(p, positions);
         g.setAttribute('position', new T.BufferAttribute(positions, 3));
-        g.setAttribute(
-          'normal',
-          new T.BufferAttribute(new Int16Array(buffer, p.normals, p.vertexCount * 3), 3, true),
-        );
-        g.setIndex(new T.BufferAttribute(new Uint32Array(buffer, p.indices, p.indexCount), 1));
+        g.setAttribute('normal', new T.BufferAttribute(normals, 3, true));
+        g.setIndex(new T.BufferAttribute(indices, 1));
         g.boundingBox = bounds[i].clone();
         // The atlas already supplies the fitted bounds. A conservative sphere
         // avoids scanning all vertices again for the raycaster's early reject.
