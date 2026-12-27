@@ -159,7 +159,9 @@ export function prepareAtlas(atlas: Atlas): Atlas {
       // Source system tags group some structures by neighboring organ instead of tissue.
       if (p.id === 'FJ1438' || p.id === 'FJ1438M') return { ...p, system: 'muscular' };
       if (p.id === 'FJ1471' || p.id === 'FJ1471M' || p.id === 'FJ1560') return { ...p, system: 'connective' };
-      if (p.id === 'FJ3265' || p.id === 'FJ3371') return { ...p, system: 'skeletal' };
+      if (p.id === 'FJ3265' || p.id === 'FJ3371' || p.id === 'FJ3263' || p.id === 'FJ3369')
+        return { ...p, system: 'skeletal' };
+      if (p.id === 'FJ1252' || p.id === 'FJ1253') return { ...p, system: 'digestive' };
       if (p.id === 'FJ1755' || p.id === 'FJ1803') return { ...p, system: 'nervous' };
       if (cerebral.has(p.id)) return { ...p, system: 'nervous' };
       if (respiratoryCartilages.has(p.id)) return { ...p, system: 'respiratory' };
@@ -167,6 +169,8 @@ export function prepareAtlas(atlas: Atlas): Atlas {
       if (/\btooth$/i.test(p.name)) return { ...p, system: 'digestive' };
       if (/papillary muscle of (left|right) ventricle$/i.test(p.name)) return { ...p, system: 'cardiac' };
       if (/(levator scapulae|subscapularis)$/i.test(p.name)) return { ...p, system: 'muscular' };
+      if (/(pharyngeal constrictor|palatopharyngeus|salpingopharyngeus|stylopharyngeus)$/i.test(p.name))
+        return { ...p, system: 'muscular' };
       if (/(fibularis (longus|brevis|tertius)|tibialis (anterior|posterior))$/i.test(p.name))
         return { ...p, system: 'muscular' };
       if (/iliotibial tract$/i.test(p.name)) return { ...p, system: 'connective' };
