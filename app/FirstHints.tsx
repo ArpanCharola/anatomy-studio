@@ -41,9 +41,10 @@ export function FirstHints({
   const next = followHints(progress, full);
   const id = currentHint(next, full);
 
-  const latest = useRef({ onProgress, onStart, onFinish });
+  const turned = progress.done.includes('turn');
+  const latest = useRef({ onProgress, onStart, onFinish, turned });
   useEffect(() => {
-    latest.current = { onProgress, onStart, onFinish };
+    latest.current = { onProgress, onStart, onFinish, turned };
   });
   useEffect(() => {
     if (next === progress) return;
@@ -55,6 +56,7 @@ export function FirstHints({
   useEffect(() => {
     let from = facing.current;
     let total = 0;
+    let timer: number | undefined;
     let until = 0;
     let started = false;
     const act = (event: Event) => {
@@ -74,16 +76,21 @@ export function FirstHints({
     turn.current = (x, y, z) => {
       const moved = from ? Math.acos(Math.min(1, Math.max(-1, from[0] * x + from[1] * y + from[2] * z))) : 0;
       from = [x, y, z];
-      if (performance.now() >= until) return;
+      if (latest.current.turned || performance.now() >= until) return;
       total += moved;
       if (total > 0.15) {
-        total = 0;
-        setTurns((n) => n + 1);
+        // Let the camera settle before changing the hint text.
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          total = 0;
+          setTurns((n) => n + 1);
+        }, 100);
       }
     };
     const events = ['pointerdown', 'pointermove', 'keydown', 'click'] as const;
     events.forEach((name) => window.addEventListener(name, act, { capture: true, passive: true }));
     return () => {
+      window.clearTimeout(timer);
       turn.current = null;
       events.forEach((name) => window.removeEventListener(name, act, true));
     };
