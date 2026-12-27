@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24",
+ "generated": "2026-12-27",
  "models": {
   "male": {
    "file": "atlas.json",
@@ -86,7 +86,7 @@
      "structure": "Thoracic vertebrae",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 23,
+     "meshes": 12,
      "examples": [
       "Tenth thoracic vertebra",
       "Eleventh thoracic vertebra",
@@ -411,11 +411,11 @@
      "structure": "Ventricles",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 18,
+     "meshes": 3,
      "examples": [
-      "Anterolateral head of lateral papillary muscle of left ventricle",
-      "Anterior papillary muscle of right ventricle",
-      "Cavity of left ventricle"
+      "Cavity of left ventricle",
+      "Cavity of right ventricle",
+      "Wall of ventricle"
      ],
      "tiers": [
       "native"
@@ -722,10 +722,11 @@
      "structure": "Mediastinal lymph nodes",
      "priority": "high",
      "status": "mesh",
-     "meshes": 2,
+     "meshes": 8,
      "examples": [
       "Inferior tracheobronchial lymph nodes",
-      "Superior tracheobronchial lymph nodes"
+      "Superior tracheobronchial lymph nodes",
+      "Paratracheal thoracic lymph nodes"
      ],
      "tiers": [
       "registered"
@@ -938,11 +939,10 @@
      "structure": "Inguinal ligament / canal",
      "priority": "high",
      "status": "mesh",
-     "meshes": 4,
+     "meshes": 2,
      "examples": [
       "Left inguinal ligament",
-      "Right inguinal ligament",
-      "Left inguinal lymph nodes"
+      "Right inguinal ligament"
      ],
      "tiers": [
       "registered"
@@ -995,11 +995,11 @@
      "structure": "Joint ligaments (any)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 30,
+     "meshes": 20,
      "examples": [
-      "Check ligament of left lateral rectus",
-      "Check ligament of left medial rectus",
-      "Suspensory ligament of left lens"
+      "Right long plantar ligament",
+      "Left long plantar ligament",
+      "Left stylohyoid ligament"
      ],
      "tiers": [
       "native",
@@ -1958,7 +1958,7 @@
      "structure": "Thoracic vertebrae",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 36,
+     "meshes": 12,
      "examples": [
       "Thoracic vertebra 1",
       "Thoracic vertebra 2",
@@ -2018,14 +2018,11 @@
      "structure": "Diaphragm",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 3,
+     "meshes": 1,
      "examples": [
-      "Diaphragmatic surface of liver",
-      "Diaphragmatic surface of spleen",
       "Diaphragm"
      ],
      "tiers": [
-      "native",
       "approximate"
      ]
     },
@@ -2153,10 +2150,16 @@
      "region": "Thorax: pleura and lungs",
      "structure": "Segmental bronchi",
      "priority": "high",
-     "status": "grouped",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 20,
+     "examples": [
+      "Left anterior basal bronchus",
+      "Left lingula superior bronchus",
+      "Left apical bronchus"
+     ],
+     "tiers": [
+      "native"
+     ]
     },
     {
      "region": "Thorax: pleura and lungs",
@@ -2210,11 +2213,10 @@
      "structure": "Atria",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 5,
+     "meshes": 2,
      "examples": [
-      "Atrium of lateral ventricle (left)",
-      "Atrium of lateral ventricle (right)",
-      "Left cardiac atrium"
+      "Left cardiac atrium",
+      "Right cardiac atrium"
      ],
      "tiers": [
       "native"
@@ -2225,11 +2227,10 @@
      "structure": "Ventricles",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 3,
+     "meshes": 2,
      "examples": [
       "Left ventricle",
-      "Right ventricle",
-      "Posterior vein of left ventricle"
+      "Right ventricle"
      ],
      "tiers": [
       "native"
@@ -2718,11 +2719,11 @@
      "structure": "Joint ligaments (any)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 31,
+     "meshes": 12,
      "examples": [
-      "Suspensory ligaments (left)",
-      "Suspensory ligaments (right)",
-      "Suspensory ligament of lens (right)"
+      "Right tibial collateral ligament",
+      "Anterior cruciate ligament of knee (right)",
+      "Posterior cruciate ligament of knee (right)"
      ],
      "tiers": [
       "native"
