@@ -31,7 +31,7 @@
   --shadow: 0 12px 32px rgba(15, 18, 16, 0.06), 0 1px 2px rgba(15, 18, 16, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.78);
   --shadow-float: 0 4px 16px rgba(15, 18, 16, 0.06), 0 1px 2px rgba(15, 18, 16, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.72);
   --knob: #fff;
-  --ring: #171918;
+  --ring: var(--target);
   --blur: blur(22px) saturate(160%);
   --solid: #1b1f1d;
   --on-solid: #fff;
@@ -63,7 +63,7 @@
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.34), 0 1px 2px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --shadow-float: 0 4px 16px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --knob: #eae8e1;
-  --ring: #f3f4f2;
+  --ring: var(--target);
   --solid: #eceee9;
   --on-solid: #141716;
   --art: #323635;

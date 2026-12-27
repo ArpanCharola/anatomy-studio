@@ -9,6 +9,7 @@
 .detail-more { display: contents; }
 .detail-more .icon-button[aria-expanded='true'] { background: var(--over); color: var(--ink); }
 .details .panel-head { padding-inline: 20px 12px; }
+.details .panel-head button:focus-visible { outline-offset: -2px; }
 .details .reader-scroll { padding: 8px 20px 16px; }
 .details .structure-heading h2 { margin: 4px 0 12px; }
 .details .structure-heading:has(+ .common-name) h2 { margin-bottom: 4px; }
