@@ -19,7 +19,7 @@ The December 25 release brings all five editions to the viewer, structure search
 ## Explore and practice
 
 - **Dissect in 3D.** Explore the [male](https://anatomystudio.org/?body=male) and [female](https://anatomystudio.org/?body=female) reference models. Separate entire systems, isolate a structure, or move it to see what lies behind it. Search also accepts everyday terms such as “kneecap.”
-- **Follow a cross section.** Move a cut through the model in any of the three anatomical planes. The male trunk pairs with axial CT. The female trunk pairs with CT and photographs of one donated body, with draft labels. [Viewer guide](docs/viewer-guide.md)
+- **Follow a cross section.** Move a cut through the model in any of the three anatomical planes. The male trunk pairs with axial CT. The female head and trunk pair with CT and photographs of one donated body, with draft labels. [Viewer guide](docs/viewer-guide.md)
 - **Practice recall.** The course has 57 labs and 285 questions, with guided dissection, naming quizzes, and spaced review. Course opens with 50 labs using the male model. Choose **All labs** to include the seven female labs. [Course map](docs/course-map.md)
 
 [![A Spanish naming quiz shows a highlighted structure in the chest and an answer field](docs/media/spanish-naming-quiz.jpg)](https://anatomystudio.org/?lang=es&practical=thoracic-map&quiz=recall)

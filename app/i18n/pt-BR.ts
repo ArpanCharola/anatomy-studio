@@ -4,6 +4,7 @@ export { terms } from './terms-pt-BR.ts';
 export { summaries } from './summaries-pt-BR.ts';
 
 export const messages = {
+  'Muscle names come from software that labeled her CT, adjusted to the photograph. Bone names come from her CT skeleton. They are drafts, and most other tissue has no name yet.': 'Os nomes dos músculos vêm de um programa que rotulou a TC dela, ajustados à fotografia. Os dos ossos vêm do esqueleto na TC. São rascunhos, e a maioria dos outros tecidos ainda não tem nome.',
   'Language': 'Idioma',
   'Language unavailable. Check your connection and try again.': 'Não foi possível carregar o idioma. Verifique sua conexão e tente novamente.',
   'Explore': 'Explorar',
@@ -704,6 +705,13 @@ export const messages = {
   'where the windpipe divides': 'bifurcação da traqueia',
   'pulmonary arteries': 'artérias pulmonares',
   'upper heart': 'porção superior do coração',
+  'hip joints and pelvic floor': 'articulações do quadril e assoalho pélvico',
+  'upper neck': 'parte superior do pescoço',
+  'lower jaw and throat': 'mandíbula e garganta',
+  'lower jaw and tongue': 'mandíbula e língua',
+  'mouth and throat': 'boca e garganta',
+  'base of the skull': 'base do crânio',
+  'brain and skull': 'cérebro e crânio',
   'middle of the heart': 'porção média do coração',
   'lower heart': 'porção inferior do coração',
   'dome of the liver': 'cúpula do fígado',

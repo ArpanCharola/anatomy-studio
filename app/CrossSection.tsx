@@ -36,6 +36,7 @@ import {
   levelAt,
   levelName,
   loadManifest,
+  loadPlaces,
   matchLevel,
   mergeBoxes,
   mergeLevels,
@@ -46,9 +47,11 @@ import {
   startCoordinate,
   trackScale,
   type SectionManifest,
+  type SlicePlace,
 } from './section-reference';
 import { SectionImage, type SectionMode } from './SectionImage';
-import { drawPlane, loadVolume, releaseVolume, type Volume } from './section-reformat';
+import { bodyFrame, drawBodyPlane, drawPlane, loadVolume, releaseVolume, type Volume } from './section-reformat';
+import { structureInBody, type Mapped } from './section-map';
 import { isThoraxFit } from './thorax-fit';
 import './cross-section.css';
 
@@ -224,11 +227,15 @@ function Track({ vertical, at, text, ends, ticks, marks, step, page, toEnd, move
 }
 
 /** A front-to-back or side-to-side image, rebuilt from the transverse series. */
-function PlaneImage({ manifest, mode, axis, across, alt, held, onStep }: {
+function PlaneImage({ manifest, mode, axis, across, alt, held, onStep, places, coordinate, onName }: {
   manifest: SectionManifest; mode: SectionMode; axis: ClipAxis; across: number; alt: string;
   held: boolean; onStep: (direction: 1 | -1) => void;
+  /** Measured positions of the images, for the model they belong to. */
+  places: SlicePlace[] | null; coordinate: number;
+  /** Selects a structure, where the source names every point. */
+  onName?: (found: Mapped) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, label: ui, anatomy } = useLanguage();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [volume, setVolume] = useState<Volume | null>(null);
   const [percent, setPercent] = useState(0);
@@ -246,10 +253,28 @@ function PlaneImage({ manifest, mode, axis, across, alt, held, onStep }: {
     });
     return () => abort.abort();
   }, [manifest, mode, width, attempt]);
+  const frame = useMemo(() => volume && places && bodyFrame(volume, manifest, places, mode, axis), [volume, manifest, places, mode, axis]);
   useLayoutEffect(() => {
-    if (volume && canvas.current)
-      drawPlane(canvas.current, volume, axis, across, (manifest.width * (manifest.mmPerPixel ?? 0.5)) / 1000 / width);
-  }, [volume, axis, across, manifest, width]);
+    if (!volume || !canvas.current) return;
+    const step = (manifest.width * (manifest.mmPerPixel ?? 0.5)) / 1000 / width;
+    if (frame) drawBodyPlane(canvas.current, volume, frame, axis, coordinate, step);
+    else drawPlane(canvas.current, volume, axis, across, step);
+  }, [volume, frame, axis, across, coordinate, manifest, width]);
+  const [tip, setTip] = useState<{ name: string; left: number; top: number } | null>(null);
+  useEffect(() => setTip(null), [axis, coordinate]);
+  const asked = useRef(0);
+  const nameAt = async (event: { clientX: number; clientY: number }) => {
+    if (!onName || !frame || !places || !canvas.current || axis === 'y') return null;
+    const box = canvas.current.getBoundingClientRect(), ask = ++asked.current;
+    const fx = (event.clientX - box.left) / box.width, fy = (event.clientY - box.top) / box.height;
+    const [left, right, top, bottom] = frame.edges, along = left + fx * (right - left), y = top - fy * (top - bottom);
+    const inside = fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1;
+    const found = inside ? await structureInBody(manifest, places, axis === 'z' ? along : coordinate, y, axis === 'z' ? coordinate : along) : null;
+    // Only the newest question may answer.
+    if (ask !== asked.current) return null;
+    setTip(found && { name: found.name, left: fx * box.width, top: fy * box.height });
+    return found;
+  };
   const [stage, size] = useSize<HTMLDivElement>();
   const stepRef = useRef(onStep);
   useLayoutEffect(() => {
@@ -301,12 +326,17 @@ function PlaneImage({ manifest, mode, axis, across, alt, held, onStep }: {
     };
   }, [stage]);
   const side = axis === 'z' ? manifest.width : manifest.height;
-  const ratio = (side * (manifest.mmPerPixel ?? 0.5)) / 1000 / (manifest.yMax - manifest.yMin);
+  const span = frame ? Math.abs(frame.edges[1] - frame.edges[0]) : (side * (manifest.mmPerPixel ?? 0.5)) / 1000;
+  const ratio = span / (manifest.yMax - manifest.yMin);
   const shown = Math.min(size.width, size.height * ratio);
   return (
     <div ref={stage} className="section-stage section-plane">
-      <div className="section-frame" data-held={held || undefined} style={{ width: shown, height: shown / ratio }}>
+      <div className="section-frame" data-held={held || undefined} style={{ width: shown, height: shown / ratio, ...(onName && { overflow: 'visible', cursor: 'pointer' }) }}
+        onPointerMove={(event) => { if (event.pointerType !== 'touch') void nameAt(event); }}
+        onPointerLeave={() => { asked.current++; setTip(null); }}
+        onClick={(event) => void nameAt(event).then((found) => found && onName?.(found))}>
         <canvas ref={canvas} role="img" aria-label={alt} data-on={!!volume || undefined} />
+        {tip && <span className="section-tip" data-below={tip.top < 44 || undefined} aria-hidden="true" style={{ fontSize: 13, left: tip.left, top: tip.top }}>{anatomy(tip.name) ?? ui(tip.name)}</span>}
       </div>
       {[...(axis === 'z' ? 'SIRL' : 'SIAP')].map((letter, i) => (
         <span key={letter} className="section-letter" data-edge={'tblr'[i]} aria-hidden="true">{letter}</span>
@@ -336,7 +366,8 @@ export function CrossSection({
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [donor, setDonor] = useState(false);
-  const [wanted, setWanted] = useState<SectionMode>('soft');
+  const [wanted, setWanted] = useState<SectionMode>(images === 'female' ? 'photo' : 'soft');
+  const [places, setPlaces] = useState<SlicePlace[] | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [more, setMore] = useState(false);
   const [reading, setReading] = useState(false);
@@ -383,6 +414,9 @@ export function CrossSection({
       const found = all.filter((m) => !!m);
       setManifests(found);
       setFailed(!found.length);
+    });
+    if (images === 'female') void loadPlaces().then((value) => {
+      if (!stale) setPlaces(value);
     });
     if (images === 'male') void loadManifest(MANIFESTS.female[0]).then((m) => {
       if (!stale) setDonorManifest(m);
@@ -489,6 +523,11 @@ export function CrossSection({
       return slice ? [...new Set([slice[mode] ?? slice.soft, slice.soft, ...(slice.photo ? [slice.photo] : [])])] : [];
     });
   }, [stack, index, mode, transverse]);
+  const nameable = images === 'female' && !outside && !paused;
+  const choose = ({ name, ids }: Mapped) => {
+    const known = ids.filter((id) => parts.has(id));
+    if (known.length) onSelect(known, name);
+  };
   const labelSlice = transverse && !outside && !paused && source === 'female' ? entry?.slice.slice : undefined;
   const labels = labelSlice === undefined ? undefined : labelled?.SECTION_LABELS[labelSlice];
 
@@ -643,6 +682,8 @@ export function CrossSection({
             {shown && rebuilt ? (
               <>
                 <PlaneImage key={`${shown.manifest.source}:${mode}`} manifest={shown.manifest} mode={mode} axis={axis} across={across} held={!!hold} onStep={step}
+                  places={images === 'female' ? places : null} coordinate={coordinate}
+                  onName={shown.manifest.structures && nameable ? choose : undefined}
                   alt={`${t(mode === 'photo' ? 'Photograph' : 'CT')}, ${title}`} />
                 <p className="section-credit">{t('Donated body. Courtesy of the U.S. National Library of Medicine. Images may differ from NLM’s latest data.')}</p>
                 <div className="section-types" role="group" aria-label={t('Image type')}>
@@ -664,10 +705,11 @@ export function CrossSection({
                 onStep={(delta) => step(delta > 0 ? 1 : -1)}
                 boxes={boxes}
                 labels={labels?.map(l => ({ ...l, name: anatomy(l.name) ?? ui(l.name) }))}
-                onPick={other ? undefined : (ids) => {
+                mapped={shown.slice.map && images === 'female' ? { manifest: shown.manifest, slice: shown.slice } : undefined}
+                onPick={other ? undefined : (ids, picked) => {
                   const known = ids.filter((id) => parts.has(id));
                   const name = labels?.find((label) => label.ids === ids)?.name;
-                  if (known.length) onSelect(known, name ?? parts.get(known[0])!.name);
+                  if (known.length) onSelect(known, name ?? picked ?? parts.get(known[0])!.name);
                 }}
                 dimmed={!!hold}
                 expanded={large}
@@ -727,6 +769,7 @@ export function CrossSection({
                     <li>{t('Blue areas in the bowel and stomach are frozen medium filling gas spaces.')}</li>
                     <li>{t('The CT was made without contrast.')}</li>
                     <li>{t('She has six lumbar vertebrae instead of the usual five.')}</li>
+                    <li>{t('Muscle names come from software that labeled her CT, adjusted to the photograph. Bone names come from her CT skeleton. They are drafts, and most other tissue has no name yet.')}</li>
                   </ul>
                 )}
                 {rebuilt && <p>{t('This view is rebuilt from {n} transverse images about 5 mm apart, and its place in the model is approximate. Blue areas are frozen medium filling gas spaces.', { n: stack.length })}</p>}

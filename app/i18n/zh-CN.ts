@@ -4,6 +4,7 @@ export { terms } from './terms-zh-CN.ts';
 export { summaries } from './summaries-zh-CN.ts';
 
 export const messages = {
+  'Muscle names come from software that labeled her CT, adjusted to the photograph. Bone names come from her CT skeleton. They are drafts, and most other tissue has no name yet.': '肌肉名称来自对其 CT 进行标注的软件，并按照片调整。骨骼名称来自其 CT 骨骼。这些均为草稿，其他大多数组织尚无名称。',
   'Language': '语言',
   'Language unavailable. Check your connection and try again.': '无法加载语言包。请检查网络连接后重试。',
   'Explore': '探索',
@@ -704,6 +705,13 @@ export const messages = {
   'where the windpipe divides': '气管分叉处',
   'pulmonary arteries': '肺动脉',
   'upper heart': '心脏上部',
+  'hip joints and pelvic floor': '髋关节和盆底',
+  'upper neck': '上颈部',
+  'lower jaw and throat': '下颌和咽喉',
+  'lower jaw and tongue': '下颌和舌',
+  'mouth and throat': '口腔和咽喉',
+  'base of the skull': '颅底',
+  'brain and skull': '脑和颅骨',
   'middle of the heart': '心脏中部',
   'lower heart': '心脏下部',
   'dome of the liver': '肝穹隆部',

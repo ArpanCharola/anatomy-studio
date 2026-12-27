@@ -10,6 +10,8 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from 'react';
+import { loadMap, structureAt } from './section-map';
+import type { SectionManifest, SliceEntry } from './section-reference';
 import './section-image.css';
 
 export type SectionMode = 'photo' | 'soft' | 'bone' | 'lung';
@@ -28,7 +30,9 @@ interface Props {
   onStep: (delta: number) => void;
   boxes?: Box[];
   labels?: Label[];
-  onPick?: (ids: string[]) => void;
+  onPick?: (ids: string[], name?: string) => void;
+  /** Names any point of the image, where the source outlined every structure. */
+  mapped?: { manifest: SectionManifest; slice: SliceEntry };
   dimmed?: boolean;
   expanded?: boolean;
   donor?: 'female' | 'male';
@@ -244,6 +248,7 @@ export function SectionImage({
   boxes,
   labels,
   onPick,
+  mapped,
   dimmed = false,
   expanded = false,
   donor,
@@ -329,7 +334,12 @@ export function SectionImage({
   const py = (l: Label) => plane.top + l.y * plane.height;
   const labelKey = (l: Label) => `${shown}#${l.name}`;
   const activeLabel = points.find((l) => labelKey(l) === active);
-  const tip = names ? undefined : activeLabel;
+  const [probe, setProbe] = useState<Label | null>(null);
+  useEffect(() => {
+    setProbe(null);
+    if (mapped?.slice.map) void loadMap(mapped.slice.map);
+  }, [mapped?.slice.map]);
+  const tip = names ? undefined : activeLabel ?? probe ?? undefined;
 
   /* Stepping: wheel, vertical swipe and keys. */
   const stepRef = useRef(onStep);
@@ -375,8 +385,15 @@ export function SectionImage({
     }
     return best;
   };
+  const probeAt = (e: MouseEvent) => {
+    if (!mapped || quiet) return null;
+    const box = stageRef.current!.getBoundingClientRect();
+    const x = (e.clientX - box.left - plane.left) / plane.width, y = (e.clientY - box.top - plane.top) / plane.height;
+    const found = x >= 0 && x <= 1 && y >= 0 && y <= 1 ? structureAt(mapped.manifest, mapped.slice, x, y) : null;
+    return found && { name: found.name, x, y, ids: found.ids };
+  };
   const pick = (l: Label) => {
-    if (l.ids?.length) onPick?.(l.ids);
+    if (l.ids?.length) onPick?.(l.ids, l.name);
   };
   const onPointerDown = (e: PointerEvent) => {
     if (!e.isPrimary) return;
@@ -396,6 +413,7 @@ export function SectionImage({
       if ((e.target as Element).closest('.section-name')) return;
       const hit = nearest(e, 12);
       setActive(hit ? labelKey(hit) : null);
+      setProbe(hit ? null : probeAt(e));
     }
   };
   const endSwipe = () => {
@@ -406,7 +424,9 @@ export function SectionImage({
     const touch = (e.nativeEvent as globalThis.PointerEvent).pointerType === 'touch';
     const hit = nearest(e, touch ? 22 : 12);
     setActive(hit ? labelKey(hit) : null);
-    if (hit) pick(hit);
+    const found = hit ?? probeAt(e);
+    setProbe(hit ? null : found);
+    if (found) pick(found);
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -478,7 +498,9 @@ export function SectionImage({
         onPointerUp={endSwipe}
         onPointerCancel={endSwipe}
         onPointerLeave={(e) => {
-          if (e.pointerType !== 'touch') setActive(null);
+          if (e.pointerType === 'touch') return;
+          setActive(null);
+          setProbe(null);
         }}
         onClickCapture={(e) => {
           if (!press.current.moved) return;

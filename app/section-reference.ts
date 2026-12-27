@@ -9,6 +9,8 @@ export interface SliceEntry {
   lung?: string;
   bone?: string;
   photo?: string;
+  /** Names every pixel. See section-map.ts. */
+  map?: string;
   slice?: number;
 }
 export interface LevelEntry {
@@ -37,6 +39,9 @@ export interface SectionManifest {
   license: string;
   credit?: string;
   numbering?: string;
+  /** Name, then the IDs of a midline, right and left part. */
+  structures?: Record<number, [string, string, string, string]>;
+  midline?: number;
 }
 export type ImageMode = 'soft' | 'lung' | 'bone' | 'photo';
 /** One image in the feet-to-head series. `at` is where the cut goes to show it. */
@@ -112,6 +117,13 @@ const LEVEL_NAMES: Record<Sex, Record<string, string>> = {
     L6: 'top of the pelvis',
     S1: 'sacrum and hip bones',
     S2: 'middle of the pelvis',
+    Pelvis: 'hip joints and pelvic floor',
+    C5: 'upper neck',
+    C4: 'lower jaw and throat',
+    C3: 'lower jaw and tongue',
+    C2: 'mouth and throat',
+    C1: 'base of the skull',
+    Head: 'brain and skull',
   },
 };
 export const levelName = (level: string, sex: Sex) => LEVEL_NAMES[sex][level] ?? '';
@@ -357,4 +369,26 @@ export const MANIFESTS: Record<Sex, string[]> = {
   male: ['./ct/thorax-axial.json', './ct/abdomen-axial.json'],
   female: ['./sections/female.json'],
 };
+/** Where each female photograph sits in the model, and the outline of the trunk. */
+export interface SlicePlace {
+  x: number;
+  z: number;
+  /** The CT sits elsewhere, because the body shifted before it was frozen. */
+  ct: [number, number];
+  ring: number[];
+  limbs?: number[][];
+}
+export const placeOf = (place: SlicePlace, mode: ImageMode) =>
+  mode === 'photo' ? { x: place.x, z: place.z } : { x: place.ct[0], z: place.ct[1] };
+let places: Promise<SlicePlace[] | null> | undefined;
+export function loadPlaces() {
+  places ??= fetch('./sections/female-place.json')
+    .then((response) => (response.ok ? response.json() : null))
+    .then((value: { slices?: unknown } | null) => (Array.isArray(value?.slices) ? value.slices as SlicePlace[] : null))
+    .catch(() => null);
+  void places.then((value) => {
+    if (!value) places = undefined;
+  });
+  return places;
+}
 export const atlasLevels = (atlas: Atlas) => modelLevels(atlas.parts);
