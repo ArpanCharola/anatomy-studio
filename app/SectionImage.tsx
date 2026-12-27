@@ -16,6 +16,7 @@ import './section-image.css';
 
 export type SectionMode = 'photo' | 'soft' | 'bone' | 'lung';
 
+type PointerPosition = Pick<MouseEvent, 'clientX' | 'clientY'>;
 type Box = { id: string; x: number; y: number; width: number; height: number; cx: number; cy: number };
 type Label = { name: string; x: number; y: number; ids?: string[]; photoOnly?: true };
 
@@ -335,10 +336,22 @@ export function SectionImage({
   const labelKey = (l: Label) => `${shown}#${l.name}`;
   const activeLabel = points.find((l) => labelKey(l) === active);
   const [probe, setProbe] = useState<Label | null>(null);
-  useEffect(() => {
+  const pending = useRef<PointerPosition | null>(null);
+  const mapUrl = mapped?.slice.map;
+  const [readyMap, setReadyMap] = useState<string>();
+  useLayoutEffect(() => {
+    pending.current = null;
+    setActive(null);
     setProbe(null);
-    if (mapped?.slice.map) void loadMap(mapped.slice.map);
-  }, [mapped?.slice.map]);
+  }, [key, mapUrl, quiet]);
+  useEffect(() => {
+    if (!mapUrl) return;
+    let active = true;
+    void loadMap(mapUrl).then(map => {
+      if (active && map) setReadyMap(mapUrl);
+    });
+    return () => { active = false; };
+  }, [mapUrl]);
   const tip = names ? undefined : activeLabel ?? probe ?? undefined;
 
   /* Stepping: wheel, vertical swipe and keys. */
@@ -372,7 +385,7 @@ export function SectionImage({
   const press = useRef({ x: 0, y: 0, moved: false });
   const dragging = useRef(false);
 
-  const nearest = (e: MouseEvent, reach: number) => {
+  const nearest = (e: PointerPosition, reach: number) => {
     const box = stageRef.current!.getBoundingClientRect();
     let best: Label | undefined;
     let distance = reach;
@@ -385,13 +398,27 @@ export function SectionImage({
     }
     return best;
   };
-  const probeAt = (e: MouseEvent) => {
+  const probeAt = (e: PointerPosition) => {
     if (!mapped || quiet) return null;
     const box = stageRef.current!.getBoundingClientRect();
     const x = (e.clientX - box.left - plane.left) / plane.width, y = (e.clientY - box.top - plane.top) / plane.height;
     const found = x >= 0 && x <= 1 && y >= 0 && y <= 1 ? structureAt(mapped.manifest, mapped.slice, x, y) : null;
     return found && { name: found.name, x, y, ids: found.ids };
   };
+  const frameReady = shown === key && plane.width > 0 && !quiet;
+  const hover = (point: PointerPosition) => {
+    pending.current = null;
+    const hit = frameReady ? nearest(point, 12) : null;
+    setActive(hit ? labelKey(hit) : null);
+    if (!hit && mapUrl && !quiet && (!frameReady || readyMap !== mapUrl)) {
+      pending.current = { clientX: point.clientX, clientY: point.clientY };
+    }
+    setProbe(!hit && frameReady ? probeAt(point) : null);
+  };
+  // The decoded image can appear before its authored labels or pixel map.
+  useLayoutEffect(() => {
+    if (pending.current && frameReady && readyMap === mapUrl) hover(pending.current);
+  }, [frameReady, readyMap, mapUrl]);
   const pick = (l: Label) => {
     if (l.ids?.length) onPick?.(l.ids, l.name);
   };
@@ -411,9 +438,7 @@ export function SectionImage({
       onStep(Math.sign(dy));
     } else if (e.pointerType !== 'touch' && !dragging.current) {
       if ((e.target as Element).closest('.section-name')) return;
-      const hit = nearest(e, 12);
-      setActive(hit ? labelKey(hit) : null);
-      setProbe(hit ? null : probeAt(e));
+      hover(e);
     }
   };
   const endSwipe = () => {
@@ -494,11 +519,15 @@ export function SectionImage({
         aria-describedby={howId}
         tabIndex={0}
         onPointerDown={onPointerDown}
+        onPointerEnter={(e) => {
+          if (mapUrl && e.pointerType === 'mouse' && !e.buttons) hover(e);
+        }}
         onPointerMove={onPointerMove}
         onPointerUp={endSwipe}
         onPointerCancel={endSwipe}
         onPointerLeave={(e) => {
           if (e.pointerType === 'touch') return;
+          pending.current = null;
           setActive(null);
           setProbe(null);
         }}

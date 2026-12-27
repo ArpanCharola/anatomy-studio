@@ -111,7 +111,9 @@ export function bodyFrame(volume: Volume, manifest: SectionManifest, places: Sli
     }
     context.fill();
     const { data } = context.getImageData(0, 0, width, height);
-    return Uint8Array.from({ length: width * height }, (_, i) => data[4 * i + 3]);
+    const mask = new Uint8Array(width * height);
+    for (let i = 0; i < mask.length; i++) mask[i] = data[4 * i + 3];
+    return mask;
   });
   const offsets = places.map((place) => placeOf(place, mode));
   const mm = (manifest.mmPerPixel ?? 0.5) / 1000;
