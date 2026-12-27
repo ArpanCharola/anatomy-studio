@@ -497,6 +497,11 @@ const contactNotes = [
    ? 'The left lateral sacral vein was repositioned between the sacrum and rectum. Its course in this model is approximate.'
    : 'The left lateral sacral vein intersects the surface of the sacrum in this model.',
  },
+ {
+  parts: new Set(['FJ2810', 'FJ1558', 'FJ1587', 'FJ1397', 'FJ1397M', 'FJ2145', 'FJ2103']),
+  label: 'Skin · Estimated fit',
+  detail: 'The skin was adjusted around the neck, chest, abdomen and legs. Some muscles and superficial veins may still protrude through the skin in this model.',
+ },
 ];
 
 export function modelFitWarning(sex: Sex | undefined, ids: string[]) {

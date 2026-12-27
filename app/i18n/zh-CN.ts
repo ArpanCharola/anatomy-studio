@@ -606,6 +606,8 @@ export const messages = {
   'Sacrum · Surface overlap': '骶骨 · 表面重叠',
   'The left lateral sacral vein was repositioned between the sacrum and rectum. Its course in this model is approximate.': '模型中左骶外侧静脉的位置已调整至骶骨与直肠之间，其走行为估计值。',
   'The left lateral sacral vein intersects the surface of the sacrum in this model.': '在此模型中，左侧骶外侧静脉与骶骨表面相交。',
+  'Skin · Estimated fit': '皮肤 · 位置近似',
+  'The skin was adjusted around the neck, chest, abdomen and legs. Some muscles and superficial veins may still protrude through the skin in this model.': '模型已调整颈部、胸部、腹部和下肢的皮肤轮廓。部分肌肉和浅静脉仍可能突出于皮肤表面。',
   'Estimated path · Ends near diaphragm': '推测走行 · 止于膈附近',
   'This estimated path ends near the diaphragm. The adjacent lung and pleural surfaces were adjusted to fit the nerve.': '推算的神经走行止于膈附近。邻近的肺和胸膜表面已根据神经位置作了调整。',
   'Estimated path · Terminal branches omitted': '推测走行 · 省略终末支',

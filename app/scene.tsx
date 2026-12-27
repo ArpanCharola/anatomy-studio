@@ -495,6 +495,7 @@ function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, s
       varying float partOpacity;
       varying float feedback;
       varying float partTone;
+      varying float skinOverlay;
     ` + shader.vertexShader;
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -504,10 +505,11 @@ function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, s
       vec2 stateUv=vec2((partIndex+0.5)/stateWidth,0.5);
       vec4 part=texture2D(partState,stateUv);
       transformed=transformed*part.w+part.xyz;
-      vec3 mark=texture2D(selectionState,stateUv).rgb;
+      vec4 mark=texture2D(selectionState,stateUv);
       feedback=mark.b;
       partSelected=mark.r;
       partOpacity=mark.g;
+      skinOverlay=mark.a;
       partTone=fract(sin(partIndex*12.9898)*43758.5453);
     `,
       )
@@ -519,7 +521,7 @@ function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, s
     `,
       );
     shader.fragmentShader =
-      'varying float feedback; varying float partSelected; varying float partOpacity; varying float partTone; uniform vec3 selectedColor; uniform float cutFace;\n' +
+      'varying float feedback; varying float partSelected; varying float partOpacity; varying float partTone; varying float skinOverlay; uniform vec3 selectedColor; uniform float cutFace;\n' +
       shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -550,6 +552,14 @@ function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, s
         float contour=pow(clamp(grazing,0.,1.),2.)*(1.0-partSelected);
         diffuseColor.a=min(1.,diffuseColor.a+min(.5,opacity*2.6)*contour)*partOpacity;
         if(diffuseColor.a<=0.) discard;
+        if(skinOverlay>0.5) {
+          #ifdef FLIP_SIDED
+            diffuseColor.a=0.;
+          #else
+            // One wall now carries the tint that two used to add together.
+            diffuseColor.a=1.-(1.-diffuseColor.a)*(1.-diffuseColor.a);
+          #endif
+        }
         diffuseColor.rgb*=1.-.24*contour;
       #endif
     `,
@@ -926,7 +936,8 @@ export default function AnatomyScene(props: Props) {
         const mesh = new T.Mesh(geometry, materials.get(bucket));
         const mask = new T.Mesh(geometry, maskMaterial),
           hatch = new T.Mesh(geometry, hatchMaterial);
-        mask.renderOrder = 1;
+        // Mark visible parts before skin writes depth. Hatch hidden areas afterward.
+        mask.renderOrder = atlas.sex === 'male' ? -1 : 1;
         hatch.renderOrder = 2;
         mesh.frustumCulled = mask.frustumCulled = hatch.frustumCulled = false;
         batches.push({ mesh, mask, hatch, indices });
@@ -1175,6 +1186,14 @@ export default function AnatomyScene(props: Props) {
       const fraction = T.MathUtils.smoothstep(amount, EXPLORE_END, 1);
       const skinAlone = !visibleIndices.some((i) => !outerSkin[i]);
       cachedSkinAlone = skinAlone;
+      // The male skin has two walls. Its back pass records depth without
+      // adding another tint. Keep both faces for cuts and direct skin study.
+      const bodySkin = atlas.sex === 'male' && skinIndex !== undefined &&
+        data[skinIndex * 4 + 3] === 1 && amount === 0 && !s.clip && !s.hideHints;
+      if (skinIndex !== undefined) {
+        selectedData[skinIndex * 4 + 3] =
+          bodySkin && !skinAlone && !selectedData[skinIndex * 4] ? 255 : 0;
+      }
       const mammaryFatAlone =
         visibleIndices.length > 0 && visibleIndices.every((i) => materialKey(parts[i]) === 'mammary-fat');
       // The envelope is one continuous mesh. Leaving it between separated
@@ -1186,6 +1205,9 @@ export default function AnatomyScene(props: Props) {
       for (const [id, material] of materials) {
         material.color.copy(s.monochrome ? neutral : normalColors.get(id)!);
         if (id === 'integumentary') {
+          // Keep depth available for movement guides and direct skin selection.
+          material.depthWrite = bodySkin && (skinAlone ||
+            (!selectedData[skinIndex * 4] && !s.dissection && !activeGrab));
           const alpha = s.skinOpacity ?? (atlas.sex === 'female' ? 0.16 : 0.09);
           material.opacity = skinAlone
             ? 0.88

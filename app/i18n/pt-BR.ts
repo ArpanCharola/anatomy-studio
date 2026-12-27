@@ -606,6 +606,8 @@ export const messages = {
   'Sacrum · Surface overlap': 'Sacro · Sobreposição de superfícies',
   'The left lateral sacral vein was repositioned between the sacrum and rectum. Its course in this model is approximate.': 'A veia sacral lateral esquerda foi reposicionada entre o sacro e o reto. Seu trajeto neste modelo é aproximado.',
   'The left lateral sacral vein intersects the surface of the sacrum in this model.': 'Neste modelo, a veia sacral lateral esquerda atravessa a superfície do sacro.',
+  'Skin · Estimated fit': 'Pele · Ajuste aproximado',
+  'The skin was adjusted around the neck, chest, abdomen and legs. Some muscles and superficial veins may still protrude through the skin in this model.': 'A pele foi ajustada no pescoço, no tórax, no abdome e nas pernas. Neste modelo, alguns músculos e veias superficiais ainda podem se projetar para fora da pele.',
   'Estimated path · Ends near diaphragm': 'Trajeto estimado · Termina perto do diafragma',
   'This estimated path ends near the diaphragm. The adjacent lung and pleural surfaces were adjusted to fit the nerve.': 'Este trajeto estimado termina perto do diafragma. As superfícies adjacentes do pulmão e da pleura foram ajustadas ao trajeto do nervo.',
   'Estimated path · Terminal branches omitted': 'Trajeto estimado · Sem os ramos terminais',
