@@ -5,7 +5,7 @@ import { isEstimatedThoraxNerve } from './male-thorax-nerves';
 import { earMatches } from './ear-views';
 import { thoraxTopics } from './thorax-topics';
 import { familiar } from './common-names';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   Check,
@@ -33,6 +33,7 @@ import {
 } from './anatomy';
 import { displayName, nearMatches, searchBySource, type SearchSource } from './discovery';
 import { useElsewhere } from './search-elsewhere';
+import './body-picker.css';
 import './search.css';
 import { Close, IconButton, Modal, SystemGlyph } from './controls';
 import { Picker } from './Picker';
@@ -202,11 +203,28 @@ type LayerProps = {
 
 export function ModelPicker({ sex, setSex }: { sex: Sex; setSex: (model: Sex) => void }) {
   const { t, label: ui } = useLanguage();
+  const previous = useRef(sex);
+  const pill = useRef<HTMLSpanElement>(null);
+  const other = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const next = pill.current;
+    const changed = previous.current !== sex;
+    previous.current = sex;
+    if (!changed || !next?.getClientRects().length || !other.current) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const from = other.current.getBoundingClientRect();
+    const to = next.getBoundingClientRect();
+    next.animate([
+      { transform: `translateX(${from.left - to.left}px) scaleX(${from.width / to.width})` },
+      { transform: 'none' },
+    ], { duration: 200, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  }, [sex]);
   return (
     <div className="body-picker" role="group" aria-label={t('Anatomy model')}>
       {(['male', 'female'] as const).map((s) => (
         <button
           key={s}
+          ref={s === sex ? undefined : other}
           aria-pressed={s === sex}
           aria-label={ui(edition(s).label)}
           title={ui(edition(s).label)}
@@ -214,13 +232,37 @@ export function ModelPicker({ sex, setSex }: { sex: Sex; setSex: (model: Sex) =>
         >
           {s === 'male' ? <Mars aria-hidden="true" /> : <Venus aria-hidden="true" />}
           <span className="body-label">{ui(edition(s).label)}</span>
+          {s === sex && <span ref={pill} className="body-pill" aria-hidden="true" />}
         </button>
       ))}
     </div>
   );
 }
 
-export function Layers({
+// Keep the picker mounted and focused while the next catalog is in flight.
+// The old model's layers are never offered for the new selection.
+export function Layers(props: Omit<LayerProps, 'atlas'> & { atlas: Atlas | null }) {
+  const { sex, setSex, onClose, collapsed, modal, atlas } = props;
+  const { t } = useLanguage();
+  return (
+    <aside
+      className={`layers panel ${collapsed ? 'collapsed' : ''}`}
+      role={modal ? 'dialog' : undefined}
+      aria-modal={modal || undefined}
+      aria-label={t('Anatomical layers')}
+    >
+      <div className="model-row">
+        <ModelPicker sex={sex} setSex={setSex} />
+        <IconButton title={t('Close layers')} className="collapse" onClick={onClose}>
+          <PanelLeftClose />
+        </IconButton>
+      </div>
+      {atlas && <LayerContents {...props} atlas={atlas} />}
+    </aside>
+  );
+}
+
+function LayerContents({
   atlas,
   sex,
   bones,
@@ -236,12 +278,10 @@ export function Layers({
   regionDepth,
   setRegionDepth,
   collapsed,
-  setSex,
   toggle,
   setRegion,
   preset,
   selectedPreset,
-  onClose,
   onInfo,
   soloSystem,
   altered,
@@ -253,7 +293,6 @@ export function Layers({
   setSkinOpacity,
   regionTab,
   setTab,
-  modal,
 }: LayerProps) {
   const { t, label: ui } = useLanguage();
   const counts = useMemo(() => {
@@ -294,18 +333,7 @@ export function Layers({
     pelvis: pelvisLayers(sex),
   };
   return (
-    <aside
-      className={`layers panel ${collapsed ? 'collapsed' : ''}`}
-      role={modal ? 'dialog' : undefined}
-      aria-modal={modal || undefined}
-      aria-label={t('Anatomical layers')}
-    >
-      <div className="model-row">
-        <ModelPicker sex={sex} setSex={setSex} />
-        <IconButton title={t('Close layers')} className="collapse" onClick={onClose}>
-          <PanelLeftClose />
-        </IconButton>
-      </div>
+    <>
       {bones ? (
         <>
           <button className="bone-note" onClick={onInfo}>
@@ -535,7 +563,7 @@ export function Layers({
           </div>
         )}
       </div>
-    </aside>
+    </>
   );
 }
 

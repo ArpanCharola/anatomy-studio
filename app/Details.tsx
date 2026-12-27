@@ -4,24 +4,16 @@ import { landmarkCases } from './landmark-practice';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   Pin,
-  Bookmark,
-  BookmarkCheck,
-  Box,
   ChevronLeft,
   ChevronDown,
   ChevronRight,
   Copy,
-  Ellipsis,
   Eye,
   EyeOff,
   Flag,
-  Layers3,
-  LocateFixed,
   Link2,
-  Undo2,
 } from 'lucide-react';
 import { familiar, groupDescription } from './common-names';
-import { held } from './dissection';
 import { modelBoneNote } from './bone-notes';
 import { checkSources, clinicalChecks, comparisonFor, isComparison, type Guide, guideNotes, isGuide } from './guides';
 import { medicalCard } from './medical-notes';
@@ -40,7 +32,6 @@ import {
 } from './anatomy';
 import { displayName, getRegions } from './discovery';
 import { findNeighbors, neighborPartId } from './neighbors';
-import { Close, IconButton, SystemGlyph } from './controls';
 import { boneSource } from './osteology';
 import { getHdStatus, subscribeHdStatus } from './scene';
 import { visibleIds, type Region } from './studio';
@@ -48,7 +39,6 @@ import { buildInaccuracyUrl } from './report-issue';
 
 import type { Practical } from './practicals';
 import { plainSummary } from './plain-summaries';
-import './inspector.css';
 const Pathways = lazy(() => import('./Pathways').then(m => ({ default: m.Pathways })));
 const RelatedStudy = lazy(() => import('./RelatedStudy'));
 const SparcView = lazy(() => import('./SparcView').then(m => ({ default: m.SparcView })));
@@ -104,7 +94,6 @@ export function Details({
   atlas,
   concept,
   scene,
-  onClose,
   geometryReady,
   onShowPath,
   onRestorePath,
@@ -123,24 +112,16 @@ export function Details({
   onSelect,
   onReturnGroup,
   onHoverPreview,
-  canGoBack,
-  canGoForward,
-  onBack,
-  onForward,
-  focus,
-  anchor,
-  restorePart,
-  isolate,
-  ghost,
-  hide,
-  pinned,
-  pin,
+  more,
+  moreButton,
+  setMore,
+  closeTools,
+  onTools,
 }: {
   atlas: Atlas;
   concept: Concept;
   scene: SceneState;
   labelControl?: { active: boolean; toggle: () => void };
-  onClose: () => void;
   geometryReady: boolean;
   onShowPath?: (ids: string[], highlight: string[]) => void;
   onRestorePath: () => void;
@@ -159,22 +140,14 @@ export function Details({
   onSelect: (id: string) => void;
   onReturnGroup?: (group: Concept) => void;
   onHoverPreview?: (ids: string[] | null) => void;
-  canGoBack?: boolean;
-  canGoForward?: boolean;
-  onBack?: () => void;
-  onForward?: () => void;
-  focus: () => void;
-  anchor: () => void;
-  restorePart: () => void;
-  isolate: () => void;
-  ghost?: () => void;
-  hide: () => void;
-  pinned: boolean;
-  pin: () => void;
+  more: boolean;
+  moreButton: React.RefObject<HTMLDivElement | null>;
+  setMore: (open: boolean) => void;
+  closeTools: () => void;
+  onTools: (node: HTMLDivElement | null) => void;
 }) {
   const { t, label: ui, anatomy, summaries, locale } = useLanguage();
   const refText = useReferenceText();
-  const [expanded, setExpanded] = useState(false);
   const [selfTest, setSelfTest] = useState(() => {
     try {
       return typeof localStorage !== 'undefined' && localStorage.getItem('anatomy-studio:self-test') === '1';
@@ -183,11 +156,8 @@ export function Details({
     }
   });
   const [revealedFacts, setRevealedFacts] = useState(false);
-  const [more, setMore] = useState(false);
-  const moreButton = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setRevealedFacts(false);
-    setMore(false);
   }, [concept]);
   const toggleSelfTest = () => {
     const next = !selfTest;
@@ -199,8 +169,6 @@ export function Details({
       // Self-test remains usable when storage is disabled.
     }
   };
-  const dragStart = useRef<number | null>(null);
-  const swiped = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const pendingSelection = useRef<string | null>(null);
   const memberParent = useRef<{ group: Concept; memberId: string; atlas: Atlas } | null>(null);
@@ -220,14 +188,6 @@ export function Details({
     pendingSelection.current = null;
   }, [concept]);
   useEffect(() => {
-    if (!more) return;
-    const outside = (event: PointerEvent) => {
-      if (event.target instanceof Element && !event.target.closest('.detail-tools, .detail-more')) setMore(false);
-    };
-    document.addEventListener('pointerdown', outside, true);
-    return () => document.removeEventListener('pointerdown', outside, true);
-  }, [more]);
-  useEffect(() => {
     return () => {
       onHoverPreview?.(null);
     };
@@ -239,19 +199,6 @@ export function Details({
       : null;
     if (concept.elements.length !== 1 || concept.elements[0] !== id) pendingSelection.current = id;
     onSelect(id);
-  };
-  const closeTools = () => {
-    setMore(false);
-    moreButton.current?.querySelector('button')?.focus({ preventScroll: true });
-  };
-  const closeInspector = () => {
-    onClose();
-    requestAnimationFrame(() => {
-      if (document.activeElement !== document.body) return;
-      const target = document.querySelector<HTMLButtonElement>('.open-search:not(:disabled)') ??
-        document.querySelector<HTMLButtonElement>('.open-layers, .brand');
-      target?.focus();
-    });
   };
   const partLookup = useMemo(() => new Map(atlas.parts.map((p) => [p.id, p])), [atlas]);
   const parts = useMemo(
@@ -564,71 +511,8 @@ export function Details({
   // Attachments are the main fact for a muscle. For other structures they can wait.
   const muscle = first.system === 'muscular' || first.system === 'donor-muscle';
   return (
-    <aside key={concept.id} className="details panel reader" data-expanded={expanded} aria-label={t('Selected structure')} onKeyDown={(event) => {
-      if (event.key !== 'Escape' || event.defaultPrevented ||
-          event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement ||
-          event.target instanceof HTMLSelectElement) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (more && event.target instanceof Element && event.target.closest('.detail-tools, .detail-more')) {
-        closeTools();
-        return;
-      }
-      closeInspector();
-    }}>
-      <button
-        type="button"
-        className="detail-grip"
-        aria-label={expanded ? t('Collapse details') : t('Expand details')}
-        aria-expanded={expanded}
-        onPointerDown={(event) => {
-          if (!event.isPrimary || event.button !== 0) return;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          dragStart.current = event.clientY;
-          swiped.current = false;
-        }}
-        onPointerUp={(event) => {
-          if (!event.isPrimary || dragStart.current === null) return;
-          const distance = dragStart.current - event.clientY;
-          dragStart.current = null;
-          if (Math.abs(distance) < 18) return;
-          swiped.current = true;
-          setExpanded(distance > 0);
-        }}
-        onPointerCancel={() => { dragStart.current = null; }}
-        onClick={(event) => {
-          if (!swiped.current || event.detail === 0) setExpanded((open) => !open);
-          swiped.current = false;
-        }}
-      />
-      <div className="panel-head">
-        <span className="detail-type">
-          <SystemGlyph id={id} />
-          {scene.isolate ? <strong role="status">{t('Shown alone')} · </strong> : scene.ghost ? <strong role="status">{t('Rest faded')} · </strong> : null}
-          {syss.size === 1 ? ui(systemName(id)) : t('Anatomy')}
-        </span>
-        {(canGoBack || canGoForward) && (
-          <>
-            <IconButton title={t('Previous structure (Alt+←)')} disabled={!canGoBack} onClick={() => onBack?.()}>
-              <ChevronLeft />
-            </IconButton>
-            <IconButton title={t('Next structure (Alt+→)')} disabled={!canGoForward} onClick={() => onForward?.()}>
-              <ChevronRight />
-            </IconButton>
-          </>
-        )}
-        <IconButton title={pinned ? t('Remove bookmark') : t('Save structure')} onClick={pin} active={pinned}>
-          {pinned ? <BookmarkCheck /> : <Bookmark />}
-        </IconButton>
-        <div className="detail-more" ref={moreButton}>
-          <button type="button" className="icon-button" title={t('More tools')} aria-label={t('More tools')}
-            aria-expanded={more} aria-controls="detail-tools" onClick={() => setMore(!more)}>
-            <Ellipsis />
-          </button>
-        </div>
-        <Close label={t('Clear selection')} onClick={closeInspector} />
-      </div>
-      <div className="detail-tools-anchor">
+    <>
+      <div ref={onTools} className="detail-tools-anchor">
         {more && (
           <div className="detail-tools" id="detail-tools" role="group" aria-label={t('More tools')}
             onClick={(event) => { if (event.target !== event.currentTarget) closeTools(); }}
@@ -656,7 +540,7 @@ export function Details({
           </div>
         )}
       </div>
-      <div className="reader-scroll">
+      <div key={concept.id} className="reader-scroll">
         <div className="structure-heading">
           <h2 ref={heading} tabIndex={-1} lang={translated ? undefined : 'en'}>{translated ?? english}</h2>
         </div>
@@ -885,43 +769,7 @@ export function Details({
         )}
         {!sourceNotice && sourceDetails}
       </div>
-      <div className="detail-actions">
-        {scene.dissection && !scene.isolate && (
-          <div className="actions-row dissection-actions">
-            <button className="outline" onClick={anchor} aria-pressed={held(scene)}>
-              {held(scene) ? t('Release anchor') : t('Hold in place')}
-            </button>
-            {concept.elements.some((el) => !!scene.offsets?.[el]) && (
-              <button className="outline" onClick={restorePart}>
-                <Undo2 />
-                {t('Put back')}
-              </button>
-            )}
-          </div>
-        )}
-        <button className="primary" onClick={isolate}
-          title={scene.isolate ? t('Bring the other structures back (I)') : t('Hide everything else (I)')}>
-          {scene.isolate ? <Undo2 aria-hidden="true" /> : <Box aria-hidden="true" />}
-          {scene.isolate ? t('Show all') : t('See it alone')}
-        </button>
-        <div className="actions-row">
-          <button className="outline" onClick={focus} title={t('Center the view on this structure (F)')}>
-            <LocateFixed aria-hidden="true" />
-            {scene.explode === 1 && !scene.isolate ? t('Find in body') : t('Zoom to it')}
-          </button>
-          {ghost && !scene.isolate && (
-            <button className="outline" onClick={ghost} data-active={!!scene.ghost} title={scene.ghost ? t('Show the other structures in full (G)') : t('Fade surrounding anatomy (G)')}>
-              <Layers3 aria-hidden="true" />
-              {scene.ghost ? t('Show all') : t('Fade the rest')}
-            </button>
-          )}
-          <button className="outline" onClick={hide} title={t('Hide this structure (H)')}>
-            <EyeOff aria-hidden="true" />
-            {t('Hide')}
-          </button>
-        </div>
-      </div>
-    </aside>
+    </>
   );
 }
 

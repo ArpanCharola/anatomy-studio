@@ -7,4 +7,5 @@ import { ViewerBoundary } from '../app/ViewerBoundary';
 import '../app/globals.css';
 import '../app/workspace.css';
 import '../app/viewer-glass.css';
+import '../app/inspector.css';
 createRoot(document.getElementById('root')!).render(<LanguageProvider><ViewerBoundary><Home /></ViewerBoundary></LanguageProvider>);

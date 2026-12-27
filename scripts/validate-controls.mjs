@@ -51,7 +51,7 @@ for (const [file, sex] of [['atlas.json', 'male'], ['atlas-female.json', 'female
 }
 
 const source = (file) => readFileSync(new URL('../app/' + file, import.meta.url), 'utf8');
-const page = source('page.tsx'), dock = source('Inventory.tsx'), details = source('Details.tsx');
+const page = source('page.tsx'), dock = source('Inventory.tsx'), details = source('DetailShell.tsx') + source('DetailActions.tsx');
 assert.match(dock, /aria-pressed=\{!incomplete && !open && scene\.explode === 0\}\s+onClick=\{showWhole\}/);
 
 // The Guide opens with a few actions and names controls as the interface does.

@@ -1,30 +1,60 @@
 import { useLanguage } from './i18n/LanguageProvider';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { Atlas, SceneState } from './anatomy';
+import { BrandMark } from './BrandMark';
 import { prepareAtlas } from './discovery';
 import { neededChunks } from './model-download';
 import { studyPackFor } from './study-pack';
 import { createProgress, type Progress } from './view-progress';
+import './model-loading.css';
 
-export function ModelProgress({ progress, streaming, comparison }: {
-  progress: Progress;
+export function ModelProgress({ progress, streaming, comparison, retry }: {
+  retry?: () => void;
+  progress: Progress & { model: string };
   streaming?: boolean;
   comparison?: boolean;
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const percent = useSyncExternalStore(progress.subscribe, progress.value);
-  if (streaming && percent > 0)
-    return <progress className="stream-progress" aria-label={t('Loading anatomy')} max="100" value={percent} />;
-  const meter = <>
-    <b>{percent}%</b>
-    <progress aria-label={t('Loading anatomy')} max="100" value={percent} />
-  </>;
+  const [stalled, setStalled] = useState<Progress | null>(null);
+  const waiting = !!retry && percent === 0;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setTimeout(() => setStalled(progress), 8000);
+    return () => window.clearTimeout(timer);
+  }, [progress, waiting]);
+  const compact = streaming && percent > 0;
+  const model = streaming && progress.model;
+  const label = model === 'female' ? t('Loading female reference')
+    : model === 'male' ? t('Loading male reference')
+    : model === 'bonehub' ? t('Loading female CT skeleton')
+    : t('Preparing the anatomy');
+  const meter = (
+    <>
+      <b aria-hidden="true">{(percent / 100).toLocaleString(locale, { style: 'percent' })}</b>
+      <progress
+        className={compact ? 'stream-progress' : undefined}
+        aria-label={streaming ? label : t('Loading anatomy')}
+        max="100"
+        value={percent}
+      />
+    </>
+  );
   if (comparison) return meter;
-  return <div className="loading" role="status"><span>{t('Preparing the anatomy')}</span>{meter}</div>;
+  return (
+    <div key={progress.model} className={compact ? 'model-stream' : 'loading model-loading'}>
+      {!compact && <BrandMark size={18} />}
+      {!compact && <span role="status">{label}</span>}
+      {meter}
+      {waiting && stalled === progress && (
+        <button type="button" className="outline" onClick={retry}>{t('Reload viewer')}</button>
+      )}
+    </div>
+  );
 }
 
 export function useModel(cache: Map<string, Atlas>, key: string, url: string | null, reload: number, block?: string) {
-  const progress = useMemo(createProgress, [key, url, reload]);
+  const progress = useMemo(() => ({ ...createProgress(), model: key }), [key, url, reload]);
   const complete = useSyncExternalStore(progress.subscribe, progress.complete);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState<Atlas | null>(null);
@@ -55,7 +85,7 @@ export function useModel(cache: Map<string, Atlas>, key: string, url: string | n
     return () => controller.abort();
   }, [cache, key, url, reload, block]);
   const atlas = url && loaded === cache.get(key) ? loaded : null;
-  return { atlas, error, setError, progress, ready: !!atlas && complete && !error };
+  return { atlas, switching: !!url && !!loaded && !atlas, error, setError, progress, ready: !!atlas && complete && !error };
 }
 
 /** Whether everything in this exact view has arrived. Derived while rendering,

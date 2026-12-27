@@ -32,6 +32,7 @@ export interface ModelChunk {
   bytes: number;
   gzip?: string;
   gzipBytes?: number;
+  gridPack?: { url: string; bytes: number; gzipBytes: number };
   packed?: { url: string; bytes: number; gzipBytes: number };
 }
 export interface Atlas {version:string;sex?:Sex;source?:string;scope?:string;parts:Part[];concepts:Concept[];chunks:ModelChunk[];triangles:number}

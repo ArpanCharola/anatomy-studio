@@ -1,6 +1,10 @@
 /* Structure panel: name, what it is, what it does, then what to do next.
    Everything else waits in titled sections. */
-.details .panel-head { gap: 2px; }
+/* Reserve the responsive panel height before the reading arrives. */
+.details.reader { height: 100%; }
+/* Leave bandwidth for the notes until the full reading is available. */
+.details .structure-heading[role="status"] h2 { font-family: Georgia, serif; }
+.details .panel-head { flex-basis: 0; gap: 2px; }
 .details .detail-type { flex-wrap: nowrap; }
 .detail-more { display: contents; }
 .detail-more .icon-button[aria-expanded='true'] { background: var(--over); color: var(--ink); }

@@ -2127,6 +2127,8 @@ export default function AnatomyScene(props: Props) {
       selectionTexture.dispose();
       partTexture.dispose();
       renderer.dispose();
+      // This canvas is retired. Release its WebGL context before mounting the next atlas.
+      if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
       canvas.remove();
     };
   }, [atlas]);

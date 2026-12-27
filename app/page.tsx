@@ -1,3 +1,5 @@
+import DetailShell from './DetailShell';
+import { DetailActions } from './DetailActions';
 import { LanguageMenu, useLanguage } from './i18n/LanguageProvider';
 import { ToolMenu } from './ToolMenu';
 import { useStructureLabels } from './StructureLabels';
@@ -129,7 +131,6 @@ import type { TurnListener } from './FirstHints';
 
 const FirstHints = lazy(() => import('./FirstHints').then((m) => ({ default: m.FirstHints })));
 const EarStudy = lazy(() => import('./EarStudy'));
-const Details = lazy(() => import('./Details'));
 const Library = lazy(() => import('./Library').then((m) => ({ default: m.Library })));
 const Study = lazy(() => import('./Study').then((m) => ({ default: m.Study })));
 const Compare = lazy(() => import('./Compare').then((m) => ({ default: m.Compare })));
@@ -246,7 +247,7 @@ export default function Home() {
   const [reload, setReload] = useState(0);
   const source = bones ? boneSource : edition(body);
   const manifest = pack ? './models/study-' + body + '.json' : source.manifest;
-  const { atlas: baseAtlas, error, setError, progress } = useModel(
+  const { atlas: baseAtlas, switching, error, setError, progress } = useModel(
     cache, assetKey, deferExplorer ? null : manifest, reload, studyBlock,
   );
   // Preserve the WebGL scene when a loaded explorer opens a compatible lab.
@@ -404,6 +405,7 @@ export default function Home() {
 
   // Keep the camera aperture stable while the pointer owns the drag.
   const detail = !!chosen && !run;
+  const hasModelControls = !!atlas || (switching && !run && !inventory);
   const showLayers = !run && !closed && !(detail && (room || !dualPanels));
   const openLayers = () => {
     setClosed(false);
@@ -414,7 +416,7 @@ export default function Home() {
     if (room) requestAnimationFrame(() => openLayersButton.current?.focus());
   };
   useEffect(() => {
-    if (!room || !showLayers || compareMode || overlay || !atlas) return;
+    if (!room || !showLayers || compareMode || overlay || !hasModelControls) return;
     const shell = layersShell.current;
     const panel = shell?.querySelector<HTMLElement>('.layers:not(.collapsed)');
     if (!panel) return;
@@ -437,7 +439,7 @@ export default function Home() {
     };
     document.addEventListener('keydown', trapTab);
     return () => document.removeEventListener('keydown', trapTab);
-  }, [room, showLayers, compareMode, overlay, inventory, !!atlas]);
+  }, [room, showLayers, compareMode, overlay, inventory, hasModelControls]);
   useEffect(() => {
     const trackFocus = (event: FocusEvent) => {
       lastFocusInLayers.current = !!layersShell.current?.contains(event.target as Node);
@@ -1743,6 +1745,33 @@ export default function Home() {
     else if (scene.pan) setNotice('Choose Done to see the hints.');
   }
 
+  const detailActions = chosen && !run && (
+    <DetailActions
+      scene={sceneState}
+      concept={chosen}
+      hide={hideChosen}
+      focus={frameSelected}
+      anchor={() => setScene(holdSelection)}
+      restorePart={() => restoreSelection(chosen.elements)}
+      isolate={() =>
+        setScene((s) => ({
+          ...s,
+          isolate: !s.isolate,
+          ghost: false,
+          focus: s.isolate && !s.explode ? chosen.elements : undefined,
+          pan: s.isolate && s.explode === 1,
+          rotate: false,
+          reset: s.reset + 1,
+        }))
+      }
+      ghost={() =>
+        setScene((s) => ({
+          ...s,
+          ghost: !s.ghost,
+        }))
+      }
+    />
+  );
   const panNote = scene.pan && !grid ? (
     <div className="pan-note float" role="status">
       <Hand aria-hidden="true" />
@@ -1899,7 +1928,7 @@ export default function Home() {
         </Suspense>
       ) : (
         <>
-      {room && showLayers && atlas && (
+      {room && showLayers && hasModelControls && (
         <button className="mobile-shade" aria-hidden="true" tabIndex={-1} onClick={closeLayers} />
       )}
       <div ref={layersShell} style={{ display: 'contents' }}>
@@ -1920,7 +1949,7 @@ export default function Home() {
           modal={room && showLayers}
         />
       )}
-      {!run && !inventory && catalog && (
+      {!run && !inventory && hasModelControls && (
         <Layers
           atlas={catalog}
           sex={sex}
@@ -1968,7 +1997,7 @@ export default function Home() {
         />
       )}
       </div>
-      {!run && !showLayers && atlas && (
+      {!run && !showLayers && hasModelControls && (
         <div className="layer-launcher float">
           {!inventory && !guide && (
             <ModelPicker sex={sex} setSex={changeSex} />
@@ -1976,6 +2005,7 @@ export default function Home() {
           <button
             ref={openLayersButton}
             className="open-layers"
+            disabled={!atlas}
             onClick={openLayers}
             title={inventory ? t('Open parts (L)') : t('Open layers (L)')}
             aria-label={inventory ? t('Open Parts') : t('Layers and model selection')}
@@ -2077,8 +2107,8 @@ export default function Home() {
         </IconButton>
       </nav>
       {!run && chosen && catalog && (
-        <Suspense fallback={opening('structure')}>
-          <Details
+          <DetailShell
+            partLookup={parts}
             atlas={catalog}
             openQuiz={(lesson) => transition(beginRecall(lesson, records[lesson.id] ?? {}), false)}
             openLab={(lesson, index) => transition(begin(lesson, 'learn', index), false)}
@@ -2139,29 +2169,8 @@ export default function Home() {
               : undefined}
             pinned={pinned}
             pin={bookmark}
-            hide={hideChosen}
-            focus={frameSelected}
-            anchor={() => setScene(holdSelection)}
-            restorePart={() => restoreSelection(chosen.elements)}
-            isolate={() =>
-              setScene((s) => ({
-                ...s,
-                isolate: !s.isolate,
-                ghost: false,
-                focus: s.isolate && !s.explode ? chosen.elements : undefined,
-                pan: s.isolate && s.explode === 1,
-                rotate: false,
-                reset: s.reset + 1,
-              }))
-            }
-            ghost={() =>
-              setScene((s) => ({
-                ...s,
-                ghost: !s.ghost,
-              }))
-            }
+            actions={detailActions}
           />
-        </Suspense>
       )}
       {run && (
         <Suspense fallback={opening('lab')}>
@@ -2394,7 +2403,10 @@ export default function Home() {
           <EyeOff /> {grid ? t('No matches · Clear filters') : t('Show the whole body')}
         </button>
       )}
-      {!deferExplorer && !ready && !issue && <ModelProgress progress={progress} streaming={exploring} />}
+      {!deferExplorer && !ready && !issue && (
+        <ModelProgress progress={progress} streaming={exploring}
+          retry={exploring && !atlas ? () => setReload(n => n + 1) : undefined} />
+      )}
       {!deferExplorer && issue && (
         <div className="loading issue" role="alert">
           <strong>{ui(issue)}</strong>

@@ -1,0 +1,42 @@
+.studio .body-picker {
+  isolation: isolate;
+}
+.body-picker button {
+  position: relative;
+}
+.studio .body-picker[role='group'] button[aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+.body-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transform-origin: left center;
+  border-radius: inherit;
+  background: var(--glass-selected);
+  box-shadow: inset 0 1px 0 var(--glass-lip), 0 0 0 1px var(--glass-edge), 0 2px 5px var(--glass-shade);
+}
+
+/* Let longer translations use the button padding before crowding Close. */
+.model-row .body-picker,
+.model-row .body-picker button {
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .body-pill {
+    background: var(--surface);
+    box-shadow: none;
+    border: 2px solid currentColor;
+  }
+  .studio .body-picker button[aria-pressed='true']:not(:focus-visible) {
+    outline: none;
+  }
+  .studio .body-picker button[aria-pressed='true']:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}

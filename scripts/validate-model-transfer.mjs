@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { loadModelChunk, PACKED_TAG } from '../app/model-download.ts';
+import { loadModelChunk, unpackGeometry, PACKED_TAG, GRID_TAG, GRID_POSITION, SPLIT_NORMAL } from '../app/model-download.ts';
 import { batchGeometry } from '../app/scene-batch.ts';
 
 // Three source words 10, 13, 11. Their signed differences 10, 3, -2
@@ -32,6 +32,31 @@ for (const [responses, count] of [
   });
   assert.deepEqual(new Uint32Array(result), raw);
   assert.deepEqual(requests, ['models/body.a123.bin.gz', 'models/body.bin.gz', 'models/body.bin'].slice(0, count));
+}
+// First-view ranges must preserve signed deltas, normal low bits and raw gaps.
+const grid = new Uint32Array([0, 0, 0, 0, 0, 0, 0, 0, 0x80000000, 0x3eaaaaab,
+  GRID_TAG, 0, 6, GRID_POSITION, 24, 4, SPLIT_NORMAL]);
+const planes = new Uint8Array(grid.buffer);
+planes.set([2, 3, 6, 4, 0, 3]);
+planes.set([0, 72, 255, 0, 4, 208, 3, 2], 24);
+const expected = new ArrayBuffer(40);
+new Float32Array(expected).set([1, -2, 3, 3, -2, 1].map(n => n / 65536));
+new Uint16Array(expected, 24).set([1, 0x1234, 0xffc0, 0x8000]);
+new Uint32Array(expected, 32).set([0x80000000, 0x3eaaaaab]);
+assert.deepEqual(unpackGeometry(grid.buffer, 40), expected);
+const legacy = grid.slice();
+legacy[10] = PACKED_TAG;
+assert.throws(() => unpackGeometry(legacy.buffer, 40), /Invalid anatomy stride/);
+const first = { ...chunk, bytes: 40, gridPack: { url: '/models/grid.gz', bytes: grid.byteLength } };
+for (const valid of [true, false]) {
+  const requests = [];
+  const decoded = await loadModelChunk(first, new AbortController().signal, (url) => {
+    requests.push(url);
+    if (url === 'models/grid.gz') return new Response(gzipSync(valid ? grid : legacy));
+    return new Response(gzipSync(new Uint8Array(expected)));
+  });
+  assert.deepEqual(decoded, expected);
+  assert.deepEqual(requests, valid ? ['models/grid.gz'] : ['models/grid.gz', 'models/body.bin.gz']);
 }
 const abort = new AbortController();
 let attempts = 0;

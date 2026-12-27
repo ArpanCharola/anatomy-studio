@@ -1,0 +1,99 @@
+.loading.model-loading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 8px;
+  pointer-events: none;
+  text-wrap: balance;
+}
+.model-loading progress {
+  grid-column: 1 / -1;
+}
+.loading.model-loading progress,
+.model-stream .stream-progress {
+  background: var(--line-strong);
+  accent-color: var(--accent);
+}
+.loading.model-loading progress::-webkit-progress-bar,
+.model-stream .stream-progress::-webkit-progress-bar {
+  background: transparent;
+}
+.model-loading progress::-moz-progress-bar,
+.model-stream .stream-progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+/* Keep the first usable geometry clear, including on narrow screens. */
+.model-stream {
+  position: absolute;
+  inset: calc(var(--head) + var(--sat)) calc(var(--gap) + var(--sar)) auto calc(var(--gap) + var(--sal));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 16px;
+  pointer-events: none;
+}
+.model-stream b {
+  min-width: 5ch;
+  text-align: center;
+  color: var(--body);
+  background: var(--paper);
+  padding-inline: 3px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.model-stream .stream-progress {
+  position: static;
+  order: -1;
+  flex: 1;
+  min-width: 0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+/* The compact header sits at the screen edge. On tablets, leave the view cube clear. */
+@media (max-width: 700px), (max-height: 550px) {
+  .model-stream { top: var(--head); }
+}
+@media (min-width: 701px) and (min-height: 551px) and (any-pointer: coarse) {
+  .model-stream { inset-inline-end: calc(76px + var(--sar)); }
+}
+@media (max-width: 850px), (max-height: 550px) {
+  .model-stream {
+    height: 14px;
+  }
+  .model-stream .stream-progress {
+    align-self: start;
+    margin-top: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .model-loading svg {
+    animation: model-mark 2s ease-in-out infinite;
+  }
+  @keyframes model-mark {
+    50% { opacity: 0.5; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading.model-loading progress::-webkit-progress-value,
+  .model-stream .stream-progress::-webkit-progress-value {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .loading.model-loading progress,
+  .model-stream .stream-progress {
+    appearance: auto;
+  }
+}
+
+.model-loading button {
+  grid-column: 1 / -1;
+  pointer-events: auto;
+  min-height: 44px;
+}
