@@ -11,6 +11,19 @@ export const reviewMap: Record<string, number[]> = {
   'digestive-tour': [2, 2, 3, 4, 5],
   'brain-regions': [3, 2, 3, 4, 5],
   'arm-network': [2, 4, 5, 1, 2],
+  'body-systems': [4, 1, 2, 3, 3],
+  'body-regions': [3, 3, 4, 4, 5],
+  planes: [1, 2, 4, 4, 5],
+  cavities: [3, 2, 4, 2, 3],
+  'belly-map': [2, 2, 4, 2, 5],
+  skeleton: [1, 3, 3, 4, 4],
+  joints: [2, 4, 3, 3, 6],
+  muscles: [2, 1, 3, 5, 4],
+  eye: [1, 2, 2, 3, 5],
+  glands: [2, 1, 3, 4, 1],
+  arteries: [1, 1, 3, 4, 5],
+  veins: [1, 3, 5, 4, 4],
+  lymph: [3, 1, 5, 4, 3],
   'lower-leg': [1, 4, 2, 5, 5],
   'belly-wall': [1, 4, 3, 2, 5],
   'head-nerves': [2, 4, 3, 5, 5],
@@ -132,6 +145,32 @@ export const connections: Record<string, string> = {
     'Someone breaks the upper arm bone just below its head, at the surgical neck. The axillary nerve wraps around the bone right there. Which shoulder movements might become weak?',
   'ug-scapular-winging':
     'Two people have trouble with the right shoulder blade. One cannot push well. The other cannot shrug. Which nerve would you suspect in each?',
+  'ug-body-systems':
+    'You run up a flight of stairs. Name at least four systems that help, and say what each one does.',
+  'ug-body-regions':
+    'A report describes a bruise in the right femoral region and a cut in the left antebrachial region. Point to each on your own body.',
+  'ug-planes':
+    'You could slice an apple with a stem in three directions. Which cut leaves two matching halves with half a stem each?',
+  'ug-cavities':
+    'A needle passes through the chest wall to drain fluid from around the lung. Which layer does it cross, and which layer must it not touch?',
+  'ug-belly-map':
+    'Three patients have belly pain: one under the right ribs, one just below the breastbone, one near the right hip bone. Which organ would you suspect in each?',
+  'ug-skeleton':
+    'An X-ray shows a broken bone that is long, belongs to the appendicular skeleton and meets the hip. Which bone is it?',
+  'ug-joints':
+    'Design a robot arm that can throw a ball. Which type of joint would you use at the shoulder, the elbow and the base of the thumb?',
+  'ug-muscles':
+    'Watch someone climb a step. Which muscles straighten the hip and the knee, and which ones have to relax?',
+  'ug-eye':
+    'One person sees nothing with the left eye. Another sees with both eyes but sees two of everything. Which parts would you check in each?',
+  'ug-glands':
+    'A student is startled just before an exam, after skipping breakfast. Which glands respond, and what does each release?',
+  'ug-arteries':
+    'Trace a red blood cell from the left ventricle to the right thumb. Name each artery on the way.',
+  'ug-veins':
+    'A pill is swallowed and a drug is injected into an arm vein. Which one passes through the liver before it reaches the heart?',
+  'ug-lymph':
+    'A thorn in the left foot becomes infected. Which nodes swell first, and which organ checks the germs that reach the blood?',
   'ug-arm-network':
     'Two people have a weak arm after an accident. One cannot lift the arm but has a firm grip. The other lifts it well but drops things. Where in the network would you look in each?',
   'ug-axillary-injury':

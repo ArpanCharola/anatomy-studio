@@ -4,6 +4,7 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { readChunk } from './lib/read-chunk.mjs';
 import { getRegions, prepareAtlas } from '../app/discovery.ts';
+import { UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
 import { fitFemaleChunk } from '../app/female-fit.ts';
 import { assembleMaleJoints } from '../app/male-joints.ts';
 import { assembleMaleCns } from '../app/male-cns.ts';
@@ -534,6 +535,24 @@ for (const sex of ['female', 'male']) {
       { yaw: 24, pitch: 4, roll: 0, fill: 0.92 },
       true,
     );
+    // A lab with no preclinical version can show the parts of one of its own steps.
+    const cover = (name, step, view, leaveOut = []) => {
+      const only = UNDERGRADUATE.find((l) => l.id === 'ug-' + name).steps[step - 1].only.filter((id) => !leaveOut.includes(id));
+      render(name, only, { pitch: 4, roll: 0, fill: 0.92, ...view }, true);
+    };
+    cover('body-systems', 3, { yaw: 8 });
+    cover('body-regions', 1, { yaw: 14 });
+    cover('planes', 4, { yaw: 18 });
+    cover('cavities', 2, { yaw: 14, lower: 1.08, upper: 1.5 });
+    cover('belly-map', 2, { yaw: 14, lower: 0.82, upper: 1.27 });
+    cover('skeleton', 4, { yaw: 28, lower: 1.05, upper: 1.46 });
+    cover('joints', 6, { yaw: 24, lower: 0.36, upper: 0.54 });
+    cover('muscles', 2, { yaw: 14, lower: 1.0, upper: 1.76 });
+    cover('eye', 4, { yaw: 58 });
+    cover('glands', 3, { yaw: 14 });
+    cover('arteries', 1, { yaw: 22, lower: 1.2 });
+    cover('veins', 1, { yaw: -22, lower: 1.1 });
+    cover('lymph', 3, { yaw: 75, lower: 1.04, upper: 1.28 });
     render('arm-network', [...bp(3362, 3368, 3334, 3336, 3338, 3384, 3161, 3164, 3167, 3170, 3172, 3158, 3160), ...['brachial-plexus', 'axillary', 'musculocutaneous', 'radial', 'median', 'ulnar'].map((n) => `ZA:nerve-${n}-r`)],
       { yaw: 14, pitch: 4, roll: 0, lower: 1.18, fill: 0.92 }, true);
     render('lower-leg', bp(1439, 1410, 1409, 1406, 1394, 1397, 1437, 1405, 3387, 3366, 3360, 3385, 3308, 3364, 3370, 3373, 3377, 3351, 3353, 3355, 3357, 3359, 3310, 3319, 3320, 3321, 3324),

@@ -4,32 +4,32 @@ import type { Practical } from '../practicals.ts';
 // The first lab of the undergraduate track. It teaches the words that every
 // other lab uses, on bones the reader can also find on their own body.
 const bp = (...ids: number[]) => ids.map((id) => 'FJ' + id);
-const skull = bp(3199, 3200, 3269, 3274, 3281, 3287, 3289, 3309, 3375, 3380, 3386, 3392, 3394);
-const ribs = bp(
+export const skull = bp(3199, 3200, 3269, 3274, 3281, 3287, 3289, 3309, 3375, 3380, 3386, 3392, 3394);
+export const ribs = bp(
   3225, 3226, 3227, 3228, 3229, 3230, 3231, 3232, 3233, 3234, 3235, 3236, 3330, 3331, 3332, 3334, 3336, 3338, 3340, 3342,
   3344, 3346, 3347, 3348, 3239, 3242, 3245, 3248, 3251, 3254, 3255, 3333, 3335, 3337, 3339, 3341, 3343, 3345,
 );
-const spine = bp(
+export const spine = bp(
   3176, 3177, 3161, 3164, 3167, 3170, 3172, 3158, 3160, 3163, 3166, 3169, 3171, 3173, 3174, 3175, 3154, 3155, 3156,
   3157, 3159, 3162, 3165, 3168, 3393,
 );
-const sternum = bp(3290, 3178, 3153);
-const hips = bp(3152, 3288);
-const rightHand = bp(
+export const sternum = bp(3290, 3178, 3153);
+export const hips = bp(3152, 3288);
+export const rightHand = bp(
   3361, 3367, 3374, 3382, 3383, 3388, 3389, 3390, 3350, 3352, 3354, 3356, 3358, 3327, 3322, 3325, 3326, 3323, 3303,
   3306, 3292, 3304, 3198, 3193, 3196, 3197, 3194,
 );
-const leftHand = bp(
+export const leftHand = bp(
   3257, 3261, 3268, 3276, 3278, 3283, 3284, 3285, 3240, 3243, 3246, 3249, 3252, 3318, 3313, 3316, 3317, 3314, 3296,
   3299, 3291, 3297, 3188, 3183, 3186, 3187, 3184,
 );
-const rightArm = bp(3362, 3384, 3368, 3349, 3391);
-const leftArm = bp(3237, 3279, 3262, 3277, 3286);
-const rightLeg = bp(3365, 3381, 3387, 3366, 3385, 3360);
-const leftLeg = bp(3259, 3275, 3282, 3260, 3280, 3256);
-const biceps = bp(1478, 1512);
-const triceps = bp(1477, 1479, 1480);
-const deltoid = bp(1467, 1468, 1513);
+export const rightArm = bp(3362, 3384, 3368, 3349, 3391);
+export const leftArm = bp(3237, 3279, 3262, 3277, 3286);
+export const rightLeg = bp(3365, 3381, 3387, 3366, 3385, 3360);
+export const leftLeg = bp(3259, 3275, 3282, 3260, 3280, 3256);
+export const biceps = bp(1478, 1512);
+export const triceps = bp(1477, 1479, 1480);
+export const deltoid = bp(1467, 1468, 1513);
 const openstax = 'https://openstax.org/books/anatomy-and-physiology-2e/pages/';
 
 export const bodyDirections: Practical = {
@@ -108,9 +108,9 @@ export const bodyDirections: Practical = {
       title: 'Three ways to slice the body',
       short: 'Slices',
       ...spoken(
-        { text: 'Scans show the body in slices. A sagittal cut separates right from left.', labels: [['FJ3152', 'Right'], ['FJ3288', 'Left']] },
-        { text: 'A coronal cut separates front from back.', labels: [['FJ3178', 'Front'], ['FJ3162', 'Back']], highlight: sternum, angle: 75 },
-        { text: 'A transverse cut goes straight across and separates upper from lower. CT scans are often shown this way.', labels: [['FJ3200', 'Upper'], ['FJ3152', 'Lower']], highlight: skull, angle: 20 },
+        { text: 'Scans show the body in slices. A sagittal cut separates right from left.', labels: [['FJ3152', 'Right'], ['FJ3288', 'Left']], sheets: [[[0, 0.8, -0.16], [0, 1.76, 0.16]]] },
+        { text: 'A coronal cut separates front from back.', labels: [['FJ3178', 'Front'], ['FJ3162', 'Back']], highlight: sternum, angle: 75, sheets: [[[-0.2, 0.8, -0.005], [0.2, 1.76, -0.005]]] },
+        { text: 'A transverse cut goes straight across and separates upper from lower. CT scans are often shown this way.', labels: [['FJ3200', 'Upper'], ['FJ3152', 'Lower']], highlight: skull, angle: 20, sheets: [[[-0.2, 1.2, -0.16], [0.2, 1.2, 0.16]]] },
       ),
       cue: 'The spine runs down the middle. Picture a sheet of glass passing through it from front to back. Which cut is that?',
       only: [...skull, ...spine, ...sternum, ...hips],

@@ -1,5 +1,7 @@
 import { PRACTICALS, type Practical } from '../practicals.ts';
 import { bodyDirections } from './basics.ts';
+import { bellyMap, bodyRegions, bodySystems, cavities, planes } from './undergraduate-intro.ts';
+import { arteryTour, eyeTour, glandTour, jointTour, lymphTour, muscleTour, skeletonTour, veinTour } from './undergraduate-systems.ts';
 import { spoken } from './spoken.ts';
 import { armNetwork, bellyWall, brainRegions, digestiveTour, headNervesLab, lowerLeg, skull } from './undergraduate-new.ts';
 import { armPulses, axillaryInjury, footDrop, scapularWinging, thighCompartments, wristHand, type Words } from './undergraduate-limbs.ts';
@@ -7,6 +9,8 @@ import { armPulses, axillaryInjury, footDrop, scapularWinging, thighCompartments
 /** Blocks for the labs that have no preclinical version. */
 export const HOME: Record<string, string> = {
   'body-directions': 'foundations', 'ug-digestive-tour': 'abdomen', 'ug-skull': 'head-neck', 'ug-brain-regions': 'head-neck',
+  'ug-body-systems': 'foundations', 'ug-body-regions': 'foundations', 'ug-planes': 'foundations', 'ug-cavities': 'foundations', 'ug-belly-map': 'foundations', 'ug-skeleton': 'foundations', 'ug-joints': 'foundations', 'ug-muscles': 'foundations',
+  'ug-arteries': 'thorax', 'ug-veins': 'thorax', 'ug-lymph': 'thorax', 'ug-eye': 'head-neck', 'ug-glands': 'head-neck',
   'ug-arm-network': 'upper-limb', 'ug-lower-leg': 'lower-limb', 'ug-belly-wall': 'abdomen', 'ug-head-nerves': 'head-neck',
 };
 
@@ -29,6 +33,14 @@ export const sharedLab = (id: string) => id.replace(/^ug-/, '');
 
 export const UNDERGRADUATE: Practical[] = [
   { ...bodyDirections, blockId: bodyDirections.id },
+  bodySystems,
+  bodyRegions,
+  planes,
+  cavities,
+  bellyMap,
+  skeletonTour,
+  jointTour,
+  muscleTour,
   reworded('thoracic-map', {
     title: 'Finding your way around the chest',
     summary: 'Learn the few landmarks that keep you oriented in the chest, then use them to work out what sits where.',
@@ -627,6 +639,9 @@ export const UNDERGRADUATE: Practical[] = [
       },
     ],
   }),
+  arteryTour,
+  veinTour,
+  lymphTour,
   bellyWall,
   digestiveTour,
   reworded('pancreatic-relations', {
@@ -1132,6 +1147,8 @@ export const UNDERGRADUATE: Practical[] = [
   }),
   brainRegions,
   headNervesLab,
+  eyeTour,
+  glandTour,
   reworded('csf-pathways', {
     title: 'The fluid spaces of the brain',
     summary: 'Follow the clear fluid inside the brain from one space to the next, then use what is swollen to find where the flow is blocked.',

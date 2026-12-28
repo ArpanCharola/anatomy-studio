@@ -25,9 +25,14 @@ import {
   backMusclesSpinalCord,
 } from './lessons/male-preclinical.ts';
 
+/** A drawn guide: a box in atlas meters with one flat side (a sheet) or two (a line). */
+export type Sheet = [lo: number[], hi: number[]];
+
 export type Beat = {
   text: string;
+  // An id of "@x,y,z" marks a place on the body instead of a part.
   labels?: [id: string, name: string][];
+  sheets?: Sheet[];
   highlight?: string[];
   angle?: number;
 };
@@ -48,6 +53,7 @@ export type PracticalStep = {
   angle?: number;
   focus?: string[];
   focusBounds?: [number[], number[]];
+  sheets?: Sheet[];
   cue?: string;
   clinical?: string;
 };
@@ -64,6 +70,7 @@ export type PracticalQuestion = {
   angle?: number;
   focus?: string[];
   focusBounds?: [number[], number[]];
+  sheets?: Sheet[];
 };
 
 /** A name to place or type on the model. `step` is the lab step that shows it. */

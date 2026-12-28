@@ -536,6 +536,7 @@ export function lessonScene(run: Session, reset: number, options?: LessonSceneOp
     only: target.only,
     focus: target.focus ?? target.only,
     focusBounds: target.focusBounds,
+    sheets: target.sheets,
     angle: (target.angle ?? 0) + angleShift,
     selected: step ? step.highlight : is3dQuiz && options?.recallMode ? question.correctIds! : [],
     reset,

@@ -23,6 +23,7 @@ import { createChunkQueue, decodeModelResponse, loadModelChunk, neededChunks, re
 import { viewProgress } from './view-progress';
 import { PointerTap } from './pointer-tap';
 import { Navigation, fitDistance, partDrag, dissectionFocus, setPickRay, firstVisibleHit, projectPartLabel, HD_CAPACITY, type ComparisonPose, type Insets } from './scene-math';
+import { labSheets } from './lab-sheets';
 import { SYSTEMS, type Atlas, type Concept, type Part, type SceneState, type SystemId } from './anatomy';
 import { useLanguage } from './i18n/LanguageProvider';
 import { displayName } from './discovery';
@@ -710,6 +711,7 @@ export default function AnatomyScene(props: Props) {
     const chunkParts = atlas.chunks.map((): number[] => []);
     parts.forEach((part, i) => chunkParts[part.chunk].push(i));
     const guides = dissectionGuides(scene, parts.length);
+    const sheets = labSheets(scene);
     const width = T.MathUtils.ceilPowerOfTwo(parts.length + HD_CAPACITY);
     const data = new Float32Array(width * 4);
     const selectedData = new Uint8Array(width * 4);
@@ -1488,6 +1490,7 @@ export default function AnatomyScene(props: Props) {
       if (inView.size < ids.length && tries && key === settledKey)
         settling = window.setTimeout(settleLabels, 350, key, ids, tries - 1);
     }
+    const labelPlace = new T.Vector3();
     function updateLabels() {
       const { labelIds, onLabelPositions, labelInView } = latest.current;
       if (!onLabelPositions) {
@@ -1499,11 +1502,16 @@ export default function AnatomyScene(props: Props) {
         const key = [w, h, !!latest.current.placing, ...labelIds, ...camera.matrixWorld.elements.map((n) => n.toFixed(4))].join();
         if (key !== settledKey) {
           clearTimeout(settling);
-          settling = window.setTimeout(settleLabels, 140, key, labelIds);
+          settling = window.setTimeout(settleLabels, 140, key, labelIds.filter((id) => id[0] !== '@'));
         }
       }
       if (labelIds?.length) {
         for (const id of labelIds) {
+          if (id[0] === '@') {
+            const place = labelPlace.fromArray(id.slice(1).split(',').map(Number)).project(camera);
+            if (Math.abs(place.z) <= 1) points.push({ id, x: ((1 + place.x) * w) / 2, y: ((1 - place.y) * h) / 2 });
+            continue;
+          }
           const i = indexById.get(id);
           if (i === undefined || (!data[i * 4 + 3] && !hdEntries.get(id)?.mesh.visible)) continue;
           const mesh = pickers[i];
@@ -2008,6 +2016,7 @@ export default function AnatomyScene(props: Props) {
         lastParts?.focus !== s.focus ||
         lastParts?.hideHints !== s.hideHints ||
         lastParts?.clip !== s.clip;
+      sheets.show(s.sheets);
       if (!inventory || locating) overview = false;
       if (fitAll) overview = true;
       inventoryChanged = membersChanged = false;
@@ -2233,6 +2242,7 @@ export default function AnatomyScene(props: Props) {
       shadow.material.map?.dispose();
       shadow.material.dispose();
       guides.dispose();
+      sheets.dispose();
       board.remove();
       environment.dispose();
       selectionTexture.dispose();

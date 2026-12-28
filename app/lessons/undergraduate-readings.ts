@@ -4,7 +4,7 @@ export type Reading = { summary: string; systems: string[]; sections: { title: s
 
 export const UNDERGRADUATE_READINGS: Record<string, Reading> = {
   foundations: {
-    summary: 'Learn how to describe where things are, then meet the main spaces inside the body.',
+    summary: 'Learn how to describe where things are, then meet the systems, the main spaces inside the body, and the bones, joints and muscles.',
     systems: ['Directions', 'Body cavities'],
     sections: [
       {

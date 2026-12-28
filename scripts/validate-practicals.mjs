@@ -131,6 +131,12 @@ const targets = new Map([
   ['Left lingula', [/^Left lingula (superior|inferior) bronchopulmonary segment$/, 2]],
   ['Right superior segment of lower lobe', [/^Right superior bronchopulmonary segment$/, 1]],
   ['Right clavicle', [/^Right clavicle$/, 1]],
+  ['Right patella', [/^Right patella$/, 1]],
+  ['Sternum', [/^(Manubrium|Body of sternum|Xiphoid process)$/, 3]],
+  ['Right pectoralis major', [/part of right pectoralis major$/, 3]],
+  ['Left cornea', [/^Left cornea$/, 1]],
+  ['Arch of aorta', [/^Arch of aorta$/, 1]],
+  ['Liver', [/^(Hepatovenous segment [IVX]+|Caudate lobe of liver)$/, 10]],
   ['Right tibialis anterior', [/^Right tibialis anterior$/, 1]],
   ['Right fibularis longus', [/^Right fibularis longus$/, 1]],
   ['Right external oblique', [/^Right external oblique$/, 1]],
@@ -296,6 +302,13 @@ for (const id of ['FJ3152', 'FJ3288']) {
   assert.ok(crest >= bounds('FJ3165').min.y && crest <= bounds('FJ3165').max.y);
 }
 
+// Drawn guides and place labels stay around the body, in atlas meters.
+const body = new Box3(new Vector3(-0.4, -0.05, -0.25), new Vector3(0.4, 1.8, 0.25));
+function checkSheet([lo, hi], label) {
+  const flat = lo.filter((v, i) => v === hi[i]).length;
+  assert(flat === 1 || flat === 2, label + ' needs a flat sheet or a line');
+  assert(lo.every((v, i) => v <= hi[i]) && [lo, hi].every((p) => body.containsPoint(new Vector3(...p))), label + ' has a guide off the body');
+}
 const report = process.argv.includes('--report');
 const failures = [];
 const prompts = new Set();
@@ -331,7 +344,11 @@ for (const lesson of PRACTICALS) {
     const label = `${lesson.id} / ${step.title} / caption ${n + 1}`;
     assert(beat.text.trim() && beat.text.split(/\s+/).length <= 34, label + ' is too long for one caption');
     assert(n || (!beat.highlight && beat.angle == null), label + ' must use the step view');
-    for (const [id, name] of beat.labels ?? []) assert(name.trim() && step.only.includes(id), label + ' labels a missing part ' + id);
+    for (const [id, name] of beat.labels ?? []) {
+      const place = id[0] === '@' && id.slice(1).split(',').map(Number);
+      assert(name.trim() && (place ? place.length === 3 && body.containsPoint(new Vector3(...place)) : step.only.includes(id)), label + ' labels a missing part ' + id);
+    }
+    for (const sheet of beat.sheets ?? []) checkSheet(sheet, label);
     for (const id of beat.highlight ?? []) assert(step.only.includes(id), label + ' lights a missing part ' + id);
   }
   for (const { ids, name, step, hint, fact } of lesson.names ?? []) {
@@ -344,6 +361,7 @@ for (const lesson of PRACTICALS) {
     const shown = new Set(scene.only);
     assert(shown.size && shown.size === scene.only.length, label);
     for (const id of shown) assert.equal(parts.get(id)?.sex, lesson.sex, label + ' missing ' + id);
+    for (const sheet of scene.sheets ?? []) checkSheet(sheet, label);
     if (scene.focus) assert(scene.focus.length && scene.focus.every((id) => shown.has(id)), label);
     assert(Number.isFinite(scene.angle ?? 0), label);
     if (quiz) {
@@ -380,10 +398,10 @@ for (const lesson of PRACTICALS) {
       assert.ok(wanted.some(id=>detail.intersectsBox(bounds(id))),label);
     }
     if (quiz) assert(wanted.length < shown.size, 'No distractors for ' + label);
-    // A caption points at a thin nerve or artery with a label, so it must be in plain
+    // A caption points at a thin nerve, vessel or lymph node with a label, so it must be in plain
     // sight in the wider undergraduate views. Everything else must also be easy to tap.
     const pointedAt = !quiz && scene.beats?.[0].labels?.some(([id]) =>
-      wanted.includes(id) && / (nerve|artery)\b/.test(parts.get(id).name));
+      wanted.includes(id) && / (nerve|artery|vein|lymph nodes)\b/.test(parts.get(id).name));
     for (const frame of frames) {
       const hit = findHit(scene, wanted, frame, quiz ? 12 : pointedAt ? 0 : 2);
       if (report) console.log(frame.width, label, hit ?? 'No hit');

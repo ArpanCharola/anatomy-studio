@@ -611,7 +611,7 @@ export default function Home() {
     if (task) return { ...lessonScene({ ...active, index: task.step - 1 }, reset), selected: task.ids };
     const base = lessonScene(active, reset);
     const caption = active.lesson.steps[active.index].beats?.[beat];
-    return caption ? { ...base, selected: caption.highlight ?? base.selected, angle: caption.angle ?? base.angle } : base;
+    return caption ? { ...base, selected: caption.highlight ?? base.selected, angle: caption.angle ?? base.angle, sheets: caption.sheets ?? base.sheets } : base;
   }
   const naming = useLabelPractice(captions ? run.lesson as Practical : undefined, (task) => {
     setInspect('');
@@ -1534,6 +1534,7 @@ export default function Home() {
     setScene((s) => ({
       ...(fresh && run ? lessonScene({ ...run, index: at }, s.reset + 1) : s),
       selected: next.highlight ?? step.highlight,
+      sheets: next.sheets ?? step.sheets,
       ...(next.angle != null && { view: 'front' as const, angle: next.angle, reset: s.reset + 1 }),
     }));
   };

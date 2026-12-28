@@ -99,6 +99,7 @@ export interface SceneState {
  focus?: string[];
  focusBounds?: [number[], number[]];
  studyWide?: boolean;
+ sheets?: [number[], number[]][];
  only?: string[];
  hidden?: string[];
  skinOpacity?:number;
