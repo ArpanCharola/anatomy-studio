@@ -33,14 +33,20 @@
 
 // A visit during a release can find the page before all of its files. Browsers
 // may keep that "not found" answer, so a plain reload would fail again. Fetch
-// the files past the cache until they arrive, then reload the page.
+// the files past the cache until they arrive, then reload the page. Ask for the
+// page as well, because a newer one can name other files.
 (() => {
   if (location.protocol === 'file:') return;
   const key = 'atlas.studio.recovery';
   let working = false;
   const starting = () => document.querySelector('.model-boot');
-  const files = () => [...document.querySelectorAll('script[type="module"][src], link[rel="modulepreload"], link[rel="stylesheet"]')]
-    .map(el => el.src || el.href).filter(url => new URL(url).origin === location.origin);
+  const files = page => [...page.querySelectorAll('script[type="module"][src], link[rel="modulepreload"], link[rel="stylesheet"]')]
+    .map(el => new URL(el.getAttribute('src') ?? el.getAttribute('href'), location.href).href)
+    .filter(url => new URL(url).origin === location.origin);
+  const newestFiles = () => fetch(location.pathname, { cache: 'reload' })
+    .then(response => (response.ok ? response.text() : ''))
+    .then(text => files(new DOMParser().parseFromString(text, 'text/html')))
+    .catch(() => []);
   const arrived = url => fetch(url, { cache: 'reload' }).then(response => response.ok, () => false);
   const pause = ms => new Promise(done => setTimeout(done, ms));
   const words = {
@@ -63,25 +69,9 @@
     return box;
   }
 
-  async function recover() {
-    if (working) return;
-    working = true;
-    let tries = 0;
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(key));
-      if (saved && Date.now() - saved.at < 60000) tries = saved.tries;
-      sessionStorage.setItem(key, JSON.stringify({ tries: tries + 1, at: Date.now() }));
-    } catch { /* Without storage, explain the problem instead of looping. */ tries = 9; }
-    for (const wait of tries ? [1500, 3000] : [1000, 2000, 4000, 5000]) {
-      await pause(wait);
-      const ready = (await Promise.all(files().map(arrived))).every(Boolean);
-      if (ready && tries < 3) return location.reload();
-      say(words[0]);
-    }
-    // A newer page may not need the missing file. Look for one once.
-    if (!tries) return location.reload();
+  function giveUp() {
     const box = say(words[1]);
-    if (!box) return;
+    if (!box || box.querySelector('button')) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = words[2];
@@ -90,6 +80,33 @@
       location.reload();
     });
     box.append(button);
+  }
+
+  async function recover() {
+    if (working) return;
+    working = true;
+    let tries = 0;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key));
+      if (saved && Date.now() - saved.at < 60000) tries = saved.tries;
+      sessionStorage.setItem(key, JSON.stringify({ tries, at: Date.now() }));
+    } catch { /* Without storage, explain the problem instead of looping. */ tries = 9; }
+    // Every file is there and the app still does not start.
+    if (tries > 2) return giveUp();
+    const have = new Set(), start = Date.now();
+    while (Date.now() - start < 300000) {
+      await pause(Date.now() - start < 12000 ? 700 : 4000);
+      const named = await newestFiles();
+      const missing = (named.length ? named : files(document)).filter(url => !have.has(url));
+      await Promise.all(missing.map(async url => { if (await arrived(url)) have.add(url); }));
+      if (missing.every(url => have.has(url))) {
+        sessionStorage.setItem(key, JSON.stringify({ tries: tries + 1, at: Date.now() }));
+        return location.reload();
+      }
+      // Offer a button after 45 seconds, and keep looking.
+      if (Date.now() - start > 45000) giveUp();
+      else if (Date.now() - start > 2500) say(words[0]);
+    }
   }
 
   // The app can start without its styles. Keep it out of sight until they arrive.
