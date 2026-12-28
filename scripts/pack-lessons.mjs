@@ -12,6 +12,7 @@ import { assembleMaleThoraxNerves } from "../app/male-thorax-nerves.ts";
 import { assembleThorax } from "../app/thorax-fit.ts";
 import { prepareAtlas } from "../app/discovery.ts";
 import { verifiedScene } from "../app/studio.ts";
+import { studyContextIds } from "../app/study-context.ts";
 import { studyPackFor } from "../app/study-pack.ts";
 import { PRACTICALS } from "../app/practicals.ts";
 import { UNDERGRADUATE } from "../app/lessons/undergraduate.ts";
@@ -66,19 +67,14 @@ function pack(sex, filename) {
       }
     }
   }
-  // Reuse already-packed context surfaces in the male thorax block. Do not
-  // expand the mesh inventory solely for these optional context layers.
-  if (sex === "male") {
-    assert.ok(
-      lessons.some((lesson) => lesson.blockId === "thorax"),
-      "Missing thorax block",
-    );
-    for (const id of ["FJ2428", "FJ3340", "FJ3231", "FJ3334"]) {
-      assert.ok(
-        required.has(id) && blocksById.get(id)?.has("foundations"),
-        `Missing foundations context mesh: ${id}`,
-      );
-      blocksById.get(id).add("thorax");
+  // A step can also show faint landmarks behind its own parts. Send those with
+  // the lab that shows them, using the same rule as the viewer.
+  for (const lesson of lessons) for (const step of lesson.steps) {
+    for (const id of studyContextIds(lesson, { only: step.only, isolate: false }, true)) {
+      assert(originals.has(id), lesson.id + " context is missing " + id);
+      required.add(id);
+      if (!blocksById.has(id)) blocksById.set(id, new Set());
+      blocksById.get(id).add(lesson.blockId);
     }
   }
   assert(required.size, "No lesson meshes found for " + sex);
@@ -103,20 +99,42 @@ function pack(sex, filename) {
   const stem = "models/study-" + sex;
   const usage = new Map();
   const parts = atlas.parts.filter((p) => required.has(p.id)).map((p) => ({ ...p }));
-  // Coalesce small shared sets with the silhouette to limit requests on
-  // constrained networks. Larger cross-block sets stay independently cached.
+  // Parts used by the same labs travel together. Then join two files whenever one
+  // larger download costs the labs that need them less than another request.
+  const everyBlock = [...new Set(lessons.map((lesson) => lesson.blockId))];
   const groups = new Map();
   for (const p of parts) {
-    // Skin must stay in the shared chunk even if a lesson references it.
-    const key = p.id === skinId ? "" : [...(blocksById.get(p.id) ?? [])].sort().join("+");
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(p);
+    const shared = p.id === skinId;
+    const key = shared ? "" : [...(blocksById.get(p.id) ?? [])].sort().join("+");
+    if (!groups.has(key)) groups.set(key, { parts: [], bytes: 0, blocks: new Set(shared ? everyBlock : key.split("+")) });
+    const group = groups.get(key);
+    group.parts.push(p);
+    group.bytes += p.vertexCount * 18 + p.indexCount * 4;
   }
-  for (const [key, group] of groups) {
-    const bytes = group.reduce((sum, p) => sum + p.vertexCount * 18 + p.indexCount * 4, 0);
-    const bucket = key.includes("+") && bytes < 192 * 1024 ? "" : key;
-    if (!usage.has(bucket)) usage.set(bucket, []);
-    usage.get(bucket).push(...group);
+  const request = 90 * 1024;
+  const cost = (blocks, bytes) => blocks.size * (bytes + request);
+  const files = [...groups.values()];
+  for (;;) {
+    let best, saving = 0;
+    for (let a = 0; a < files.length; a++) {
+      for (let b = a + 1; b < files.length; b++) {
+        const [one, two] = [files[a], files[b]];
+        const saved = cost(one.blocks, one.bytes) + cost(two.blocks, two.bytes) -
+          cost(new Set([...one.blocks, ...two.blocks]), one.bytes + two.bytes);
+        if (saved > saving) [best, saving] = [[a, b], saved];
+      }
+    }
+    if (!best) break;
+    const [two] = files.splice(best[1], 1);
+    const one = files[best[0]];
+    one.parts.push(...two.parts);
+    one.bytes += two.bytes;
+    for (const block of two.blocks) one.blocks.add(block);
+  }
+  for (const { parts: group, blocks } of files) {
+    // A file that every lab needs has no block list.
+    const key = blocks.size === everyBlock.length ? "" : [...blocks].sort().join("+");
+    usage.set(key, [...(usage.get(key) ?? []), ...group]);
   }
   const packedChunks = [];
   for (const [key, group] of usage) {
@@ -137,7 +155,7 @@ function pack(sex, filename) {
     }
     const binary = Buffer.concat(buffers, offset);
     const compressed = gzipSync(binary, { level: 9 });
-    const url = stem + "-" + (key || "shared") + ".bin";
+    const url = stem + "-" + (key ? packedChunks.length : "shared") + ".bin";
     const gzip = url + ".gz";
     writeFileSync(join(output, gzip), compressed);
     packedChunks.push({
