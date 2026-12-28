@@ -10,7 +10,7 @@ import { fitMaleSurface } from '../app/male-surface-fit.ts';
 import { loadModelChunk } from '../app/model-download.ts';
 import { orderTriangles, packMesh } from './lib/pack-mesh.mjs';
 import { readChunk } from './lib/read-chunk.mjs';
-import { surfaceCover } from './lib/surface-cover.mjs';
+import { openingView, surfaceShares } from './lib/surface-cover.mjs';
 
 const dir = realpathSync(process.argv[2] ?? new URL('../dist/models/', import.meta.url));
 assert.notEqual(dir, realpathSync(new URL('../public/models/', import.meta.url)));
@@ -21,31 +21,52 @@ const file = (url) => join(dir, basename(url));
 const firstBones = /\b(?:frontal bone|parietal bone|occipital bone|cranium and maxilla|mandible|clavicle|sternum|manubrium|sacrum|hip bone|ilium compact bone|femur|tibia|humerus|radius|ulna|calcaneus)\b|^(?:(?:left|right) )?(?:\w+ )?rib\b|^(?:\w+ )?(?:cervical|thoracic|lumbar) vertebra\b/i;
 const limbDetail = /condyle|groove|styloid|(?:proximal|distal) end/i;
 
-function splitFirstView(atlas, name) {
-  if (name !== 'atlas' && name !== 'atlas-female') return;
-  if (atlas.chunks.some(chunk => chunk.firstView)) return;
-  const originals = atlas.chunks.map((chunk, index) => ({
-    chunk,
-    index,
-    remaining: [],
-    first: [],
-  }));
-  for (const part of atlas.parts) {
-    const first = part.system === 'skeletal' && firstBones.test(part.name) && !limbDetail.test(part.name);
-    originals[part.chunk][first ? 'first' : 'remaining'].push(part);
-  }
-  const first = originals.flatMap((group) => group.first);
-  assert.ok(first.length > 0, 'No first-view bones in ' + name);
-  const sources = new Map();
-  for (const { index, chunk, first } of originals) {
-    if (first.length) sources.set(index, readChunk(dir, chunk.url));
+// Sort the parts into the first skeleton, what shows from the outside and what
+// the outside hides. A slow visit can then start with the first two. Computed
+// here from the shapes themselves, so new or changed parts sort themselves.
+function sortByVisibility(atlas, name) {
+  const view = openingView(atlas, dir);
+  const shares = surfaceShares(view);
+  const surface = view.under.map(({ part }) => ({ id: part.id, share: shares.get(part.id) ?? 0 })).sort((a, b) => b.share - a.share);
+  const outside = new Set(view.skin.map(({ part }) => part.id));
+  let missing = surface.reduce((sum, { share }) => sum + share, 0);
+  for (const { id, share } of surface) {
+    // What is left would change one point in a thousand.
+    if (missing <= 0.001) break;
+    outside.add(id);
+    missing -= share;
   }
 
+  const sources = atlas.chunks.map((chunk) => readChunk(dir, chunk.url));
+  for (const { url } of atlas.chunks) superseded.add(basename(url));
+  const rawBytes = (part) => part.vertexCount * 18 + part.indexCount * 4;
+  const worth = (part) => (shares.get(part.id) ?? 0) / rawBytes(part);
+  const isFirst = (part) => part.system === 'skeletal' && firstBones.test(part.name) && !limbDetail.test(part.name);
+  const first = atlas.parts.filter(isFirst);
+  assert.ok(first.length > 0, 'No first-view bones in ' + name);
+  const others = atlas.parts.filter((part) => !isFirst(part));
+  // The most surface for the least data comes first. Hidden parts stay with
+  // their own system, so opening one layer needs few files.
+  const shown = others.filter((part) => outside.has(part.id)).sort((a, b) => worth(b) - worth(a));
+  const enclosed = others.filter((part) => !outside.has(part.id)).sort((a, b) => (a.system < b.system ? -1 : a.system > b.system ? 1 : 0));
+  const batches = (parts) => {
+    const result = [];
+    let room = 0;
+    for (const part of parts) {
+      if (room <= 0) {
+        result.push([]);
+        room = 2.4e6;
+      }
+      result.at(-1).push(part);
+      room -= rawBytes(part);
+    }
+    return result;
+  };
   function writeGroup(parts, index, stem) {
     const buffers = [];
     let offset = 0;
     for (const part of parts) {
-      const source = sources.get(part.chunk);
+      const source = sources[part.chunk];
       for (const [field, length] of [
         ['positions', part.vertexCount * 12],
         ['normals', part.vertexCount * 6],
@@ -69,19 +90,20 @@ function splitFirstView(atlas, name) {
     const url = '/models/' + stem + '-' + digest + '.bin';
     const gzip = url + '.gz';
     writeFileSync(file(gzip), compressed);
-    return { url, gzip, bytes: raw.length, gzipBytes: compressed.length };
+    // Lets the viewer fetch the outside of the body before what it hides.
+    const cover = Math.round(1000 * parts.reduce((sum, part) => sum + (shares.get(part.id) ?? 0), 0));
+    return { url, gzip, bytes: raw.length, gzipBytes: compressed.length, cover };
   }
 
-  // Keep existing chunks and their indices when untouched. Leave original
-  // gzip files available for clients that still have an older manifest.
-  const firstIndex = atlas.chunks.length;
-  atlas.chunks.push({ ...writeGroup(first, firstIndex, name + '-first-view'), firstView: true });
-  for (const { chunk, index, first, remaining } of originals) {
-    if (!first.length) continue;
-    assert.ok(remaining.length, 'Expected remaining geometry in ' + chunk.url);
-    atlas.chunks[index] = writeGroup(remaining, index, basename(chunk.url, '.bin') + '-remaining');
-    superseded.add(basename(chunk.url));
-  }
+  // Leave the original gzip files available for clients that still have an
+  // older manifest.
+  const groups = [
+    { parts: first, stem: '-first-view', flags: { firstView: true, outside: true } },
+    ...batches(shown).map((parts) => ({ parts, stem: '-outside', flags: { outside: true } })),
+    ...batches(enclosed).map((parts) => ({ parts, stem: '-inside', flags: {} })),
+  ];
+  atlas.chunks = groups.map(({ parts, stem, flags }, index) => ({ ...writeGroup(parts, index, name + stem), ...flags }));
+  atlas.outsideSystems = view.state.visible;
 }
 
 // The viewer corrects a few male surfaces after download, and only when their
@@ -100,11 +122,7 @@ const superseded = new Set();
 for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bonehub']) {
   const manifest = file(name + '.json');
   const atlas = JSON.parse(readFileSync(manifest));
-  splitFirstView(atlas, name);
-  if (name === 'atlas' || name === 'atlas-female') {
-    // Lets the viewer fetch the outside of the body before what it hides.
-    surfaceCover(atlas, dir, name === 'atlas' ? 'male' : 'female').forEach((cover, i) => { atlas.chunks[i].cover = cover; });
-  }
+  if (name === 'atlas' || name === 'atlas-female') sortByVisibility(atlas, name);
   let original = 0;
   let transfer = 0;
   let correctedParts = 0;

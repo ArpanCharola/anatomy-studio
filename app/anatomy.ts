@@ -29,6 +29,8 @@ export interface Concept {id:string;name:string;elements:string[]}
 export interface ModelChunk {
   blocks?: string[];
   firstView?: boolean;
+  /** Needed for the opening view of the whole body from any side. */
+  outside?: boolean;
   /** Share of the opening view's surface that this file draws, in thousandths. */
   cover?: number;
   url: string;
@@ -38,7 +40,7 @@ export interface ModelChunk {
   /** The same geometry in a smaller form. See model-unpack.ts. */
   mesh?: { url: string; bytes: number; gzipBytes: number };
 }
-export interface Atlas {version:string;sex?:Sex;source?:string;scope?:string;parts:Part[];concepts:Concept[];chunks:ModelChunk[];triangles:number}
+export interface Atlas {version:string;sex?:Sex;source?:string;scope?:string;parts:Part[];concepts:Concept[];chunks:ModelChunk[];triangles:number;/** The layers that the outside files were computed for. */outsideSystems?:SystemId[]}
 /** Each reference body is a separate dataset with its own scope and credits. */
 export interface Edition {sex:Sex;label:string;caption:string;manifest:string;dataset:string;summary:string;limits:string;credit:string;licence:string;download:string;publication?:string;suggestions:string[];hidden:SystemId[]}
 export const EDITIONS:Edition[] = [
