@@ -1,4 +1,5 @@
 import type { Atlas, ModelChunk, SceneState } from './anatomy';
+import { unpackGeometry } from './model-unpack.ts';
 
 export function neededChunks(atlas: Atlas, state: SceneState): Set<number> {
   const selected = new Set(state.selected);
@@ -60,7 +61,7 @@ function prioritizeExplore(pending: number[], atlas: Atlas, state: SceneState) {
   const hidden = new Set(state.hidden);
   // Taking the muscles off puts other parts on the surface.
   const outside = !scope && !state.isolate && visible.has('muscular');
-  const worth = atlas.chunks.map(({ cover = 0, packed, gzipBytes, bytes }) => (outside ? cover / (packed?.gzipBytes ?? gzipBytes ?? bytes) : 0));
+  const worth = atlas.chunks.map(({ cover = 0, mesh, gzipBytes, bytes }) => (outside ? cover / (mesh?.gzipBytes ?? gzipBytes ?? bytes) : 0));
   const priority = atlas.chunks.map(() => ({ selected: 0, scoped: 0, bones: 0, visible: 0, enclosed: 0 }));
   for (const { id, chunk, system } of atlas.parts) {
     const picked = selected.has(id);
@@ -81,52 +82,6 @@ function prioritizeExplore(pending: number[], atlas: Atlas, state: SceneState) {
     priority[a].enclosed - priority[b].enclosed ||
     a - b,
   );
-}
-
-/** Byte planes group similar high bytes for gzip. The trailer describes
- * [byte offset, word count, delta stride] ranges in the original buffer.
- * Read it from the file itself because Explore can omit duplicate parts. */
-export const PACKED_TAG = 0x315341;
-export const GRID_TAG = 0x325341;
-export const GRID_POSITION = 4;
-export const SPLIT_NORMAL = 5;
-export const GRID_SCALE = 65536;
-export function unpackGeometry(payload: ArrayBuffer, bytes: number) {
-  const ranges = new Uint32Array(payload, bytes);
-  const grid = ranges[0] === GRID_TAG;
-  if ((!grid && ranges[0] !== PACKED_TAG) || ranges.length % 3 !== 1) throw new Error('Invalid anatomy pack');
-  const source = new Uint8Array(payload, 0, bytes);
-  // Copy untouched spans, including off-grid coordinates and padding.
-  const result = payload.slice(0, bytes);
-  for (let r = 1; r < ranges.length; r += 3) {
-    const offset = ranges[r], count = ranges[r + 1], mode = ranges[r + 2];
-    if (grid && mode === SPLIT_NORMAL) {
-      const normals = new Uint16Array(result, offset, count);
-      for (let i = 0; i < count; i++) {
-        const code = source[offset + i] | (source[offset + count + i] << 8);
-        normals[i] = (code << 6) | (code >>> 10);
-      }
-      continue;
-    }
-    const positions = grid && mode === GRID_POSITION;
-    const stride = positions ? 3 : mode;
-    if (stride !== 0 && stride !== 1 && stride !== 3) throw new Error('Invalid anatomy stride');
-    const words = new Uint32Array(result, offset, count);
-    for (let i = 0; i < count; i++) {
-      const j = offset + i;
-      const code = source[j] | (source[j + count] << 8) | (source[j + 2 * count] << 16) | (source[j + 3 * count] << 24);
-      if (!stride) words[i] = code;
-      else {
-        const delta = (code >>> 1) ^ -(code & 1);
-        words[i] = delta + (i < stride ? 0 : words[i - stride]);
-      }
-    }
-    if (positions) {
-      const floats = new Float32Array(result, offset, count);
-      for (let i = 0; i < count; i++) floats[i] = (words[i] | 0) / GRID_SCALE;
-    }
-  }
-  return result;
 }
 
 type UnpackJob = { resolve: (buffer: ArrayBuffer) => void; reject: (error: Error) => void };
@@ -256,17 +211,18 @@ export async function loadModelChunk(
     signal.throwIfAborted();
     const response = await request(path.replace(/^\/+/, ''), { signal, cache });
     // Overlap decoder startup with the confirmed first-view transfer.
-    if (response.ok && chunk.firstView && path === packed?.url && !signal.aborted) ensureUnpackWorker();
+    if (response.ok && chunk.firstView && path === mesh?.url && !signal.aborted) ensureUnpackWorker();
     const buffer = await decodeModelResponse(response, bytes, compressed);
     // An abort can happen during decompression, after fetch has resolved.
     signal.throwIfAborted();
     return buffer;
   }
-  const packed = chunk.gridPack ?? chunk.packed;
-  if (packed && typeof DecompressionStream !== 'undefined') {
+  // Older viewers and manifests know other packs. Both sides then use gzip.
+  const { mesh } = chunk;
+  if (mesh && typeof DecompressionStream !== 'undefined') {
     try {
       // The pack name includes its content digest, so a cached copy is safe.
-      const payload = await read(packed.url, true, 'force-cache', packed.bytes);
+      const payload = await read(mesh.url, true, 'force-cache', mesh.bytes);
       return await unpackGeometryAsync(payload, chunk.bytes, signal);
     } catch {
       signal.throwIfAborted();

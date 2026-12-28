@@ -35,8 +35,8 @@ export interface ModelChunk {
   bytes: number;
   gzip?: string;
   gzipBytes?: number;
-  gridPack?: { url: string; bytes: number; gzipBytes: number };
-  packed?: { url: string; bytes: number; gzipBytes: number };
+  /** The same geometry in a smaller form. See model-unpack.ts. */
+  mesh?: { url: string; bytes: number; gzipBytes: number };
 }
 export interface Atlas {version:string;sex?:Sex;source?:string;scope?:string;parts:Part[];concepts:Concept[];chunks:ModelChunk[];triangles:number}
 /** Each reference body is a separate dataset with its own scope and credits. */

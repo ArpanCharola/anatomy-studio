@@ -1,4 +1,4 @@
-import { unpackGeometry } from './model-download.ts';
+import { unpackGeometry } from './model-unpack.ts';
 
 self.onmessage = (event: MessageEvent<{ id: number; payload: ArrayBuffer; bytes: number }>) => {
   const { id, payload, bytes } = event.data;

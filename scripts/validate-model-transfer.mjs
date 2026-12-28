@@ -5,23 +5,49 @@ import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { loadModelChunk, unpackGeometry, PACKED_TAG, GRID_TAG, GRID_POSITION, SPLIT_NORMAL } from '../app/model-download.ts';
+import { loadModelChunk } from '../app/model-download.ts';
+import { unpackGeometry } from '../app/model-unpack.ts';
+import { orderTriangles, packMesh } from './lib/pack-mesh.mjs';
 import { batchGeometry } from '../app/scene-batch.ts';
 
-// Three source words 10, 13, 11. Their signed differences 10, 3, -2
-// become unsigned codes 20, 6, 3 in the first plane. Other planes are zero.
-const raw = new Uint32Array([10, 13, 11]);
-const wire = new Uint32Array([0, 0, 0, PACKED_TAG, 0, 3, 1]);
-new Uint8Array(wire.buffer).set([20, 6, 3]);
+// A strip, a rotated triangle, a loose one, one spare vertex, a coordinate off
+// the grid and a negative zero. Every number must come back, bit for bit.
+const part = { id: 'test', positions: 0, normals: 108, indices: 164, vertexCount: 9, indexCount: 12 };
+const raw = new Uint8Array(212);
+new Float32Array(raw.buffer, 0, 27).set([
+  0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0.5, 0, 2, 0, 5, 5, 5, 6, 5, 5, 5, 0.1, 5, 9, 9, -0,
+].map((x, i) => (i === 22 ? x : Math.round(x * 65536) / 65536)));
+new Float32Array(raw.buffer, 0, 27)[26] = -0;
+new Int16Array(raw.buffer, 108, 27).set(Array.from({ length: 27 }, (_, i) => ((i * 37) % 1022 - 511) * 64));
+new Uint32Array(raw.buffer, 164, 12).set([0, 1, 2, 3, 2, 1, 2, 3, 4, 5, 6, 7]);
+const wire = new Uint8Array(packMesh(raw, [part]));
+assert.deepEqual(new Uint8Array(unpackGeometry(wire.buffer, raw.length)), raw);
+assert.throws(() => unpackGeometry(wire.slice(0, -4).buffer, raw.length), /Invalid anatomy pack/);
+assert.throws(() => unpackGeometry(new ArrayBuffer(8), raw.length), /Invalid anatomy pack/);
+// Reordering keeps every triangle, its facing and the vertex numbers.
+const ordered = orderTriangles(raw, [part]);
+assert.deepEqual(ordered.subarray(0, 164), raw.subarray(0, 164));
+const faces = (bytes) => {
+  const all = [...new Uint32Array(bytes.buffer, 164, 12)];
+  return [0, 3, 6, 9].map((t) => {
+    const face = all.slice(t, t + 3), low = face.indexOf(Math.min(...face));
+    return [...face.slice(low), ...face.slice(0, low)].join();
+  }).sort();
+};
+assert.deepEqual(faces(ordered), faces(raw));
+
 const packed = gzipSync(wire);
 const chunk = {
   url: '/models/body.bin', bytes: raw.byteLength, gzip: '/models/body.bin.gz',
-  packed: { url: '/models/body.a123.bin.gz', bytes: wire.byteLength, gzipBytes: packed.length },
+  mesh: { url: '/models/body.a123.bin.gz', bytes: wire.byteLength, gzipBytes: packed.length },
 };
+const damaged = wire.slice();
+damaged[0] ^= 1;
 for (const [responses, count] of [
   [[new Response(packed)], 1],
   [[new Response(wire, { headers: { 'Content-Encoding': 'gzip' } })], 1],
   [[new Response(null, { status: 404 }), new Response(gzipSync(raw))], 2],
+  [[new Response(gzipSync(damaged)), new Response(gzipSync(raw))], 2],
   [[new Response(new Uint8Array(wire.byteLength)), new Response(gzipSync(raw))], 2],
   [[new Response(packed.subarray(0, 10)), new Response(null, { status: 404 }), new Response(raw)], 3],
 ]) {
@@ -30,33 +56,18 @@ for (const [responses, count] of [
     requests.push(url);
     return responses.shift();
   });
-  assert.deepEqual(new Uint32Array(result), raw);
+  assert.deepEqual(new Uint8Array(result), raw);
   assert.deepEqual(requests, ['models/body.a123.bin.gz', 'models/body.bin.gz', 'models/body.bin'].slice(0, count));
 }
-// First-view ranges must preserve signed deltas, normal low bits and raw gaps.
-const grid = new Uint32Array([0, 0, 0, 0, 0, 0, 0, 0, 0x80000000, 0x3eaaaaab,
-  GRID_TAG, 0, 6, GRID_POSITION, 24, 4, SPLIT_NORMAL]);
-const planes = new Uint8Array(grid.buffer);
-planes.set([2, 3, 6, 4, 0, 3]);
-planes.set([0, 72, 255, 0, 4, 208, 3, 2], 24);
-const expected = new ArrayBuffer(40);
-new Float32Array(expected).set([1, -2, 3, 3, -2, 1].map(n => n / 65536));
-new Uint16Array(expected, 24).set([1, 0x1234, 0xffc0, 0x8000]);
-new Uint32Array(expected, 32).set([0x80000000, 0x3eaaaaab]);
-assert.deepEqual(unpackGeometry(grid.buffer, 40), expected);
-const legacy = grid.slice();
-legacy[10] = PACKED_TAG;
-assert.throws(() => unpackGeometry(legacy.buffer, 40), /Invalid anatomy stride/);
-const first = { ...chunk, bytes: 40, gridPack: { url: '/models/grid.gz', bytes: grid.byteLength } };
-for (const valid of [true, false]) {
+// A manifest from an earlier release names packs this viewer does not read.
+{
+  const { mesh, ...rest } = chunk;
   const requests = [];
-  const decoded = await loadModelChunk(first, new AbortController().signal, (url) => {
+  await loadModelChunk({ ...rest, packed: mesh }, new AbortController().signal, (url) => {
     requests.push(url);
-    if (url === 'models/grid.gz') return new Response(gzipSync(valid ? grid : legacy));
-    return new Response(gzipSync(new Uint8Array(expected)));
+    return new Response(gzipSync(raw));
   });
-  assert.deepEqual(decoded, expected);
-  assert.deepEqual(requests, valid ? ['models/grid.gz'] : ['models/grid.gz', 'models/body.bin.gz']);
+  assert.deepEqual(requests, ['models/body.bin.gz']);
 }
 const abort = new AbortController();
 let attempts = 0;
@@ -100,7 +111,7 @@ try {
     assert.equal(path, 'models/body.bin.gz');
     return new Response(gzipSync(raw));
   });
-  assert.deepEqual(new Uint32Array(result), raw);
+  assert.deepEqual(new Uint8Array(result), raw);
 } finally {
   globalThis.DecompressionStream = nativeDecoder;
 }

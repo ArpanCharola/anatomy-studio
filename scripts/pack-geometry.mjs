@@ -6,7 +6,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { loadModelChunk, PACKED_TAG, GRID_TAG, GRID_POSITION, SPLIT_NORMAL, GRID_SCALE } from '../app/model-download.ts';
+import { fitMaleSurface } from '../app/male-surface-fit.ts';
+import { loadModelChunk } from '../app/model-download.ts';
+import { orderTriangles, packMesh } from './lib/pack-mesh.mjs';
 import { readChunk } from './lib/read-chunk.mjs';
 import { surfaceCover } from './lib/surface-cover.mjs';
 
@@ -82,52 +84,13 @@ function splitFirstView(atlas, name) {
   }
 }
 
-function pack(raw, parts, positionStride, grid = false) {
-  const output = Buffer.from(raw);
-  const ranges = [grid ? GRID_TAG : PACKED_TAG];
-  // Operate only on the bit patterns. No rounding, vertex reordering or
-  // changes to the original triangle sequence are permitted.
-  function transpose(offset, count, stride, integers) {
-    ranges.push(offset, count, integers ? GRID_POSITION : stride);
-    const words = integers ?? new Uint32Array(raw.buffer, raw.byteOffset + offset, count);
-    for (let i = 0; i < count; i++) {
-      const delta = words[i] - (i < stride ? 0 : words[i - stride]);
-      const code = stride ? (delta << 1) ^ (delta >> 31) : words[i];
-      const j = offset + i;
-      output[j] = code;
-      output[j + count] = code >>> 8;
-      output[j + 2 * count] = code >>> 16;
-      output[j + 3 * count] = code >>> 24;
-    }
-  }
-  for (const part of parts) {
-    const count = part.vertexCount * 3;
-    if (grid) {
-      // Encode only exact runs on the existing grid. Keep restored vertices
-      // and negative zero verbatim. Short spans cost more than their trailer.
-      const xyz = new Float32Array(raw.buffer, raw.byteOffset + part.positions, count);
-      const integers = Int32Array.from(xyz, x => x * GRID_SCALE);
-      let start = 0;
-      for (let i = 0; i <= count; i++) {
-        if (i < count && Object.is(xyz[i], integers[i] / GRID_SCALE)) continue;
-        if (i - start >= 12) transpose(part.positions + 4 * start, i - start, 3, integers.subarray(start, i));
-        start = i + 1;
-      }
-      // Move the six usually zero low bits into the high byte without discarding any.
-      const normals = new Uint16Array(raw.buffer, raw.byteOffset + part.normals, count);
-      ranges.push(part.normals, count, SPLIT_NORMAL);
-      for (let i = 0; i < count; i++) {
-        const code = (normals[i] >>> 6) | (normals[i] << 10);
-        output[part.normals + i] = code;
-        output[part.normals + count + i] = code >>> 8;
-      }
-    } else {
-      transpose(part.positions, count, positionStride);
-    }
-    transpose(part.indices, part.indexCount, 1);
-  }
-  const bytes = Buffer.concat([output, Buffer.from(new Uint32Array(ranges).buffer)]);
-  return { compressed: gzipSync(bytes, grid ? { level: 9 } : undefined), bytes: bytes.length };
+// The viewer corrects a few male surfaces after download, and only when their
+// points and triangles are exactly the ones it knows.
+function corrected(raw, part) {
+  const positions = new Float32Array(raw.buffer, part.positions, part.vertexCount * 3);
+  const normals = new Int16Array(raw.buffer, part.normals, part.vertexCount * 3);
+  const fit = fitMaleSurface(part.id, positions, normals, new Uint32Array(raw.buffer, part.indices, part.indexCount));
+  return fit.positions !== positions && fit;
 }
 
 const firstViews = {};
@@ -144,53 +107,56 @@ for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bone
   }
   let original = 0;
   let transfer = 0;
+  let correctedParts = 0;
   for (const [index, chunk] of atlas.chunks.entries()) {
     const raw = readChunk(dir, chunk.url);
     assert.equal(raw.length, chunk.bytes);
-    delete chunk.gridPack;
-    const parts = atlas.parts.filter((p) => p.chunk === index);
-    // Some sources have neighboring xyz triplets. Others compress better
-    // using the original coordinate words without a predictor.
-    const plain = pack(raw, parts, 0);
-    const predicted = pack(raw, parts, 3);
-    const { bytes, compressed } = predicted.compressed.length < plain.compressed.length ? predicted : plain;
+    delete chunk.mesh;
     original += chunk.gzipBytes;
     assert(chunk.gzip && existsSync(file(chunk.gzip)), 'Missing fallback for ' + chunk.url);
     needed.add(basename(chunk.gzip));
     superseded.add(basename(chunk.url));
-    if (compressed.length >= chunk.gzipBytes) {
-      delete chunk.packed;
-      transfer += chunk.gzipBytes;
-      continue;
+    const parts = atlas.parts.filter((p) => p.chunk === index);
+    // See-through surfaces blend in the order their triangles are drawn.
+    const source = Uint8Array.from(raw);
+    const fits = new Map(atlas.sex === 'male' ? parts.map((part) => [part.id, corrected(source, part)]) : []);
+    const ordered = orderTriangles(raw, parts, (part) => part.system === 'integumentary' || !!fits.get(part.id));
+    for (const [id, fit] of fits) {
+      if (fit) assert.deepEqual(corrected(ordered, parts.find((part) => part.id === id)), fit, id + ' lost its correction');
+      else assert.ok(!corrected(ordered, parts.find((part) => part.id === id)), id);
     }
-    async function writePack(field, { bytes, compressed }) {
-      const digest = createHash('sha256').update(compressed).digest('hex').slice(0, 16);
-      const url = chunk.url.replace(/\.bin$/, '.' + digest + '.bin.gz');
-      assert.notEqual(url, chunk.url);
-      writeFileSync(file(url), compressed);
-      chunk[field] = { url, bytes, gzipBytes: compressed.length };
-      needed.add(basename(url));
+    correctedParts += [...fits.values()].filter(Boolean).length;
+    const packed = packMesh(ordered, parts);
+    const compressed = gzipSync(packed, { level: 9 });
+    assert.ok(compressed.length < chunk.gzipBytes, chunk.url + ' grew');
+    const digest = createHash('sha256').update(compressed).digest('hex').slice(0, 16);
+    const url = chunk.url.replace(/\.bin$/, '.' + digest + '.bin.gz');
+    assert.notEqual(url, chunk.url);
+    writeFileSync(file(url), compressed);
+    chunk.mesh = { url, bytes: packed.length, gzipBytes: compressed.length };
+    needed.add(basename(url));
+    transfer += compressed.length;
 
-      // Exercise the same decompression, range decoder and relative paths as
-      // the browser. A successful fallback must not mask a broken pack.
-      const decoded = await loadModelChunk(chunk, new AbortController().signal, (path) => {
-        assert.equal(path, url.replace(/^\/+/, ''));
-        return new Response(readFileSync(file(path)));
-      });
-      assert.ok(raw.equals(Buffer.from(decoded)), 'Geometry did not round-trip: ' + url);
+    // Exercise the same decompression, decoder and relative paths as the
+    // browser. A successful fallback must not mask a broken pack.
+    const decoded = await loadModelChunk(chunk, new AbortController().signal, (path) => {
+      assert.equal(path, url.replace(/^\/+/, ''));
+      return new Response(readFileSync(file(path)));
+    });
+    // Bytes that no part refers to are left out.
+    for (const part of parts) {
+      for (const [start, length] of [
+        [part.positions, part.vertexCount * 12], [part.normals, part.vertexCount * 6], [part.indices, part.indexCount * 4],
+      ]) {
+        const before = Buffer.from(ordered.buffer, start, length);
+        assert.ok(before.equals(Buffer.from(decoded, start, length)), part.id + ' did not round-trip: ' + url);
+      }
     }
-    // Keep the original packed URL usable by older manifests and viewers.
-    await writePack('packed', { bytes, compressed });
-    if (chunk.firstView) {
-      const grid = pack(raw, parts, 3, true);
-      if (grid.compressed.length < compressed.length) await writePack('gridPack', grid);
-    }
-    transfer += (chunk.gridPack ?? chunk.packed).gzipBytes;
   }
   writeFileSync(manifest, JSON.stringify(atlas));
   const start = atlas.chunks.find((chunk) => chunk.firstView);
-  if (start) firstViews[name === 'atlas' ? 'male' : 'female'] = (start.gridPack ?? start.packed).url;
-  console.log(name, original, '→', transfer, 'bytes, lossless model downloads');
+  if (start) firstViews[name === 'atlas' ? 'male' : 'female'] = start.mesh.url;
+  console.log(name, original, '→', transfer, 'bytes, lossless model downloads,', correctedParts, 'corrected parts kept in order');
 }
 
 // Tell the start script where each first skeleton is, so it need not wait for the app.
