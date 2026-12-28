@@ -8,6 +8,7 @@ import { readChunk, readChunkGzip } from "./lib/read-chunk.mjs";
 import assert from "node:assert/strict";
 import { Box3, BoxGeometry, Triangle, Vector3, Ray } from "three";
 import { crossingPoints } from "./thorax-contact-tools.mjs";
+import { windingTester } from "./lung-fit-tools.mjs";
 import { PRACTICALS } from "../app/practicals.ts";
 import { landmarkDrills } from "../app/landmark-drills.ts";
 import { assembleThorax, fittedThoraxIds } from "../app/thorax-fit.ts";
@@ -342,8 +343,8 @@ for (const p of combined.parts.slice(0, base.parts.length)) {
     b = surface(p.id, combined);
   assert.equal(a.indices.length, b.indices.length);
   assert.equal(a.vertices.length, b.vertices.length);
-  // The left lung is a separate fit from the donor shape. See below.
-  if (p.name.startsWith("Left ")) continue;
+  // Both lungs are separate fits from the donor shape. See below.
+  if (p.id !== "ZA:pleura") continue;
   assert.deepEqual(a.indices, b.indices);
   a.vertices.forEach((v, i) => {
     assert.ok(Math.abs(v.y - b.vertices[i].y) <= rounding);
@@ -351,8 +352,9 @@ for (const p of combined.parts.slice(0, base.parts.length)) {
     assert.ok(v.distanceTo(b.vertices[i]) < 18);
   });
 }
-// An earlier fit pulled the left lung toward single airway branches and left it
-// creased. Compare the bend between neighboring faces with the right lung.
+// Earlier fits pulled both lungs toward single airway branches. The left was
+// creased and the right passed through the ribs. Check the bend between
+// neighboring faces and the share of rib vertices inside each lung.
 function creased(side) {
   const { vertices: v, indices: f } = surface("FIT:visceral-pleura-" + side, combined);
   const edges = new Map();
@@ -379,6 +381,21 @@ console.log(
   `Creased share of the lung surface: left ${(creases.left * 100).toFixed(1)}%, right ${(creases.right * 100).toFixed(1)}%.`,
 );
 assert.ok(creases.left < 0.04, "The left lung surface is creased");
+assert.ok(creases.right < 0.04, "The right lung surface is creased");
+for (const side of ["Left", "Right"]) {
+  const lung = surface("FIT:visceral-pleura-" + side[0].toLowerCase(), combined);
+  const inside = windingTester(
+    lung.vertices.flatMap((v) => v.toArray()),
+    lung.indices,
+  );
+  const wall = combined.parts
+    .filter((p) => p.name.startsWith(side + " ") && /( rib| costal cartilage)$/.test(p.name))
+    .flatMap((p) => surface(p.id, combined).vertices.filter((_, i) => i % 9 === 0));
+  assert.ok(wall.length > 900, side + " ribs missing");
+  const share = wall.filter((v) => Math.abs(inside(v.x, v.y, v.z)) > 0.5).length / wall.length;
+  console.log(`${side} rib and cartilage vertices inside the lung: ${(share * 100).toFixed(1)}%.`);
+  assert.ok(share < 0.08, `The ${side.toLowerCase()} lung passes through the ribs`);
+}
 for (const id of [...maleCnsIds, ...maleThoraxNerveIds]) {
   const { vertices: v, indices: f } = surface(id, combined);
   const edges = new Set();

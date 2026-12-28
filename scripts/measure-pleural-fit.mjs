@@ -32,7 +32,7 @@ console.log(
 // Numerical tolerances guard against deterioration of this fit. They have
 // no clinical interpretation. Check counts separately to expose resampling.
 const limits = options.right
-  ? { lung: [5740, 2017, 19.14], visceral: [3002, 1902, 20.03] }
+  ? { lung: [5740, 1119, 9.84], visceral: [3002, 1278, 9.8] }
   : { lung: [4865, 697, 11.14], visceral: [3002, 1047, 11.97], anterior: [438, 166, 7.02] };
 const measured = new Map();
 function summary(name, vertices, limit) {

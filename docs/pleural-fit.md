@@ -12,6 +12,8 @@ Source geometry and adaptations are credited in [Attribution](../public/ATTRIBUT
 
 ## Regression checks
 
+`node scripts/validate-thorax-fit.mjs` also fails when a lung is creased or when 8% or more of the rib and costal cartilage vertices on its side lie inside it. The share is 4.7% on the left and 5.9% on the right. It was about a quarter on the right before the smooth fit.
+
 `npm test` runs `node scripts/measure-pleural-fit.mjs --check` on the left and repeats it with `--right`. The checks flag increased exterior counts and maxima above the rounded baseline plus 0.01 mm. This allowance covers rounding. If sampling changes, review the new surface and sample counts before setting a new baseline. The checks do not detect every local displacement or test triangle intersections.
 
 ## Effect of the phrenic fit
@@ -22,10 +24,10 @@ Run the command above with `--right` for the largest closed negative-x shell. Re
 | --- | ---: | ---: | ---: |
 | Left lung | 1,247 / 4,865 | 697 / 4,865 | 26.68 before, 11.14 after |
 | Left visceral pleura | 1,398 / 3,002 | 1,047 / 3,002 | 28.16 before, 11.97 after |
-| Right lung | 1,951 / 5,740 | 2,017 / 5,740 | 19.14 |
-| Right visceral pleura | 1,829 / 3,002 | 1,902 / 3,002 | 20.03 |
+| Right lung | 1,951 / 5,740 | 1,119 / 5,740 | 19.14 before, 9.84 after |
+| Right visceral pleura | 1,829 / 3,002 | 1,278 / 3,002 | 20.03 before, 9.80 after |
 
-On the left, the overlay now holds a new smooth fit of the donor lung, described in [Attribution](../public/ATTRIBUTION.md#fitted-organ-surfaces), so both counts and distances fall. On the right, the overlay increases exterior vertex counts and the largest distances already occur in the earlier fit. The [importer](../scripts/import-male-thorax-gaps.py) pulls a crossing visceral vertex inward only when the nearest sampled lung vertex lies inside the parietal surface. It preserves lung tissue extending beyond the donor shell. Removing the overlays would lose the phrenic clearance adjustment and leave the underlying registration problem.
+The overlay now holds a new smooth fit of the donor lung on both sides, described in [Attribution](../public/ATTRIBUTION.md#fitted-organ-surfaces), so counts and distances fall. In the earlier fit, the [importer](../scripts/import-male-thorax-gaps.py) pulls a crossing visceral vertex inward only when the nearest sampled lung vertex lies inside the parietal surface. It preserves lung tissue extending beyond the donor shell. Removing the overlays would lose the phrenic clearance adjustment and leave the underlying registration problem.
 
 ## Left side with overlays
 

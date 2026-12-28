@@ -198,31 +198,31 @@ Segmental bronchial trees are intrapulmonary, so each should sit inside its own 
 | Measure | Value |
 | --- | ---: |
 | Sampled tree vertices | 8,767 |
-| Fitted lung volume (both lungs, voxelized, up to 2 mm generous at the surface) | 3.43 L |
-| Inside the lung | 97.6% |
-| Inside the named segment | 88.6% |
+| Fitted lung volume (both lungs, voxelized, up to 2 mm generous at the surface) | 3.05 L |
+| Inside the lung | 95.2% |
+| Inside the named segment | 82.9% |
 | Claimed by more than one segment | 0.1% |
-| Outside points, distance to lung surface (median / p90 / max) | 5.3 / 10.5 / 15.3 mm |
+| Outside points, distance to lung surface (median / p90 / max) | 5.3 / 8.7 / 15.3 mm |
 
 | Segmental tree | Meshes | Inside lung | Inside named segment | Mostly lies in |
 | --- | ---: | ---: | ---: | --- |
-| Inferior lingular bronchial tree | 2 | 50.0% | 0.5% | left lingula superior |
-| Left anterior basal segmental bronchial tree | 3 | 99.5% | 33.3% | left medial basal |
-| Left medial basal segmental bronchial tree | 2 | 98.6% | 68.8% |  |
+| Inferior lingular bronchial tree | 2 | 49.5% | 0.5% | left lingula superior |
+| Right medial basal segmental bronchial tree | 2 | 81.0% | 20.7% | right posterior basal |
+| Left anterior basal segmental bronchial tree | 3 | 99.1% | 33.3% | left medial basal |
+| Right lateral basal segmental bronchial tree | 4 | 80.2% | 67.7% |  |
+| Left medial basal segmental bronchial tree | 2 | 96.5% | 68.8% |  |
+| Right apical segmental bronchial tree | 8 | 95.8% | 70.3% | right posterior |
 | Left posterior segmental bronchial tree | 3 | 100.0% | 76.9% |  |
-| Left superior segmental bronchial tree | 7 | 91.8% | 78.3% |  |
-| Left posterior basal segmental bronchial tree | 6 | 98.8% | 81.5% |  |
-| Right medial basal segmental bronchial tree | 2 | 100.0% | 81.8% |  |
-| Left apical segmental bronchial tree | 6 | 97.5% | 84.3% |  |
+| Left superior segmental bronchial tree | 7 | 92.3% | 78.8% |  |
+| Left posterior basal segmental bronchial tree | 6 | 98.6% | 81.5% |  |
+| Left apical segmental bronchial tree | 6 | 97.2% | 84.3% |  |
+| Right anterior basal segmental bronchial tree | 3 | 94.9% | 87.2% |  |
+| Right posterior segmental bronchial tree | 6 | 98.2% | 87.6% |  |
 | Left lateral basal segmental bronchial tree | 4 | 100.0% | 88.5% |  |
-| Left anterior segmental bronchial tree | 8 | 94.2% | 89.4% |  |
-| Right lateral basal segmental bronchial tree | 4 | 100.0% | 90.0% |  |
-| Right apical segmental bronchial tree | 8 | 100.0% | 92.1% |  |
-| Lateral segmental bronchial tree | 4 | 98.4% | 93.8% |  |
-| Right anterior basal segmental bronchial tree | 3 | 100.0% | 94.2% |  |
-| Right posterior basal segmental bronchial tree | 6 | 100.0% | 95.9% |  |
-| Right anterior segmental bronchial tree | 7 | 99.1% | 95.9% |  |
-| Right posterior segmental bronchial tree | 6 | 99.0% | 96.0% |  |
-| Medial segmental bronchial tree | 4 | 100.0% | 98.5% |  |
-| Right superior segmental bronchial tree | 9 | 99.7% | 98.9% |  |
+| Left anterior segmental bronchial tree | 8 | 93.5% | 89.0% |  |
+| Lateral segmental bronchial tree | 4 | 96.2% | 92.4% |  |
+| Right anterior segmental bronchial tree | 7 | 96.1% | 92.6% |  |
+| Medial segmental bronchial tree | 4 | 98.7% | 94.3% |  |
+| Right posterior basal segmental bronchial tree | 6 | 98.2% | 95.1% |  |
+| Right superior segmental bronchial tree | 9 | 100.0% | 95.9% |  |
 | Superior lingular bronchial tree | 4 | 100.0% | 99.2% |  |

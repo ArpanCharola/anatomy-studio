@@ -20,7 +20,9 @@ const lung = atlas.parts
   });
 const inside = voxelInterior(lung);
 // Baselines for the smooth left lung fit of December 28, 2026. It gives up some
-// segment agreement for the donor's own surface. Tolerance matches audit --check.
+// segment agreement for the donor's own surface. The 2 mm fill grid starts at
+// the outer corner of both lungs, so refitting the right lung shifts the left
+// whole lung counts by a few samples. Tolerance matches audit --check.
 const baseline = [
   {
     name: "Left anterior basal segmental bronchial tree",
@@ -32,7 +34,7 @@ const baseline = [
     name: "Left medial basal segmental bronchial tree",
     key: "left medial basal",
     own: 97 / 141,
-    lung: 139 / 141,
+    lung: 136 / 141,
   },
 ];
 let failed = false;
