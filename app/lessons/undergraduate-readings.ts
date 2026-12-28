@@ -158,9 +158,13 @@ export const UNDERGRADUATE_READINGS: Record<string, Reading> = {
     ],
   },
   'head-neck': {
-    summary: 'Look at the voice box, then at the fluid inside and around the brain.',
-    systems: ['Airway', 'Brain'],
+    summary: 'Start with the bones of the head, then look at the voice box, the brain and the fluid around it.',
+    systems: ['Skull', 'Airway', 'Brain'],
     sections: [
+      {
+        title: 'Most of the skull does not move',
+        text: 'The skull is many bones locked together at seams called sutures. They form a hard case around the brain and the frame of the face. The lower jaw is the exception. It moves at a joint just in front of each ear.',
+      },
       {
         title: 'Two tubes, one in front of the other',
         text: 'The windpipe runs down the front of the neck. The esophagus runs behind it. The voice box, the larynx, sits at the top of the windpipe. A flap called the epiglottis helps keep food out of the airway when you swallow.',
@@ -168,6 +172,10 @@ export const UNDERGRADUATE_READINGS: Record<string, Reading> = {
       {
         title: 'How the voice works',
         text: 'Two vocal folds stretch across the larynx. They open wide when you breathe in. When you speak, they come together and air makes them vibrate. Stretching them tighter raises the pitch.',
+      },
+      {
+        title: 'Each part of the brain has its jobs',
+        text: 'The large, wrinkled part helps you think, move, feel and see. Behind and below it, the cerebellum keeps your movements smooth. The brainstem joins the brain to the spinal cord and helps control breathing and heartbeat.',
       },
       {
         title: 'The brain has fluid inside it',

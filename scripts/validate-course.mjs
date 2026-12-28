@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chapterFor, chapters, chaptersFor, everyLab, labNumber, labsFor, orderedLabs, parseProgressBackup, reviewIndex, resumePoint } from '../app/curriculum.ts';
 import { PRACTICALS } from '../app/practicals.ts';
-import { sharedLab, UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
+import { HOME, sharedLab, UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
 import { UNDERGRADUATE_READINGS } from '../app/lessons/undergraduate-readings.ts';
 import { reviewMap, connections } from '../app/question-links.ts';
 import { initial, mixedSet } from '../app/studio.ts';
@@ -37,7 +37,7 @@ const limbs = new Set(['scapular-winging', 'axillary-injury', 'arm-pulses', 'wri
 assert.equal(route.filter((l) => limbs.has(l.id)).length, limbs.size);
 for (const lab of route) {
   const source = PRACTICALS.find((l) => l.id === sharedLab(lab.id));
-  if (!source) { assert.equal(lab.id, 'body-directions'); continue; }
+  if (!source) { assert(HOME[lab.id], lab.id); continue; }
   assert.equal(lab.steps.length, source.steps.length);
   lab.steps.forEach((s, i) => {
     const from = source.steps[i];

@@ -50,7 +50,7 @@ For optional thorax practice, open the [male diagrams](male-guides.md). Compare 
 
 ## Undergraduate level
 
-Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=undergraduate) for new English readers. It has 19 labs with 96 guided steps and 95 questions, about three hours in all, plus a short plain reading for each block. Most labs use the male model. The kidney lab and the female pelvis lab use the female model. Each lab ends with names to place or type on the model, which is not scored, and then a quiz.
+Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=undergraduate) for new English readers. It has 22 labs with 111 guided steps and 110 questions, about three and a half hours in all, plus a short plain reading for each block. Most labs use the male model. The kidney lab and the female pelvis lab use the female model. Each lab ends with names to place or type on the model, which is not scored, and then a quiz.
 
 1. [Positions, planes and movements](https://anatomystudio.org/?practical=body-directions)
 2. [Finding your way around the chest](https://anatomystudio.org/?practical=ug-thoracic-map)
@@ -65,14 +65,17 @@ Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=underg
 11. [Why a foot can drop](https://anatomystudio.org/?practical=ug-foot-drop)
 12. [Following the airway into the lungs](https://anatomystudio.org/?practical=ug-bronchial-tree)
 13. [How blood moves through the heart](https://anatomystudio.org/?practical=ug-cardiac-flow)
-14. [The pancreas and its neighbors](https://anatomystudio.org/?practical=ug-pancreatic-relations)
-15. [How urine leaves the kidney](https://anatomystudio.org/?practical=ug-renal-drainage)
-16. [Bladder, prostate and the path of sperm](https://anatomystudio.org/?practical=ug-male-pelvic-organs)
-17. [The uterus, the ovaries and their neighbors](https://anatomystudio.org/?practical=ug-pelvic-relations)
-18. [The voice box](https://anatomystudio.org/?practical=ug-larynx-neck)
-19. [The fluid spaces of the brain](https://anatomystudio.org/?practical=ug-csf-pathways)
+14. [Follow a meal](https://anatomystudio.org/?practical=ug-digestive-tour)
+15. [The pancreas and its neighbors](https://anatomystudio.org/?practical=ug-pancreatic-relations)
+16. [How urine leaves the kidney](https://anatomystudio.org/?practical=ug-renal-drainage)
+17. [Bladder, prostate and the path of sperm](https://anatomystudio.org/?practical=ug-male-pelvic-organs)
+18. [The uterus, the ovaries and their neighbors](https://anatomystudio.org/?practical=ug-pelvic-relations)
+19. [The bones of the skull](https://anatomystudio.org/?practical=ug-skull)
+20. [The voice box](https://anatomystudio.org/?practical=ug-larynx-neck)
+21. [A map of the brain](https://anatomystudio.org/?practical=ug-brain-regions)
+22. [The fluid spaces of the brain](https://anatomystudio.org/?practical=ug-csf-pathways)
 
-Undergraduate scores, readings and unfinished quizzes are kept apart from the preclinical ones. The level is in English only and no instructor has reviewed it. It does not yet cover the skull, the digestive tract as a whole, the skin or the brachial plexus.
+Undergraduate scores, readings and unfinished quizzes are kept apart from the preclinical ones. The level is in English only and no instructor has reviewed it. It does not yet cover the skin, the abdominal wall, the cranial nerves or the brachial plexus.
 
 ## Preclinical level
 

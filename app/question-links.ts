@@ -7,6 +7,9 @@ import { applied } from './lessons/applied.ts';
 export const reviewMap: Record<string, number[]> = {
   ...Object.fromEntries(applied.map(lab=>[lab.id,[1,2,3,4,5]])),
   'body-directions': [3, 3, 5, 4, 6],
+  'skull': [2, 5, 3, 4, 4],
+  'digestive-tour': [2, 2, 3, 4, 5],
+  'brain-regions': [3, 2, 3, 4, 5],
   'thoracic-map': [2, 4, 3, 2, 5],
   'pericardium-pleural-spaces': [1, 4, 5, 3, 4],
   'spinal-column': [2, 2, 5, 3, 1],
@@ -141,6 +144,8 @@ export const connections: Record<string, string> = {
     'A plug of mucus blocks one small branch. Now imagine it sitting one branch higher. How much more of the lung loses its air?',
   'ug-cardiac-flow':
     'The valve between the left atrium and left ventricle has become narrow. Follow the blood backward from there. Why might this person get short of breath climbing stairs?',
+  'ug-digestive-tour':
+    'Someone has had the gallbladder removed and feels fine after most meals, but not after fried food. What changed, and why does only that meal cause trouble?',
   'ug-pancreatic-relations':
     'Two people each have a lump of the same size in the pancreas, one in the head and one in the tail. Who is more likely to turn yellow, and why?',
   'ug-renal-drainage':
@@ -149,6 +154,10 @@ export const connections: Record<string, string> = {
     'A surgeon is about to tie off the uterine artery during a hysterectomy. Which nearby tube must be found first, and what would happen if it were tied by mistake?',
   'ug-male-pelvic-organs':
     'As men get older, the prostate often grows. Follow urine out of the bladder. Why might the stream get weaker?',
+  'ug-skull':
+    'A cyclist without a helmet falls and hits the side of the head. They seem fine at first. Which spot would worry you most, and what might be happening inside?',
+  'ug-brain-regions':
+    'Someone wakes up with a weak left arm and numb skin on the same arm. Which side of the brain would you suspect, and which two neighboring ridges?',
   'ug-csf-pathways':
     'A scan shows that only the left lateral ventricle is enlarged. Where could the blockage be, and why is the right side spared?',
   'ug-larynx-neck':

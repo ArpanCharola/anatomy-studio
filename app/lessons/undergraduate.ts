@@ -1,7 +1,13 @@
 import { PRACTICALS, type Practical } from '../practicals.ts';
 import { bodyDirections } from './basics.ts';
 import { spoken } from './spoken.ts';
+import { brainRegions, digestiveTour, skull } from './undergraduate-new.ts';
 import { armPulses, axillaryInjury, footDrop, scapularWinging, thighCompartments, wristHand, type Words } from './undergraduate-limbs.ts';
+
+/** Blocks for the labs that have no preclinical version. */
+export const HOME: Record<string, string> = {
+  'body-directions': 'foundations', 'ug-digestive-tour': 'abdomen', 'ug-skull': 'head-neck', 'ug-brain-regions': 'head-neck',
+};
 
 // The undergraduate labs. Most show the same structures and ask for the same
 // answers as their preclinical lab, in plainer words. The limb labs also have
@@ -618,6 +624,7 @@ export const UNDERGRADUATE: Practical[] = [
       },
     ],
   }),
+  digestiveTour,
   reworded('pancreatic-relations', {
     title: 'The pancreas and its neighbors',
     summary: 'Look behind the stomach, find the pancreas, and see why a small problem in the wrong spot can block two ducts at once.',
@@ -1016,6 +1023,7 @@ export const UNDERGRADUATE: Practical[] = [
       },
     ],
   }),
+  skull,
   reworded('larynx-neck', {
     title: 'The voice box',
     summary: 'Build the voice box piece by piece and see how small muscles open it to breathe and tighten it to raise your pitch.',
@@ -1118,6 +1126,7 @@ export const UNDERGRADUATE: Practical[] = [
       },
     ],
   }),
+  brainRegions,
   reworded('csf-pathways', {
     title: 'The fluid spaces of the brain',
     summary: 'Follow the clear fluid inside the brain from one space to the next, then use what is swollen to find where the flow is blocked.',

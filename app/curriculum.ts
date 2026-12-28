@@ -1,7 +1,7 @@
 import { reviewMap } from './question-links.ts';
 import { BLOCKS } from './course-content.ts';
 import { PRACTICALS, type Practical } from './practicals.ts';
-import { sharedLab, UNDERGRADUATE } from './lessons/undergraduate.ts';
+import { HOME, sharedLab, UNDERGRADUATE } from './lessons/undergraduate.ts';
 import { UNDERGRADUATE_READINGS } from './lessons/undergraduate-readings.ts';
 import type { RecordsByLesson, StudyRecord } from './studio';
 
@@ -23,7 +23,7 @@ const undergraduate = chapters
   .map((b) => ({
     ...b,
     ...UNDERGRADUATE_READINGS[b.id],
-    labs: UNDERGRADUATE.filter((l) => b.lessons.includes(sharedLab(l.id)) || (!b.index && l.id === 'body-directions')),
+    labs: UNDERGRADUATE.filter((l) => (HOME[l.id] ? HOME[l.id] === b.id : b.lessons.includes(sharedLab(l.id)))),
   }))
   .filter((b) => b.labs.length);
 export const everyLab = [...undergraduate.flatMap((b) => b.labs), ...orderedLabs];
