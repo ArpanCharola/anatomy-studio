@@ -2800,6 +2800,10 @@ export default function Home() {
               <p>{ui(source.limits)}</p>
               <p>{t('Simplified for study. Not for diagnosis or surgical planning.')}</p>
               <p className="dataset-credit">{ui(source.credit)}</p>
+              <p>
+                {t('Questions or concerns about the project or its sources?')}{' '}
+                <a href="https://github.com/anaba5is/anatomy-studio/issues/new?template=concern.md" rel="noopener noreferrer" target="_blank">{t('Let us know')}</a>.
+              </p>
               <footer className="info-links">
                 <a href={source.download} rel="noopener noreferrer" target="_blank">{t('Dataset')}</a>
                 <a href="./ATTRIBUTION.md" rel="noopener noreferrer" target="_blank" title={t('Credits and licenses')}>{t('Credits')}</a>

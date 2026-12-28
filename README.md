@@ -42,7 +42,6 @@ This checks the model’s source. [Independent anatomical review](docs/review-an
 | [Review the female calf muscles](https://github.com/anaba5is/anatomy-studio/issues/6) | Check one attachment on both sides and include a reference. |
 | [Find a female diaphragm dataset](https://github.com/anaba5is/anatomy-studio/issues/5) | Link the original dataset and its reuse terms. |
 | [Test offline study on Windows](https://github.com/anaba5is/anatomy-studio/issues/28) | After restarting the browser and preview offline, does Course show your completed lab at the same address in the same profile? |
-| [Compare translation files](https://github.com/anaba5is/anatomy-studio/issues/26) | Build a read-only Node 24 command. Use the [sample report](https://github.com/anaba5is/anatomy-studio/issues/26#issuecomment-8098415589) as a test. |
 | [Help with localization](https://github.com/anaba5is/anatomy-studio/issues/23) | Discuss a language you would like to help add. |
 
 [All tasks](https://github.com/anaba5is/anatomy-studio/issues) · [Contribution guide](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md) · [Contributors](https://github.com/anaba5is/anatomy-studio/graphs/contributors)
@@ -65,5 +64,7 @@ For offline study, install dependencies and run `npm run build` while connected.
 For educational use. The course has not been reviewed by faculty. The translated editions are open for independent clinical and native-speaker review. Some structures are reconstructed or fitted from different donors.
 
 The demo and screenshots depict the Anatomy Studio adaptations. The 3D views include BodyParts3D and Z-Anatomy geometry. The demo uses thoracic CT from 3D Slicer SampleData and abdominal CT from TotalSegmentator CT Lite. See the [model and imaging credits](public/ATTRIBUTION.md) for sources, reuse terms, and limitations.
+
+Questions or concerns about the project or its sources? [Let us know](https://github.com/anaba5is/anatomy-studio/issues/new?template=concern.md).
 
 Code under [MIT](LICENSE), based on [Human Atlas](https://github.com/slorksmo/Human-Atlas).

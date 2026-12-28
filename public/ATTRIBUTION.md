@@ -1,5 +1,7 @@
 # Anatomy data attribution
 
+Questions or concerns about a source, a credit or the project? [Let us know](https://github.com/anaba5is/anatomy-studio/issues/new?template=concern.md).
+
 BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
 
 - License: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html (updated 2025-02-27)
@@ -247,7 +249,7 @@ The Blender check tests the 23 CNS and thoracic nerve meshes for self-intersecti
 
 ## Isolated ear reference and registration probes
 
-The paired ear reference uses [Z-Anatomy, Models of Human Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy), the same Startup.blend identified above. The adapted `models/zanatomy-ear-male.bin`, gzip copy and associated `app/male-ear.json` geometry remain under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). BodyParts3D © The Database Center for Life Science, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), supplies the seven skull landmarks. Blender evaluates bilateral tympanic membranes, mallei, incudes, stapes, vestibules with semicircular canals, and cochleae. Each side retains its donor pose within the registration. Open junctions are capped for isolated inspection. A 0.045 mm isosurface resolves intersecting turns in the donor cochlear envelope, with a final volume change under 3% before registration. These meshes describe external forms only.
+The paired ear reference uses [Z-Anatomy, Models of Human Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy), the same Startup.blend identified above. The adapted `models/zanatomy-ear-male.bin`, gzip copy and associated `app/male-ear.json` geometry remain under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). BodyParts3D © The Database Center for Life Science, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), supplies the seven skull landmarks. Blender evaluates bilateral tympanic membranes, mallei, incudes, stapes, vestibules with semicircular canals, and cochleae. Each side retains its donor pose within the registration. Open junctions are capped for isolated inspection. A 0.045 mm isosurface resolves intersecting turns in the donor cochlear envelope, with a final volume change under 3% before registration. These meshes describe external forms only. Z-Anatomy lists *Anatomy of the Inner Ear*, University of Dundee School of Medicine, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), among the reference models for its atlas.
 
 The 12 meshes contain 59,136 triangles. Skull landmark centers align with 0.44 mm RMS error, but the reference temporal bones lack suitable internal spaces. The initial alignment placed all 1,268 incus vertices and all 2,171 stapes vertices on each side inside those bones. Show the ear in isolation. No clearance from the reference skull or continuity with the cranial nerves is implied.
 

@@ -980,6 +980,8 @@ export const messages = {
   'Resume lab': 'Reprendre la séance',
   'Skip to quiz': 'Passer au quiz',
   'This lab is in English for now.': 'Pour l’instant, cette séance est en anglais.',
+  'Questions or concerns about the project or its sources?': 'Des questions ou des préoccupations sur le projet ou ses sources ?',
+  'Let us know': 'Écrivez-nous',
   'All questions in a new order. You name the highlighted structures.': 'Toutes les questions dans un nouvel ordre. Nommez les structures en surbrillance.',
   'Course map': 'Plan du cours',
   'Not faculty-reviewed.': 'Contenu non vérifié par un enseignant.',

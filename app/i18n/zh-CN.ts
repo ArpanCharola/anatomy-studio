@@ -980,6 +980,8 @@ export const messages = {
   'Resume lab': '继续实验课',
   'Skip to quiz': '跳至测验',
   'This lab is in English for now.': '本实验课目前只有英文版。',
+  'Questions or concerns about the project or its sources?': '对本项目或其来源有疑问或意见？',
+  'Let us know': '请告诉我们',
   'All questions in a new order. You name the highlighted structures.': '所有题目将重新排序。请写出高亮结构的名称。',
   'Course map': '课程路线图',
   'Not faculty-reviewed.': '尚未经任课教师审核。',
