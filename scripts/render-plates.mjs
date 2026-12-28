@@ -534,6 +534,14 @@ for (const sex of ['female', 'male']) {
       { yaw: 24, pitch: 4, roll: 0, fill: 0.92 },
       true,
     );
+    render('arm-network', [...bp(3362, 3368, 3334, 3336, 3338, 3384, 3161, 3164, 3167, 3170, 3172, 3158, 3160), ...['brachial-plexus', 'axillary', 'musculocutaneous', 'radial', 'median', 'ulnar'].map((n) => `ZA:nerve-${n}-r`)],
+      { yaw: 14, pitch: 4, roll: 0, lower: 1.18, fill: 0.92 }, true);
+    render('lower-leg', bp(1439, 1410, 1409, 1406, 1394, 1397, 1437, 1405, 3387, 3366, 3360, 3385, 3308, 3364, 3370, 3373, 3377, 3351, 3353, 3355, 3357, 3359, 3310, 3319, 3320, 3321, 3324),
+      { yaw: -48, pitch: 4, roll: 0, fill: 0.95 }, true);
+    render('belly-wall', [...bp(1452, 3152, 3288, 3178), 'FJ1452M', 'ZA:abd-linea-alba', ...['r', 'l'].flatMap((s) => ['ZA:abd-rectus-abdominis-' + s, 'ZA:abd-inguinal-ligament-' + s]), ...serial(3232, 3236), ...bp(3342, 3344, 3346, 3347, 3348)],
+      { yaw: 26, pitch: 4, roll: 0, fill: 0.92 }, true);
+    render('head-nerves', [...bp(1770, 1817, 1775, 1822, 1769, 1831, 1781, 1830, 1364, 1819, 1313, 1772, 1771, 1818, 1368, 1317, 1340, 1289), ...['r', 'l'].flatMap((s) => ['trigeminal', 'facial', 'hypoglossal'].map((n) => `ZA:nerve-${n}-${s}`))],
+      { yaw: 48, pitch: 6, roll: 0, lower: 1.47, fill: 0.9 }, true);
     render('skull', [...bp(3199, 3200, 3309, 3394, 3289, 3380, 3274, 3386, 3281, 3392, 3287, 3375, 3269, 3378, 3272, 3371, 3265, 3379, 3273, 3395, 3369, 3263), ...serial(1254, 1281)],
       { yaw: 32, pitch: 6, roll: 0, fill: 0.88 }, true);
     render('digestive-tour', [...bp(2563, 2564, 2573, 2566, 2572, 2567, 2571, 2565), ...serial(2606, 2628), ...serial(2574, 2598), ...serial(2600, 2605)],

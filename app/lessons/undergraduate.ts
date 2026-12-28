@@ -1,12 +1,13 @@
 import { PRACTICALS, type Practical } from '../practicals.ts';
 import { bodyDirections } from './basics.ts';
 import { spoken } from './spoken.ts';
-import { brainRegions, digestiveTour, skull } from './undergraduate-new.ts';
+import { armNetwork, bellyWall, brainRegions, digestiveTour, headNervesLab, lowerLeg, skull } from './undergraduate-new.ts';
 import { armPulses, axillaryInjury, footDrop, scapularWinging, thighCompartments, wristHand, type Words } from './undergraduate-limbs.ts';
 
 /** Blocks for the labs that have no preclinical version. */
 export const HOME: Record<string, string> = {
   'body-directions': 'foundations', 'ug-digestive-tour': 'abdomen', 'ug-skull': 'head-neck', 'ug-brain-regions': 'head-neck',
+  'ug-arm-network': 'upper-limb', 'ug-lower-leg': 'lower-limb', 'ug-belly-wall': 'abdomen', 'ug-head-nerves': 'head-neck',
 };
 
 // The undergraduate labs. Most show the same structures and ask for the same
@@ -325,6 +326,7 @@ export const UNDERGRADUATE: Practical[] = [
     ],
   }),
   reworded('scapular-winging', scapularWinging),
+  armNetwork,
   reworded('axillary-injury', axillaryInjury),
   reworded('arm-pulses', armPulses),
   reworded('wrist-hand', wristHand),
@@ -424,6 +426,7 @@ export const UNDERGRADUATE: Practical[] = [
     ],
   }),
   reworded('thigh-compartments', thighCompartments),
+  lowerLeg,
   reworded('foot-drop', footDrop),
   reworded('bronchial-tree', {
     title: 'Following the airway into the lungs',
@@ -624,6 +627,7 @@ export const UNDERGRADUATE: Practical[] = [
       },
     ],
   }),
+  bellyWall,
   digestiveTour,
   reworded('pancreatic-relations', {
     title: 'The pancreas and its neighbors',
@@ -1127,6 +1131,7 @@ export const UNDERGRADUATE: Practical[] = [
     ],
   }),
   brainRegions,
+  headNervesLab,
   reworded('csf-pathways', {
     title: 'The fluid spaces of the brain',
     summary: 'Follow the clear fluid inside the brain from one space to the next, then use what is swollen to find where the flow is blocked.',

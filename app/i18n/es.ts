@@ -901,8 +901,6 @@ export const messages = {
   'Preclinical': 'Preclínico',
   'New to anatomy, or starting over. No background needed.': 'Para empezar desde cero o repasar la base. No necesitas conocimientos previos.',
   'First-year medical school. You should know the basics.': 'Primer año de medicina. Conviene conocer ya lo básico.',
-  'This is part 1 of 3.': 'Esta es la parte 1 de 3.',
-  'Still to come: skull, brain regions, a tour of the gut, the hand and lower leg, the nerves of the limbs, the abdominal wall and the cranial nerves.': 'Próximamente: cráneo, regiones del cerebro, recorrido por el tubo digestivo, mano y pierna, nervios de las extremidades, pared abdominal y nervios craneales.',
   'Back to course': 'Volver al curso',
   'Try it': 'Pruébalo',
   'Highlighted': 'Resaltado',

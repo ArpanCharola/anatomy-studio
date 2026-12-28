@@ -275,3 +275,338 @@ export const brainRegions: Practical = {
   ],
   sources: [{ title: 'OpenStax · The central nervous system', url: openstax + '13-2-the-central-nervous-system' }],
 };
+
+const plexus = 'ZA:nerve-brachial-plexus-r', clavicle = 'FJ3362', humerus = 'FJ3368', firstRib = 'FJ3334';
+const armNerve = (name: string) => `ZA:nerve-${name}-r`;
+const [axillary, musculocutaneous, radial, median, ulnar] = ['axillary', 'musculocutaneous', 'radial', 'median', 'ulnar'].map(armNerve);
+const network = [plexus, clavicle, humerus, firstRib, ...fj(3336, 3338, 3384, 3161, 3164, 3167, 3170, 3172, 3158, 3160, 3290), axillary, musculocutaneous, radial, median, ulnar];
+type Box = [number[], number[]];
+const wholeUpperArm: Box = [[-0.31, 1.02, -0.1], [0.03, 1.5, 0.06]];
+const neckToArm: Box = [[-0.24, 1.25, -0.1], [0.03, 1.55, 0.05]];
+
+export const armNetwork: Practical = {
+  id: 'ug-arm-network', blockId: 'ug-arm-network',
+  title: 'The nerve network of the arm',
+  region: 'Upper limb', minutes: 9, sex: 'male',
+  summary: 'The nerves of the arm start as a network in the neck. See where it runs and why the top and the bottom fail in different ways.',
+  objectives: [
+    'Say where the nerves of the arm begin.',
+    'Follow the network from the neck to the armpit.',
+    'Tell an injury at the top of the network from one at the bottom.',
+  ],
+  notes: [
+    { ids: [plexus], name: 'Brachial plexus', facts: [['Levels', 'Usually C5, C6, C7, C8 and T1.']] },
+    { ids: [clavicle], name: 'Right clavicle', facts: [['Relation', 'The network passes behind it.']] },
+    { ids: [firstRib], name: 'Right first rib', facts: [['Relation', 'The lower part of the network lies on it.']] },
+    { ids: [radial], name: 'Radial nerve', facts: [['Movement', 'Straightens the elbow, wrist and fingers.']] },
+    { ids: [median], name: 'Median nerve', facts: [['Movement', 'Bends the wrist and most fingers, and moves the thumb.']] },
+    { ids: [ulnar], name: 'Ulnar nerve', facts: [['Movement', 'Spreads the fingers and brings them together.']] },
+  ],
+  names: [
+    { ids: [plexus], name: 'Brachial plexus', aliases: ['Right brachial plexus'], step: 1, hint: 'Find the network between the neck and the armpit.', fact: 'The brachial plexus usually starts from five levels, C5 to T1.' },
+    { ids: [clavicle], name: 'Clavicle', aliases: ['Right clavicle', 'Collarbone', 'Right collarbone'], step: 2, hint: 'Find the bone that the network passes behind.', fact: 'The clavicle lies in front of the network.' },
+    { ids: [radial], name: 'Radial nerve', aliases: ['Right radial nerve', 'Radial'], step: 3, hint: 'Find the nerve that winds behind the upper arm bone.', fact: 'The radial nerve straightens the wrist and fingers.' },
+    { ids: [ulnar], name: 'Ulnar nerve', aliases: ['Right ulnar nerve', 'Ulnar'], step: 5, hint: 'Find the nerve that heads for the inner side of the elbow.', fact: 'The ulnar nerve carries fibers from the bottom of the network.' },
+  ],
+  steps: [
+    {
+      title: 'Start at the neck', short: 'Network', only: network, focusBounds: neckToArm, highlight: [plexus], angle: 10,
+      ...spoken(
+        { text: 'Nerves for the arm leave the spine at five levels, usually C5 to T1. They join in a network called the brachial plexus.', labels: [[plexus, 'Brachial plexus']] },
+        { text: 'Inside the network, the fibers mix. Most nerves of the arm end up carrying fibers from more than one level.', labels: [[plexus, 'Brachial plexus']] },
+      ),
+      cue: 'Follow the network from the side of the neck down toward the armpit.',
+    },
+    {
+      title: 'Pass behind the collarbone', short: 'Collarbone', only: network, focusBounds: neckToArm, highlight: [clavicle], angle: 0,
+      ...spoken(
+        { text: 'The network passes behind the clavicle and over the first rib. Then it enters the armpit.', labels: [[clavicle, 'Clavicle'], [firstRib, 'First rib']] },
+        { text: 'Above the clavicle, it lies close to the skin. A deep cut or a hard pull there can injure it.', labels: [[plexus, 'Brachial plexus'], [clavicle, 'Clavicle']], highlight: [plexus, clavicle] },
+      ),
+      cue: 'Place a finger in the hollow above your own collarbone. The network runs under it.',
+    },
+    {
+      title: 'Come out as five nerves', short: 'Five nerves', only: network, focusBounds: wholeUpperArm, highlight: [axillary, musculocutaneous, radial, median, ulnar], target: 'Five main nerves', angle: 20,
+      ...spoken(
+        { text: 'In the armpit, the network sorts itself into five main nerves. Two stay near the shoulder and elbow: axillary and musculocutaneous.', labels: [[axillary, 'Axillary nerve'], [musculocutaneous, 'Musculocutaneous nerve']] },
+        { text: 'The other three reach the hand: radial, median and ulnar.', labels: [[radial, 'Radial nerve'], [median, 'Median nerve'], [ulnar, 'Ulnar nerve']], highlight: [radial, median, ulnar] },
+      ),
+      cue: 'Count the five nerves as they leave the armpit.',
+    },
+    {
+      title: 'When the top is injured', short: 'Top', only: network, focusBounds: wholeUpperArm, highlight: [axillary, musculocutaneous], target: 'Nerves with fibers from the top', angle: 20,
+      ...spoken(
+        { text: 'The top of the network, C5 and C6, mostly serves the shoulder and the muscles that bend the elbow.', labels: [[axillary, 'Axillary nerve'], [musculocutaneous, 'Musculocutaneous nerve']] },
+        { text: 'A fall that forces the head and shoulder apart can tear it. The arm hangs at the side and the elbow does not bend, but the hand can still grip.', labels: [[plexus, 'Brachial plexus']], highlight: [plexus] },
+      ),
+      cue: 'Tilt your head away from your shoulder and feel the side of your neck stretch.',
+    },
+    {
+      title: 'When the bottom is injured', short: 'Bottom', only: network, focusBounds: wholeUpperArm, highlight: [ulnar, median], target: 'Nerves with fibers from the bottom', angle: 20,
+      ...spoken(
+        { text: 'The bottom of the network, C8 and T1, mostly serves the small muscles of the hand.', labels: [[ulnar, 'Ulnar nerve'], [median, 'Median nerve']] },
+        { text: 'A hard upward pull on the arm, such as grabbing a branch during a fall, can injure it. The shoulder works, but the hand is weak.', labels: [[plexus, 'Brachial plexus']], highlight: [plexus] },
+      ),
+      cue: 'Raise your arm straight up and picture the lowest part of the network being pulled.',
+    },
+  ],
+  questions: [
+    { prompt: 'Select the bone that the nerve network passes behind on its way to the armpit.', only: network, focusBounds: [[-0.16, 1.34, -0.05], [0, 1.47, 0.05]], correctIds: [clavicle], answer: 'Right clavicle', angle: 0, explanation: 'The network runs behind the clavicle and over the first rib.' },
+    { prompt: 'After a motorcycle fall, one arm hangs at the side. The elbow does not bend, but the hand can grip. Which part of the network is injured?', only: network, options: ['The bottom, C8 and T1', 'The top, C5 and C6', 'All five levels', 'Only the ulnar nerve'], correctIndex: 1, answer: 'The top, C5 and C6', angle: 20, explanation: 'C5 and C6 mostly serve the shoulder and elbow. The hand depends more on C8 and T1.' },
+    { prompt: 'Someone grabs a branch while falling, and the arm is jerked upward. What is most likely to be weak?', only: network, options: ['Shrugging the shoulder', 'Lifting the arm to the side', 'Small movements of the hand', 'Bending the elbow'], correctIndex: 2, answer: 'Small movements of the hand', angle: 20, explanation: 'The upward pull strains the bottom of the network, C8 and T1, which serves the small muscles of the hand.' },
+    { prompt: 'One level of the neck is damaged. Why might several nerves of the arm be weak, but none completely lost?', only: network, options: ['Fibers from several levels mix in the network', 'Each level feeds exactly one nerve', 'Arm nerves do not come from the spine', 'The other arm takes over'], correctIndex: 0, answer: 'Fibers from several levels mix in the network', angle: 10, explanation: 'Most nerves of the arm carry fibers from two or more levels, so losing one level weakens several of them.' },
+    { prompt: 'Someone is stabbed in the hollow just above the right collarbone. Why might the right hand become weak?', only: network, focusBounds: neckToArm, options: ['The hand muscles are attached there', 'The spinal cord runs there', 'The ulnar nerve starts at the elbow', 'The nerve network to the arm runs just under the skin there'], correctIndex: 3, answer: 'The nerve network to the arm runs just under the skin there', angle: 10, explanation: 'The brachial plexus passes from the neck to the armpit behind the clavicle. Above the bone, little covers it.' },
+  ],
+  sources: [{ title: 'OpenStax · Distribution of spinal nerves', url: openstax + '13-4-the-peripheral-nervous-system' }],
+};
+
+const tibialisAnterior = 'FJ1439', fibularisLongus = 'FJ1410', soleus = 'FJ1437', achilles = 'FJ1405', talus = 'FJ3385', heel = 'FJ3360';
+const gastrocnemius = fj(1394, 1397), legBones = fj(3387, 3366);
+const footBones = fj(3360, 3385, 3308, 3364, 3370, 3373, 3377, 3351, 3353, 3355, 3357, 3359, 3310, 3319, 3320, 3321, 3324, 3300, 3301, 3302, 3305, 3189, 3190, 3191, 3192, 3195);
+const upperLeg: Box = [[-0.135, 0.24, -0.07], [-0.035, 0.44, 0.03]];
+const lowerLegParts = [tibialisAnterior, fibularisLongus, 'FJ1409', 'FJ1406', ...gastrocnemius, soleus, achilles, ...legBones, ...footBones];
+
+export const lowerLeg: Practical = {
+  id: 'ug-lower-leg', blockId: 'ug-lower-leg',
+  title: 'The shin, the calf and the ankle',
+  region: 'Lower limb', minutes: 9, sex: 'male',
+  summary: 'Find the muscles that lift your foot, push you forward and steady your ankle.',
+  objectives: [
+    'Match the front, outer side and back of the leg to what each does to the foot.',
+    'Follow the calf muscles to the heel.',
+    'Explain why ankles are usually sprained on the outer side.',
+  ],
+  notes: [
+    { ids: [tibialisAnterior], name: 'Tibialis anterior', facts: [['Action', 'Lifts the foot and turns the sole inward.'], ['Nerve', 'Deep fibular nerve.']] },
+    { ids: [fibularisLongus], name: 'Fibularis longus', facts: [['Action', 'Turns the sole outward.'], ['Nerve', 'Superficial fibular nerve.']] },
+    { ids: gastrocnemius, name: 'Gastrocnemius', facts: [['Crosses', 'The knee and the ankle.'], ['Nerve', 'Tibial nerve.']] },
+    { ids: [soleus], name: 'Soleus', facts: [['Crosses', 'The ankle only.'], ['Nerve', 'Tibial nerve.']] },
+    { ids: [achilles], name: 'Calcaneal tendon', facts: [['Common name', 'Achilles tendon.']] },
+    { ids: [talus], name: 'Talus', facts: [['Position', 'Between the leg bones and the heel bone.']] },
+  ],
+  names: [
+    { ids: [tibialisAnterior], name: 'Tibialis anterior', aliases: ['Right tibialis anterior'], step: 1, hint: 'Find the muscle just outside the edge of the shin.', fact: 'Tibialis anterior lifts the foot.' },
+    { ids: [fibularisLongus], name: 'Fibularis longus', aliases: ['Right fibularis longus', 'Peroneus longus'], step: 2, hint: 'Find the long muscle on the outer side of the leg.', fact: 'Fibularis longus turns the sole outward.' },
+    { ids: [achilles], name: 'Calcaneal tendon', aliases: ['Right calcaneal tendon', 'Achilles tendon', 'Achilles'], step: 4, hint: 'Find the thick cord that ends on the heel.', fact: 'The calcaneal tendon is also called the Achilles tendon.' },
+    { ids: [talus], name: 'Talus', aliases: ['Right talus'], step: 5, hint: 'Find the bone that sits between the leg and the heel.', fact: 'The talus carries your weight from the leg to the foot.' },
+  ],
+  steps: [
+    {
+      title: 'Lift the foot', short: 'Shin', only: lowerLegParts, highlight: [tibialisAnterior], angle: -20,
+      ...spoken(
+        { text: 'Tibialis anterior runs down the front of the leg, just outside the edge of the shin. It lifts the foot.', labels: [[tibialisAnterior, 'Tibialis anterior']] },
+        { text: 'With every step, it keeps your toes from catching on the ground. If it gets sore after a long walk, you feel it right here.', labels: [[tibialisAnterior, 'Tibialis anterior']] },
+      ),
+      cue: 'Lift your toes and feel the muscle harden beside your shin.',
+    },
+    {
+      title: 'Turn the sole outward', short: 'Outer side', only: lowerLegParts, highlight: [fibularisLongus], angle: -80,
+      ...spoken(
+        { text: 'Fibularis longus runs down the outer side of the leg. Its tendon passes behind the ankle and crosses under the foot.', labels: [[fibularisLongus, 'Fibularis longus']] },
+        { text: 'It turns the sole outward and helps steady the ankle on rough ground.', labels: [[fibularisLongus, 'Fibularis longus']] },
+      ),
+      cue: 'Follow the tendon behind the bump on the outside of the ankle.',
+    },
+    {
+      title: 'Push off', short: 'Calf', only: lowerLegParts, highlight: [...gastrocnemius, soleus], target: 'Calf muscles', angle: 180,
+      ...spoken(
+        { text: 'Two muscles make up most of the calf. Gastrocnemius is the one you can see, with two bulging heads. Soleus lies under it.', labels: [[gastrocnemius[0], 'Gastrocnemius'], [soleus, 'Soleus']] },
+        { text: 'Together they point the foot down. That push moves you forward when you walk, run or jump.', labels: [[gastrocnemius[1], 'Gastrocnemius']] },
+      ),
+      cue: 'Stand on tiptoe and feel both heads of the muscle.',
+    },
+    {
+      title: 'Follow the pull to the heel', short: 'Achilles', only: lowerLegParts, highlight: [achilles, heel], target: 'Achilles tendon and heel bone', angle: 150,
+      ...spoken(
+        { text: 'Both calf muscles end in the calcaneal tendon, also called the Achilles tendon. It attaches to the heel bone, the calcaneus.', labels: [[achilles, 'Calcaneal tendon'], [heel, 'Calcaneus']] },
+        { text: 'If it tears, people often feel a pop, as if someone kicked them. After that, they cannot rise onto their toes on that leg.', labels: [[achilles, 'Calcaneal tendon']], highlight: [achilles] },
+      ),
+      cue: 'Pinch the cord above your heel and move your foot up and down.',
+    },
+    {
+      title: 'Look inside the ankle', short: 'Ankle', only: [...legBones, ...footBones], focusBounds: [[-0.15, 0, -0.09], [-0.02, 0.16, 0.12]], highlight: [talus], angle: -40,
+      ...spoken(
+        { text: 'The talus sits between the leg bones and the heel bone. The ends of the tibia and fibula hold it on both sides, like a clamp.', labels: [[talus, 'Talus'], ['FJ3387', 'Tibia'], ['FJ3366', 'Fibula']] },
+        { text: 'The foot rolls inward more easily than outward. So a sprain usually stretches the ligaments on the outer side, which are not shown here.', labels: [['FJ3366', 'Fibula'], [talus, 'Talus']], highlight: ['FJ3366', talus] },
+      ),
+      cue: 'Feel the bumps on both sides of your ankle. They are the ends of the two leg bones.',
+    },
+  ],
+  questions: [
+    { prompt: 'Select the muscle that keeps your toes from dragging when you walk.', only: lowerLegParts, focusBounds: upperLeg, correctIds: [tibialisAnterior], answer: 'Right tibialis anterior', angle: -20, explanation: 'Tibialis anterior, beside the shin, lifts the foot as the leg swings forward.' },
+    { prompt: 'A tennis player feels a pop above the heel and can no longer rise onto the toes of that foot. What has torn?', only: lowerLegParts, options: ['Tibialis anterior', 'The ligaments of the outer ankle', 'Fibularis longus', 'The calcaneal tendon'], correctIndex: 3, answer: 'The calcaneal tendon', angle: 160, explanation: 'The calf muscles pull on the heel through this tendon. Without it, they cannot point the foot down with force.' },
+    { prompt: 'Select the muscle on the outer side of the leg that turns the sole outward.', only: lowerLegParts, focusBounds: upperLeg, correctIds: [fibularisLongus], answer: 'Right fibularis longus', angle: -80, explanation: 'Fibularis longus runs down the outer side and passes behind the ankle to reach the sole.' },
+    { prompt: 'Someone steps in a hole and the foot rolls inward. Which side of the ankle is usually sprained?', only: lowerLegParts, options: ['The outer side', 'The inner side', 'The front', 'Both sides equally'], correctIndex: 0, answer: 'The outer side', angle: -60, explanation: 'Rolling inward stretches the ligaments on the outer side of the ankle.' },
+    { prompt: 'Select the bone that carries weight from the leg to the foot.', only: [...legBones, ...footBones], focusBounds: [[-0.105, 0.04, -0.05], [-0.045, 0.1, 0.02]], correctIds: [talus], answer: 'Right talus', angle: 15, explanation: 'The talus sits between the leg bones above and the heel bone below.' },
+  ],
+  sources: [{ title: 'OpenStax · Muscles of the pelvic girdle and lower limbs', url: openstax + '11-6-appendicular-muscles-of-the-pelvic-girdle-and-lower-limbs' }],
+};
+
+const wallPart = (name: string) => [`ZA:abd-${name}-r`, `ZA:abd-${name}-l`];
+const rectus = wallPart('rectus-abdominis'), internalOblique = wallPart('internal-oblique'), transversus = wallPart('transversus-abdominis'), inguinal = wallPart('inguinal-ligament');
+const lineaAlba = 'ZA:abd-linea-alba', externalRight = 'FJ1452';
+const external = [externalRight, 'FJ1452M'];
+const trunkBones = [...range(3225, 3227), ...fj(3232, 3233, 3234, 3235, 3236, 3330, 3331, 3332, 3342, 3344, 3346, 3347, 3348, 3152, 3288, 3393, 3178, 3157, 3159, 3162, 3165, 3168)];
+// The outer layer runs in front of the rectus as a flat tendon, so the first view leaves it off.
+const frontWall = [...trunkBones, ...rectus, lineaAlba, ...inguinal];
+const wholeWall = [...trunkBones, ...rectus, ...external, lineaAlba, ...inguinal];
+
+export const bellyWall: Practical = {
+  id: 'ug-belly-wall', blockId: 'ug-belly-wall',
+  title: 'The muscles of the belly wall',
+  region: 'Abdomen', minutes: 9, sex: 'male',
+  summary: 'Peel back the layers of the belly wall, see why their fibers cross, and find the weak spot at the groin.',
+  objectives: [
+    'Name the four main muscles of the belly wall.',
+    'Put the three side layers in order from outside to inside.',
+    'Explain what a hernia at the groin is.',
+  ],
+  notes: [
+    { ids: rectus, name: 'Rectus abdominis', facts: [['Action', 'Bends the trunk forward.']] },
+    { ids: external, name: 'External oblique', facts: [['Layer', 'Outermost of the three side muscles.']] },
+    { ids: internalOblique, name: 'Internal oblique', facts: [['Layer', 'The middle layer.']] },
+    { ids: transversus, name: 'Transversus abdominis', facts: [['Layer', 'The deepest layer.']] },
+    { ids: [lineaAlba], name: 'Linea alba', facts: [['Name', 'Latin for “white line.”']] },
+    { ids: inguinal, name: 'Inguinal ligament', facts: [['Runs', 'From the front of the hip bone to the pubis.']] },
+  ],
+  names: [
+    { ids: rectus, name: 'Rectus abdominis', aliases: ['Abs', 'Six-pack'], step: 1, hint: 'Find the pair of long muscles down the front.', fact: 'Rectus abdominis bends the trunk forward.' },
+    { ids: external, name: 'External oblique', aliases: ['External abdominal oblique'], step: 2, hint: 'Find the outermost layer on the side.', fact: 'Its fibers run down and forward.' },
+    { ids: internalOblique, name: 'Internal oblique', aliases: ['Internal abdominal oblique'], step: 3, hint: 'Find the middle layer on the side.', fact: 'Its fibers cross those of the layer above it.' },
+    { ids: transversus, name: 'Transversus abdominis', aliases: ['Transverse abdominal', 'Transversus'], step: 4, hint: 'Find the deepest layer, which wraps around like a belt.', fact: 'Transversus abdominis pulls the belly in.' },
+  ],
+  steps: [
+    {
+      title: 'Start down the middle', short: 'Front', only: frontWall, highlight: rectus, target: 'Rectus abdominis', angle: 0,
+      ...spoken(
+        { text: 'Rectus abdominis is a pair of long muscles from the ribs to the pubis. It bends your trunk forward, as in a sit-up. The side muscles are hidden for now.', labels: [[rectus[0], 'Rectus abdominis']] },
+        { text: 'A band of tough tissue, the linea alba, joins the two sides down the middle. Tendons across the muscle make the “six-pack.”', labels: [[lineaAlba, 'Linea alba']], highlight: [lineaAlba] },
+      ),
+      cue: 'Lift your head while lying down and feel the muscle tighten.',
+    },
+    {
+      title: 'Find the outer layer', short: 'Outer', only: wholeWall, highlight: external, target: 'External oblique', angle: -45,
+      ...spoken(
+        { text: 'Three flat muscles cover each side in layers. The outermost is the external oblique.', labels: [[externalRight, 'External oblique']] },
+        { text: 'Its fibers run down and forward, the way your fingers point when you put your hands in your front pockets.', labels: [[externalRight, 'External oblique']] },
+      ),
+      cue: 'Put your hands in your front pockets and compare the direction of your fingers.',
+    },
+    {
+      title: 'Peel it back', short: 'Middle', only: [...trunkBones, ...rectus, ...internalOblique, ...inguinal], highlight: internalOblique, target: 'Internal oblique', angle: -45,
+      ...spoken(
+        { text: 'With the outer layer removed, you can see the internal oblique. Most of its fibers run the other way, up and forward.', labels: [[internalOblique[0], 'Internal oblique']] },
+        { text: 'Layers that cross are stronger than one thick sheet, like plywood. Together, the obliques twist and bend your trunk.', labels: [[internalOblique[0], 'Internal oblique']] },
+      ),
+      cue: 'Twist your trunk to one side and feel both sides of your belly work.',
+    },
+    {
+      title: 'Reach the deepest layer', short: 'Deep', only: [...trunkBones, ...rectus, ...transversus, ...inguinal], highlight: transversus, target: 'Transversus abdominis', angle: -45,
+      ...spoken(
+        { text: 'The deepest layer is transversus abdominis. Its fibers run straight around the waist, like a belt.', labels: [[transversus[0], 'Transversus abdominis']] },
+        { text: 'It pulls the belly in. All the layers together raise the pressure inside when you cough, lift or push.', labels: [[transversus[0], 'Transversus abdominis']] },
+      ),
+      cue: 'Pull your belly button toward your spine. This muscle does most of that.',
+    },
+    {
+      title: 'Find the weak spot', short: 'Groin', only: wholeWall, focusBounds: [[-0.16, 0.83, -0.05], [0.16, 1.06, 0.12]], highlight: inguinal, target: 'Inguinal ligament', angle: -15,
+      ...spoken(
+        { text: 'The inguinal ligament runs along the crease of the groin, from the hip bone to the pubis.', labels: [[inguinal[0], 'Inguinal ligament']] },
+        { text: 'Just above it is the inguinal canal, a narrow passage through the wall. In males, the cord to the testis passes through it.', labels: [[inguinal[0], 'Inguinal ligament'], [externalRight, 'External oblique']] },
+        { text: 'Any passage is a weak spot. If bowel pushes through here, it makes a lump at the groin. This is an inguinal hernia.', labels: [[inguinal[0], 'Inguinal ligament']] },
+      ),
+      cue: 'Trace the crease where your thigh meets your belly. The ligament runs under it.',
+    },
+  ],
+  questions: [
+    { prompt: 'Select the pair of muscles that you use most in a sit-up.', only: frontWall, correctIds: rectus, answer: 'Rectus abdominis', angle: 0, explanation: 'Rectus abdominis runs from the ribs to the pubis and bends the trunk forward.' },
+    { prompt: 'A surgeon cuts through the side of the belly wall from the skin inward. Which muscle is reached last?', only: [...trunkBones, ...rectus, ...transversus, ...inguinal], options: ['External oblique', 'Internal oblique', 'Transversus abdominis', 'Gluteus maximus'], correctIndex: 2, answer: 'Transversus abdominis', angle: -45, explanation: 'From outside to inside, the layers are external oblique, internal oblique and transversus abdominis.' },
+    { prompt: 'Why does it help that the fibers of the side muscles run in different directions?', only: wholeWall, options: ['It makes the wall strong in more than one direction', 'It lets the bowel pass through', 'It keeps the muscles from working together', 'It protects the ribs'], correctIndex: 0, answer: 'It makes the wall strong in more than one direction', angle: -45, explanation: 'Crossed layers resist stretching in several directions, as in plywood.' },
+    { prompt: 'Select the outermost muscle on the patient’s right side of the belly.', only: wholeWall, correctIds: [externalRight], answer: 'Right external oblique', angle: -45, explanation: 'The external oblique is the outer layer. Its fibers run down and forward.' },
+    { prompt: 'A man notices a soft lump at the groin that appears when he coughs. What is the most likely reason?', only: wholeWall, options: ['A swollen kidney', 'A torn rectus abdominis', 'A broken hip bone', 'Bowel pushing through a weak spot in the wall'], correctIndex: 3, answer: 'Bowel pushing through a weak spot in the wall', angle: -15, explanation: 'Coughing raises the pressure inside the belly. That can push bowel into the inguinal canal, just above the inguinal ligament.' },
+  ],
+  sources: [{ title: 'OpenStax · Muscles of the abdominal wall', url: openstax + '11-4-axial-muscles-of-the-abdominal-wall-and-thorax' }],
+};
+
+const opticNerves = fj(1364, 1819, 1313, 1772), chiasm = fj(1771, 1818);
+const cranial = (name: string) => [`ZA:nerve-${name}-r`, `ZA:nerve-${name}-l`];
+const trigeminalNerves = cranial('trigeminal'), facialNerves = cranial('facial'), hypoglossalNerves = cranial('hypoglossal'), vagusNerves = ['ZA:vagus-r', 'ZA:vagus-l'];
+const eyes = fj(1368, 1317, 1340, 1289);
+const stem = [...midbrain, ...pons, ...medulla];
+const headNerves = [...stem, ...cerebellum, ...opticNerves, ...chiasm, ...eyes, ...trigeminalNerves, ...facialNerves, ...hypoglossalNerves, ...vagusNerves, 'FJ2761'];
+const headBox: Box = [[-0.08, 1.49, -0.07], [0.08, 1.65, 0.09]];
+
+export const headNervesLab: Practical = {
+  id: 'ug-head-nerves', blockId: 'ug-head-nerves',
+  title: 'Nerves that leave the brain',
+  region: 'Head and neck', minutes: 9, sex: 'male',
+  summary: 'Twelve pairs of nerves come straight from the brain. Meet five of them and learn what goes wrong when each one fails.',
+  objectives: [
+    'Say what makes a cranial nerve different from a spinal nerve.',
+    'Match five cranial nerves to what they do.',
+    'Tell a nerve that feels the face from one that moves it.',
+  ],
+  notes: [
+    { ids: opticNerves, name: 'Optic nerve', facts: [['Number', 'Cranial nerve II.'], ['Role', 'Vision.']] },
+    { ids: trigeminalNerves, name: 'Trigeminal nerve', facts: [['Number', 'Cranial nerve V.'], ['Role', 'Feeling in the face, and the chewing muscles.']] },
+    { ids: facialNerves, name: 'Facial nerve', facts: [['Number', 'Cranial nerve VII.'], ['Role', 'Facial expression, and taste at the front of the tongue.']] },
+    { ids: vagusNerves, name: 'Vagus nerve', facts: [['Number', 'Cranial nerve X.'], ['Role', 'Voice, swallowing, heart and gut.']] },
+    { ids: hypoglossalNerves, name: 'Hypoglossal nerve', facts: [['Number', 'Cranial nerve XII.'], ['Role', 'Moves the tongue.']] },
+  ],
+  names: [
+    { ids: chiasm, name: 'Optic chiasm', aliases: ['Chiasm'], step: 2, hint: 'Find the place where the two nerves from the eyes meet.', fact: 'Some fibers from each eye cross to the other side here.' },
+    { ids: [trigeminalNerves[0]], name: 'Trigeminal nerve', aliases: ['Right trigeminal nerve', 'Trigeminal nerve V', 'CN V', 'Trigeminal'], step: 3, hint: 'Find the nerve with three large branches to the face.', fact: 'The trigeminal nerve carries feeling from the face.' },
+    { ids: [facialNerves[0]], name: 'Facial nerve', aliases: ['Right facial nerve', 'Facial nerve VII', 'CN VII'], step: 4, hint: 'Find the nerve that spreads over the cheek to move your expression.', fact: 'The facial nerve moves the muscles you smile with.' },
+    { ids: [hypoglossalNerves[0]], name: 'Hypoglossal nerve', aliases: ['Right hypoglossal nerve', 'Hypoglossal nerve XII', 'CN XII', 'Hypoglossal'], step: 5, hint: 'Find the nerve that heads under the tongue.', fact: 'The hypoglossal nerve moves the tongue.' },
+  ],
+  steps: [
+    {
+      title: 'Straight from the brain', short: 'Overview', only: headNerves, focusBounds: headBox, highlight: stem, target: 'Brainstem', angle: 40,
+      ...spoken(
+        { text: 'Most nerves branch from the spinal cord. Twelve pairs come straight from the brain instead, most of them from the brainstem, shown here.', labels: [['FJ1822', 'Brainstem']] },
+        { text: 'These are the cranial nerves. They have names and Roman numerals, I to XII. This lab covers five of them.', labels: [[trigeminalNerves[1], 'Trigeminal nerve'], [hypoglossalNerves[1], 'Hypoglossal nerve']], highlight: [...opticNerves, ...trigeminalNerves, ...facialNerves, ...vagusNerves, ...hypoglossalNerves] },
+      ),
+      cue: 'Turn the model and see how many nerves reach the face and how many head down the neck.',
+    },
+    {
+      title: 'See', short: 'Optic', only: [...stem, ...cerebellum, ...opticNerves, ...chiasm, ...eyes], highlight: [...opticNerves, ...chiasm], target: 'Optic nerves', angle: 50,
+      ...spoken(
+        { text: 'The optic nerve, number II, carries what the eye sees to the brain. There is one behind each eye.', labels: [['FJ1313', 'Optic nerve'], ['FJ1317', 'Eye']] },
+        { text: 'The two nerves meet at the optic chiasm. About half of the fibers cross there, so each side of the brain gets a picture from both eyes.', labels: [[chiasm[0], 'Optic chiasm']], highlight: chiasm },
+      ),
+      cue: 'Follow the nerve from the back of one eye to the place where the two sides meet.',
+    },
+    {
+      title: 'Feel your face', short: 'Trigeminal', only: headNerves, focusBounds: headBox, highlight: trigeminalNerves, target: 'Trigeminal nerve', angle: -70,
+      ...spoken(
+        { text: 'The trigeminal nerve, number V, has three branches: one to the forehead, one to the cheek and one to the jaw.', labels: [[trigeminalNerves[0], 'Trigeminal nerve']] },
+        { text: 'It carries touch and pain from the face, including your teeth. It also drives the muscles you chew with.', labels: [[trigeminalNerves[0], 'Trigeminal nerve']] },
+      ),
+      cue: 'Touch your forehead, cheek and chin. Each spot belongs to a different branch.',
+    },
+    {
+      title: 'Move your face', short: 'Facial', only: headNerves, focusBounds: headBox, highlight: facialNerves, target: 'Facial nerve', angle: -70,
+      ...spoken(
+        { text: 'The facial nerve, number VII, comes out near the ear and spreads across the cheek. It moves the muscles of expression.', labels: [[facialNerves[0], 'Facial nerve']] },
+        { text: 'If it stops working, one side of the face droops and that eye does not close well. Touch still feels normal, because that is the trigeminal nerve.', labels: [[facialNerves[0], 'Facial nerve'], [trigeminalNerves[0], 'Trigeminal nerve']], highlight: [facialNerves[0], trigeminalNerves[0]] },
+      ),
+      cue: 'Raise your eyebrows, close your eyes tightly and smile. One nerve did all three.',
+    },
+    {
+      title: 'Move your tongue and more', short: 'Tongue', only: headNerves, focusBounds: headBox, highlight: hypoglossalNerves, target: 'Hypoglossal nerve', angle: -70,
+      ...spoken(
+        { text: 'The hypoglossal nerve, number XII, moves the tongue. If one side fails, the tongue points toward the weak side when you stick it out.', labels: [[hypoglossalNerves[0], 'Hypoglossal nerve'], ['FJ2761', 'Tongue']] },
+        { text: 'The vagus nerve, number X, travels farthest. It helps with your voice and swallowing, then runs down to the heart and gut.', labels: [[vagusNerves[0], 'Vagus nerve']], highlight: vagusNerves },
+      ),
+      cue: 'Stick out your tongue in front of a mirror. It should point straight ahead.',
+    },
+  ],
+  questions: [
+    { prompt: 'Select the place where the nerves from the two eyes meet.', only: [...stem, ...cerebellum, ...opticNerves, ...chiasm, ...eyes], focusBounds: [[-0.014, 1.608, -0.006], [0.014, 1.63, 0.018]], correctIds: chiasm, answer: 'Optic chiasm', angle: 0, explanation: 'At the optic chiasm, about half of the fibers cross to the other side.' },
+    { prompt: 'Someone wakes up with one side of the face drooping. Touch on that side feels normal. Which nerve is affected?', only: headNerves, focusBounds: headBox, options: ['Trigeminal nerve', 'Facial nerve', 'Optic nerve', 'Hypoglossal nerve'], correctIndex: 1, answer: 'Facial nerve', angle: -70, explanation: 'The facial nerve moves the face. Touch depends on the trigeminal nerve, which still works.' },
+    { prompt: 'After dental work, a patient’s chin is numb, but the smile is even. Which nerve carries that feeling?', only: headNerves, focusBounds: headBox, options: ['Facial nerve', 'Vagus nerve', 'Hypoglossal nerve', 'Trigeminal nerve'], correctIndex: 3, answer: 'Trigeminal nerve', angle: -70, explanation: 'The lowest branch of the trigeminal nerve carries feeling from the chin and the lower teeth.' },
+    { prompt: 'A patient sticks out the tongue, and it points to the left. Which nerve is weak?', only: headNerves, focusBounds: headBox, options: ['The left hypoglossal nerve', 'The right hypoglossal nerve', 'The left facial nerve', 'The right optic nerve'], correctIndex: 0, answer: 'The left hypoglossal nerve', angle: 40, explanation: 'The healthy side pushes the tongue toward the weak side.' },
+    { prompt: 'Which nerve leaves the brain and runs all the way to the heart and gut?', only: headNerves, options: ['Optic nerve', 'Trigeminal nerve', 'Vagus nerve', 'Facial nerve'], correctIndex: 2, answer: 'Vagus nerve', angle: 40, explanation: 'The vagus nerve supplies the throat and voice box, then continues through the chest into the abdomen.' },
+  ],
+  sources: [{ title: 'OpenStax · Cranial nerves', url: openstax + '13-4-the-peripheral-nervous-system' }],
+};

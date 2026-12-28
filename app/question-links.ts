@@ -10,6 +10,10 @@ export const reviewMap: Record<string, number[]> = {
   'skull': [2, 5, 3, 4, 4],
   'digestive-tour': [2, 2, 3, 4, 5],
   'brain-regions': [3, 2, 3, 4, 5],
+  'arm-network': [2, 4, 5, 1, 2],
+  'lower-leg': [1, 4, 2, 5, 5],
+  'belly-wall': [1, 4, 3, 2, 5],
+  'head-nerves': [2, 4, 3, 5, 5],
   'thoracic-map': [2, 4, 3, 2, 5],
   'pericardium-pleural-spaces': [1, 4, 5, 3, 4],
   'spinal-column': [2, 2, 5, 3, 1],
@@ -128,6 +132,8 @@ export const connections: Record<string, string> = {
     'Someone breaks the upper arm bone just below its head, at the surgical neck. The axillary nerve wraps around the bone right there. Which shoulder movements might become weak?',
   'ug-scapular-winging':
     'Two people have trouble with the right shoulder blade. One cannot push well. The other cannot shrug. Which nerve would you suspect in each?',
+  'ug-arm-network':
+    'Two people have a weak arm after an accident. One cannot lift the arm but has a firm grip. The other lifts it well but drops things. Where in the network would you look in each?',
   'ug-axillary-injury':
     'Someone wakes up after sleeping with one arm over the back of a chair. The hand hangs down at the wrist. Which nerve was squeezed, and where?',
   'ug-arm-pulses':
@@ -136,6 +142,8 @@ export const connections: Record<string, string> = {
     'Someone’s little finger tingles at night, but the thumb and index finger feel normal. Would you blame the carpal tunnel? Why or why not?',
   'ug-thigh-compartments':
     'After an injury, someone can bend the knee but cannot straighten it. Which part of the thigh, and which nerve, would you check first?',
+  'ug-lower-leg':
+    'A runner can walk on the heels but not on the toes. Which group of muscles, or which tendon, would you check?',
   'ug-foot-drop':
     'After weeks in a leg cast that was too tight near the knee, someone’s toes catch on the rug. Which nerve was pressed, and against which bone?',
   'ug-hip-thigh':
@@ -144,6 +152,8 @@ export const connections: Record<string, string> = {
     'A plug of mucus blocks one small branch. Now imagine it sitting one branch higher. How much more of the lung loses its air?',
   'ug-cardiac-flow':
     'The valve between the left atrium and left ventricle has become narrow. Follow the blood backward from there. Why might this person get short of breath climbing stairs?',
+  'ug-belly-wall':
+    'After belly surgery, a patient is told not to lift anything heavy for weeks. What happens inside the belly when you lift, and why does a healing wall need time?',
   'ug-digestive-tour':
     'Someone has had the gallbladder removed and feels fine after most meals, but not after fried food. What changed, and why does only that meal cause trouble?',
   'ug-pancreatic-relations':
@@ -158,6 +168,8 @@ export const connections: Record<string, string> = {
     'A cyclist without a helmet falls and hits the side of the head. They seem fine at first. Which spot would worry you most, and what might be happening inside?',
   'ug-brain-regions':
     'Someone wakes up with a weak left arm and numb skin on the same arm. Which side of the brain would you suspect, and which two neighboring ridges?',
+  'ug-head-nerves':
+    'Someone’s face is numb on the right, but the smile is even and the tongue points straight. Which nerve would you suspect, and which two are working?',
   'ug-csf-pathways':
     'A scan shows that only the left lateral ventricle is enlarged. Where could the blockage be, and why is the right side spared?',
   'ug-larynx-neck':

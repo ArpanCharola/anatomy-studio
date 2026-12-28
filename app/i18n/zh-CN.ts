@@ -901,8 +901,6 @@ export const messages = {
   'Preclinical': '临床前',
   'New to anatomy, or starting over. No background needed.': '适合初学者或重新打基础的学习者，无需先修知识。',
   'First-year medical school. You should know the basics.': '医学院一年级水平，需已掌握基础知识。',
-  'This is part 1 of 3.': '这是第 1 部分，共 3 部分。',
-  'Still to come: skull, brain regions, a tour of the gut, the hand and lower leg, the nerves of the limbs, the abdominal wall and the cranial nerves.': '后续内容：颅骨、脑区、消化道、手和小腿、四肢神经、腹壁和脑神经。',
   'Back to course': '返回课程',
   'Try it': '动手试试',
   'Highlighted': '高亮部分',

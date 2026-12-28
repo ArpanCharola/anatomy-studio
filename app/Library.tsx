@@ -460,12 +460,6 @@ export function Library({
                   })}
               </div>
             ))}
-            {beginner && filter === 'all' && !needle && (
-              <p className="course-gaps">
-                <strong>{t('This is part 1 of 3.')}</strong>{' '}
-                {t('Still to come: skull, brain regions, a tour of the gut, the hand and lower leg, the nerves of the limbs, the abdominal wall and the cranial nerves.')}
-              </p>
-            )}
             {!choices.length && (
               <div className="no-lessons">
                 <p role="status">
