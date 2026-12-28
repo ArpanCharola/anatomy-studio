@@ -1,3 +1,4 @@
+import { leaveNames, takeNames } from './name-reload';
 import DetailShell from './DetailShell';
 import { DetailActions } from './DetailActions';
 import { LanguageMenu, useLanguage } from './i18n/LanguageProvider';
@@ -89,8 +90,9 @@ import {
   mixedSet,
   spotterSet,
   recordSession,
+  advanceReading,
   readLocal,
-  readStoredProgressRecords,
+  createProgressStore,
   writeLocal,
   organSystems,
   searchScene,
@@ -99,6 +101,7 @@ import {
   verifiedScene,
   canReuseExplorer,
 } from './studio';
+import { quizCursor, readQuiz, withQuizLock } from './quiz-resume';
 import AnatomyScene from './scene';
 import { activeSystems, focusSelection, parseComparePreset, resolvePin, sanitizePins, lookupSelection, resolveSpotter, selectionKey, spotterURL, structureURL, type ComparePresetId } from './explorer-state';
 import { boneSource, boneRegions } from './osteology';
@@ -127,6 +130,10 @@ import { basics, more, shortcuts, type GuideRow } from './guide-controls';
 import { bodyIncomplete, wholeBody } from './whole-body';
 import { canPairCT, initialCut } from './ct-reference';
 import { freshHints, plainVisit, type HintProgress } from './first-hints';
+import type { Level } from './curriculum';
+import type { NameTask, Practical } from './practicals';
+import { captioned } from './LabCaption';
+import { LabelPractice, useLabelPractice } from './LabelPractice';
 import type { TurnListener } from './FirstHints';
 
 const FirstHints = lazy(() => import('./FirstHints').then((m) => ({ default: m.FirstHints })));
@@ -141,6 +148,15 @@ const hasPracticalParam = urlParams.has('practical');
 const startMaleOnly =
   urlParams.get('track') === 'male' ||
   (!hasPracticalParam && urlParams.get('track') !== 'all' && readLocal('coreOnly', true));
+// A shared course link opens at the preclinical level unless it names one, as it did before levels existed.
+const linkedLevel = urlParams.get('level');
+const startLevel: Level = linkedLevel === 'undergraduate' || linkedLevel === 'preclinical'
+  ? linkedLevel
+  : ['lab', 'block', 'track'].some((name) => urlParams.has(name))
+    ? 'preclinical'
+    : readLocal<Level>('courseLevel', Object.keys(readLocal('lessons', {})).length ? 'preclinical' : 'undergraduate');
+// Remember the starting level, so a new learner's first score does not move them to the preclinical one.
+if (startLevel !== linkedLevel && !['lab', 'block', 'track'].some((name) => urlParams.has(name))) writeLocal('courseLevel', startLevel);
 const startBones = urlParams.get('model') === 'bonehub' && !hasPracticalParam;
 const initialCompare = !hasPracticalParam ? parseComparePreset(urlParams.get('compare')) : null;
 const initialStructure = !urlParams.get('spotter') && !hasPracticalParam && !initialCompare && !urlParams.has('course')
@@ -159,7 +175,7 @@ const cache = new Map<string, Atlas>();
 const arrivedPlain = plainVisit(urlParams);
 const hintsSeen = readLocal('hintsSeen', false);
 // Anyone with a saved model, progress or bookmarks has been here before.
-const firstVisit = arrivedPlain && !hintsSeen && ['body', 'lessons', 'pins'].every((key) => readLocal(key, null) === null);
+const firstVisit = arrivedPlain && !hintsSeen && ['body', 'lessons', 'undergraduateLessons', 'pins'].every((key) => readLocal(key, null) === null);
 
 function GuideRows({ rows, touch, exploring }: { rows: GuideRow[]; touch: boolean; exploring: boolean }) {
   const { label } = useLanguage();
@@ -195,6 +211,16 @@ export default function Home() {
       history.replaceState(null, '', url);
     }
   }
+  const [level, setLevel] = useState<Level>(startLevel);
+  function chooseLevel(value: Level) {
+    setLevel(value);
+    writeLocal('courseLevel', value);
+    const url = new URL(location.href);
+    if (url.searchParams.has('course')) {
+      url.searchParams.set('level', value);
+      history.replaceState(null, '', url);
+    }
+  }
   const [sex, setSex] = useState<Sex>(startingSex);
   const [boneMode, setBoneMode] = useState(startBones);
   const [compareMode, setCompareMode] = useState(!!initialCompare);
@@ -215,7 +241,11 @@ export default function Home() {
   );
   const [bootingPractical, setBootingPractical] = useState(hasPracticalParam);
   const [run, setRun] = useState<Session | null>(null);
-  const [records, setRecords] = useState<RecordsByLesson>(readStoredProgressRecords);
+  const cursor = useRef<ReturnType<typeof quizCursor> | null>(null);
+  const [progressStore] = useState(createProgressStore);
+  const [records, setRecords] = useState<RecordsByLesson>(progressStore.read);
+  const saveProgress = (change: (latest: RecordsByLesson) => RecordsByLesson) =>
+    progressStore.save(change).then(setRecords);
   const [showHint, setShowHint] = useState(() => readLocal('controlsHint', true));
   const [infoTab, setInfoTab] = useState<'controls' | 'sources'>('controls');
   const [isTouch] = useState(() => matchMedia('(pointer: coarse)').matches);
@@ -347,7 +377,7 @@ export default function Home() {
     setInspectIds([]);
     setScene((s) =>
       s.moveParts
-        ? lessonScene(run, s.reset + 1)
+        ? learningScene(run, s.reset + 1, naming.task)
         : { ...s, hideHints: false, moveParts: true, pan: false, rotate: false },
     );
   }
@@ -375,6 +405,10 @@ export default function Home() {
   const [manualLink, setManualLink] = useState('');
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState('');
+  const temporaryStudy = !!run && progressStore.isTemporary();
+  useEffect(() => {
+    if (temporaryStudy) setNotice('Progress may only last in this tab. Download a backup before leaving.');
+  }, [temporaryStudy]);
   const [wipOpen, setWipOpen] = useState(() => {
     try {
       return sessionStorage.getItem('anatomy-wip-dismissed') !== '1';
@@ -548,7 +582,81 @@ export default function Home() {
   const visible = useMemo(() => (atlas ? visibleIds(atlas, sceneState) : []), [atlas, sceneState]);
   const active = useMemo(() => activeSystems(scene, parts), [scene, parts]);
   const exploring = !run && !activePreview && !compareMode;
-  const labels = useStructureLabels(chosen, visible, exploring && !grid && !scene.clip);
+  const [beat, setBeat] = useState(0);
+  const previewTail = useRef(false);
+  const captions = !!run && !drill && captioned(run.lesson);
+  // The note follows the lesson while it is open. A tapped part takes over until the next caption.
+  const [noteOpen, setNoteOpen] = useState(false);
+  const noteFor = (id?: string) => (id ? run?.lesson.notes?.find((n) => n.ids.includes(id)) : undefined);
+  const beatLabels = captions && run.phase === 'learn' ? (run.lesson.steps[run.index].beats?.[beat]?.labels ?? []) : [];
+  const note = captions && noteOpen && run.phase === 'learn'
+    ? (noteFor(inspectIds[0]) ?? beatLabels.map(([id]) => noteFor(id)).find((n) => n))
+    : undefined;
+  const openNote = (id: string) => {
+    const next = noteFor(id);
+    if (!next) return;
+    if (next === note) return setNoteOpen(false);
+    setNoteOpen(true);
+    setInspect(next.name);
+    setInspectIds([id]);
+  };
+  // Practice keeps the reading cursor in place, even when the target uses another step.
+  function learningScene(active: Session, reset: number, task?: NameTask): SceneState {
+    if (task) return { ...lessonScene({ ...active, index: task.step - 1 }, reset), selected: task.ids };
+    const base = lessonScene(active, reset);
+    const caption = active.lesson.steps[active.index].beats?.[beat];
+    return caption ? { ...base, selected: caption.highlight ?? base.selected, angle: caption.angle ?? base.angle } : base;
+  }
+  const naming = useLabelPractice(captions ? run.lesson as Practical : undefined, (task) => {
+    setInspect('');
+    setInspectIds([]);
+    setScene((s) => learningScene(run!, s.reset + 1, task));
+  });
+  const placing = captions && run.phase === 'learn' && !!naming.task;
+  const names = captions && run.phase === 'learn' ? naming.tasks : undefined;
+  useLayoutEffect(() => {
+    if (bootingPractical) return;
+    const saved = takeNames(run?.lesson.id, run?.index ?? -1, run?.lesson.steps[run.index]?.beats?.length ?? 0, names);
+    if (saved) {
+      previewTail.current = saved.previewTail;
+      setBeat(saved.beat);
+      naming.open(saved.at, saved.typing);
+    }
+  }, [bootingPractical]);
+  useLayoutEffect(() => {
+    const at = naming.at;
+    if (!run || !names || at == null || overlay || (naming.done && at === names.length - 1)) return;
+    const hide = (e: PageTransitionEvent) => {
+      if (!e.persisted) leaveNames(run.lesson.id, names[at].ids[0], { step: run.index, beat, at, typing: naming.typing, previewTail: previewTail.current });
+    };
+    window.addEventListener('pagehide', hide);
+    return () => window.removeEventListener('pagehide', hide);
+  }, [names, run, beat, naming.at, naming.done, naming.typing, overlay]);
+  // Name the parts on the model: what the caption describes, or the answer once a question is graded.
+  const taught = useMemo(() => {
+    if (!run || !captions) return [];
+    if (placing) return naming.label ? [naming.label] : [];
+    const { lesson, phase, index } = run;
+    if (phase === 'learn') {
+      const step = lesson.steps[index];
+      const now = step.beats?.[beat];
+      const lit = new Set(now?.highlight ?? step.highlight);
+      const mark = (id: string) => {
+        const has = lesson.notes?.find((n) => n.ids.includes(id));
+        return has && (has === note ? 'open' as const : 'closed' as const);
+      };
+      const names = (now?.labels ?? []).map(([id, name]) => ({ id, name, target: lit.has(id), note: mark(id) }));
+      const tapped = inspectIds[0];
+      return tapped && inspect && !names.some((n) => n.id === tapped)
+        ? [...names, { id: tapped, name: inspect, target: false, note: mark(tapped) }]
+        : names;
+    }
+    const q = lesson.questions[run.order[index]];
+    return phase === 'quiz' && run.attempts[index] && q.correctIds?.length
+      ? [{ id: q.correctIds[0], name: q.answer, target: true }]
+      : [];
+  }, [run, captions, beat, inspect, inspectIds, note, placing, naming.label]);
+  const labels = useStructureLabels(chosen, visible, exploring && !grid && !scene.clip, taught, openNote);
   useEffect(() => { labels.clear(); }, [assetKey, compareMode, !!run]);
   const valid = useMemo(() => !unit || !atlas || verifiedScene(unit, atlas), [unit, atlas]);
   const issue =
@@ -573,8 +681,8 @@ export default function Home() {
   useEffect(() => {
     if (!hasPracticalParam) return;
     let cancelled = false;
-    Promise.all([import('./practicals'), import('./curriculum'), urlParams.has('practice') ? import('./practice-round') : null])
-      .then(([{ PRACTICALS }, { orderedLabs }, practice]) => {
+    Promise.all([import('./curriculum'), urlParams.has('practice') ? import('./practice-round') : null])
+      .then(([{ orderedLabs, labById }, practice]) => {
         if (cancelled) return;
         const param = urlParams.get('practical');
         const lesson =
@@ -583,12 +691,13 @@ export default function Home() {
                 orderedLabs.filter((l) => !startMaleOnly || l.sex === 'male'),
                 Number(urlParams.get('round')),
               )
-            : PRACTICALS.find((l) => l.id === param);
+            : labById(param);
         if (lesson) {
           const linked = practice && lesson.id !== 'mixed' ? practice.linkedPractice(lesson, urlParams, startMaleOnly) : null;
           const next = linked && practice ? practice.practiceSession(linked.item) : linkedLesson(lesson, urlParams);
           const recall = next.recallRound != null;
           setRecallMode(recall);
+          if (next.phase === 'quiz') cursor.current = quizCursor(next);
           setRun(next);
           setDrill(linked);
           if (urlParams.has('practice')) setLink(next, linked);
@@ -706,7 +815,7 @@ export default function Home() {
       setInspectIds([]);
       setScene((s) =>
         run.phase === 'learn'
-          ? lessonScene(run, s.reset + 1)
+          ? learningScene(run, s.reset + 1, naming.task)
           : { ...s, rotate: false, pan: false, reset: s.reset + 1,
               ...(run.recallRound && !run.attempts[run.index]
                 ? { angle: run.lesson.questions[run.order[run.index]].angle ?? 0 } : {}) },
@@ -937,6 +1046,7 @@ export default function Home() {
       if (run.phase === 'quiz' && !recallMode) grade(id);
       if (run.phase === 'learn') {
         if (id === 'FJ2810' || id === 'HRAF0003') return;
+        if (placing) return naming.tap(id);
         if (drill) {
           setDrill(pickLandmark(drill, id));
           return;
@@ -1267,6 +1377,7 @@ export default function Home() {
       'round',
       'model',
       'track',
+      'level',
       'block',
       'lab',
       'compare',
@@ -1281,6 +1392,9 @@ export default function Home() {
         }
       } else if (next.lesson.id !== 'missed-review') {
         url.searchParams.set('practical', next.lesson.id);
+        // Keep the course context on reload without changing the learner's saved preference.
+        if (captioned(next.lesson) || linkedLevel === 'undergraduate' || linkedLevel === 'preclinical')
+          url.searchParams.set('level', level);
         if (maleOnly && next.lesson.sex === 'male') url.searchParams.set('track', 'male');
         if (next.lesson.round != null) url.searchParams.set('round', String(next.lesson.round));
         if (next.phase === 'learn') url.searchParams.set('step', String(next.index + 1));
@@ -1293,12 +1407,47 @@ export default function Home() {
     }
     history.replaceState(null, '', url);
   };
+  const quizConflict = () => {
+    if (run) leaveStudy();
+    else setOverlay(null);
+    setRecords({ ...progressStore.read() });
+    setNotice('This quiz changed or is unavailable. Open Course to check your progress.');
+  };
+  function checkpoint(next: Session, typed: boolean, accept: () => void) {
+    const active = cursor.current;
+    if (next.lesson.id === 'spotter') return accept();
+    if (!active) return quizConflict();
+    withQuizLock(() => {
+      if (active !== cursor.current) return;
+      if (!active(next, typed)) return quizConflict();
+      accept();
+    }, () => { if (active === cursor.current) quizConflict(); });
+  }
   const transition = (next: Session, save = true, practice: DrillState | null = null, typed?: boolean) => {
+    if (run?.phase === 'quiz' && next.order === run.order && next.phase !== 'learn') {
+      return checkpoint(next, typed ?? recallMode, () => enter(next, save, practice, typed));
+    }
+    if (next.phase === 'quiz' && next.attempts.length) {
+      // A menu can remain open while a different tab advances or completes the quiz.
+      return withQuizLock(() => {
+        const live = readQuiz(next.lesson);
+        if (!live) return quizConflict();
+        cursor.current = quizCursor(live.session);
+        enter(live.session, save, practice, live.typed);
+      }, quizConflict);
+    }
+    cursor.current = next.phase === 'quiz' ? quizCursor(next) : null;
+    enter(next, save, practice, typed);
+  };
+  const enter = (next: Session, save = true, practice: DrillState | null = null, typed?: boolean) => {
     if (!run) priorScene.current = scene;
     urlParams.delete('course');
     setReuseExplorer(canReuseExplorer(next.lesson, assetKey, atlas, ready));
     setCompareMode(false);
     setRun(next);
+    previewTail.current = false;
+    setBeat(0);
+    naming.stop();
     setDrill(practice);
     setOverlay(null);
     setInspect('');
@@ -1322,36 +1471,68 @@ export default function Home() {
     // An inspector jump is a preview. Merely opening a final step must not
     // mark the entire lesson read or overwrite a prior resume position.
     if (!save || practice || lesson.id === 'spotter') return;
+    // For captioned labs, only the guided Next handler saves a reading.
+    if (phase === 'learn' && captioned(lesson)) return;
     if (lesson.id === 'missed-review') {
       if (phase !== 'results' || !lesson.modules) return;
-      const updated = { ...records };
-      let changed = false;
-      next.order.forEach((n, i) => {
-        if (!next.attempts[i]?.ok) return;
-        const parent = lesson.modules![n];
-        const qIdx = parent.questions.indexOf(lesson.questions[n]);
-        const prev = updated[parent.id];
-        if (!prev?.misses?.length || qIdx < 0) return;
-        const remaining = prev.misses.filter((m) => m !== qIdx);
-        if (remaining.length !== prev.misses.length) {
-          updated[parent.id] = { ...prev, misses: remaining };
-          changed = true;
-        }
+      const modules = lesson.modules;
+      void saveProgress((latest) => {
+        const updated = { ...latest };
+        next.order.forEach((n, i) => {
+          if (!next.attempts[i]?.ok) return;
+          const parent = modules[n];
+          const qIdx = parent.questions.indexOf(lesson.questions[n]);
+          const prev = updated[parent.id];
+          if (!prev?.misses?.length || qIdx < 0) return;
+          const remaining = prev.misses.filter((m) => m !== qIdx);
+          if (remaining.length !== prev.misses.length) {
+            updated[parent.id] = { ...prev, misses: remaining };
+          }
+        });
+        return updated;
       });
-      if (changed) {
-        setRecords(updated);
-        writeLocal('lessons', updated);
-      }
       return;
     }
     const recordKey =
       lesson.modules && lesson.modules.every((l) => l.sex === 'male') ? 'mixed-male' : lesson.id;
-    const record = recordSession(records[recordKey], next);
-    const updated = { ...records, [recordKey]: record };
-    setRecords(updated);
-    writeLocal('lessons', updated);
+    void saveProgress((latest) => ({
+      ...latest,
+      [recordKey]: recordSession(latest[recordKey], next),
+    }));
+  };
+  const showBeat = (n: number, at = run?.index ?? 0, fresh = false) => {
+    const step = run?.lesson.steps[at];
+    const next = step?.beats?.[n];
+    if (!step || !next) return;
+    // Back across a section boundary lands at its last caption. Do not let
+    // Next from there advance the saved step until its first caption is seen.
+    if (at !== run?.index) previewTail.current = n > 0;
+    else if (n === 0) previewTail.current = false;
+    setBeat(n);
+    setInspect('');
+    setInspectIds([]);
+    setScene((s) => ({
+      ...(fresh && run ? lessonScene({ ...run, index: at }, s.reset + 1) : s),
+      selected: next.highlight ?? step.highlight,
+      ...(next.angle != null && { view: 'front' as const, angle: next.angle, reset: s.reset + 1 }),
+    }));
+  };
+  const advanceCaption = () => {
+    if (!run || run.phase !== 'learn') return;
+    const { lesson, index } = run;
+    if (!previewTail.current) {
+      void saveProgress((latest) => {
+        const old = latest[lesson.id];
+        const record = advanceReading(old, run, beat);
+        return record && record !== old ? { ...latest, [lesson.id]: record } : latest;
+      });
+    }
+    if (beat + 1 < lesson.steps[index].beats!.length) showBeat(beat + 1);
+    else transition({ ...run, index: index + 1 }, false);
   };
   const leaveStudy = () => {
+    cursor.current = null;
+    naming.stop();
     setLink(null);
     setRun(null);
     setReuseExplorer(false);
@@ -1392,6 +1573,10 @@ export default function Home() {
     syncCompareUrl(next);
   };
   const toggleRecallMode = (next: boolean) => {
+    if (run?.phase === 'quiz') return checkpoint(run, next, () => switchMode(next));
+    switchMode(next);
+  };
+  const switchMode = (next: boolean) => {
     setRecallMode(next);
     if (run?.phase === 'quiz') setLink(run, null, next);
     if (run && run.phase === 'quiz' && !run.attempts[run.index]) {
@@ -1415,8 +1600,11 @@ export default function Home() {
     const label = tap
       ? displayName(parts.get(value)?.name ?? 'Structure', 'en')
       : (q.options?.[value] ?? 'Revealed');
-    setRun({ ...run, attempts: [...run.attempts, { ok, label, option: tap ? undefined : value }] });
-    setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
+    const answered = { ...run, attempts: [...run.attempts, { ok, label, option: tap ? undefined : value }] };
+    checkpoint(answered, recallMode, () => {
+      setRun(answered);
+      setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
+    });
   };
   const gradeRecall = (typed: string) => {
     if (!run || !ready || !valid || run.phase !== 'quiz' || run.attempts[run.index]) return;
@@ -1425,8 +1613,11 @@ export default function Home() {
     const q = run.lesson.questions[run.order[run.index]];
     if (!q.correctIds?.length) return;
     const ok = gradeRecallAnswer(trimmed, run.lesson, q, parts.get(q.correctIds[0])?.name, acceptsAnswer);
-    setRun({ ...run, attempts: [...run.attempts, { ok, label: trimmed, typed: true }] });
-    setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
+    const answered = { ...run, attempts: [...run.attempts, { ok, label: trimmed, typed: true }] };
+    checkpoint(answered, recallMode, () => {
+      setRun(answered);
+      setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
+    });
   };
   const copyLink = async (link: string, lesson = false) => {
     try {
@@ -1457,6 +1648,7 @@ export default function Home() {
       url.searchParams.delete('course');
       url.searchParams.delete('block');
       url.searchParams.delete('track');
+      url.searchParams.delete('level');
       url.searchParams.delete('lab');
       history.replaceState(null, '', url);
     }
@@ -1592,7 +1784,7 @@ export default function Home() {
       if (e.key === 'Enter' || e.key === ' ') {
         if (run.phase === 'learn' || (run.phase === 'quiz' && run.attempts[run.index])) {
           e.preventDefault();
-          document.querySelector<HTMLButtonElement>('.study-actions .primary')?.click();
+          document.querySelector<HTMLButtonElement>(':is(.study-actions, .caption-next) .primary')?.click();
           return;
         }
       }
@@ -1782,7 +1974,7 @@ export default function Home() {
 
   return (
     <main
-      className={`studio ${compareMode ? 'is-comparing' : ''} ${!compareMode && showLayers ? 'has-layers' : ''} ${!compareMode && detail ? 'has-detail' : ''} ${!compareMode && run ? 'is-studying' : ''} ${!compareMode && grid ? 'has-inventory' : ''} ${!compareMode && dissect ? 'dissecting' : ''} ${draggingPart ? 'dragging-part' : ''}`}
+      className={`studio ${compareMode ? 'is-comparing' : ''} ${!compareMode && showLayers ? 'has-layers' : ''} ${!compareMode && detail ? 'has-detail' : ''} ${!compareMode && run ? 'is-studying' : ''} ${!compareMode && captions ? 'is-captioned' : ''} ${!compareMode && grid ? 'has-inventory' : ''} ${!compareMode && dissect ? 'dissecting' : ''} ${draggingPart ? 'dragging-part' : ''}`}
     >
       <div className="stage-grain" aria-hidden="true" />
       <div ref={aperture} className="aperture" aria-hidden="true" />
@@ -1796,9 +1988,11 @@ export default function Home() {
           progressivePicking={exploring}
           labelIds={labels.labelIds}
           onLabelPositions={labels.onLabelPositions}
+          labelInView={taught.length > 0}
           dark={dark}
           guidedStep={run?.phase === 'learn' ? `${run.lesson.id}/${run.index}` : undefined}
           practicing={!!drill}
+          placing={placing}
           framing={frame}
           onDirection={syncCube}
           onInventoryRange={updateRange}
@@ -2172,7 +2366,18 @@ export default function Home() {
             actions={detailActions}
           />
       )}
-      {run && (
+      {run && placing && (
+        <LabelPractice
+          practice={naming}
+          title={run.lesson.title}
+          ready={ready && valid}
+          quiz={() => transition(begin(run.lesson, 'quiz'))}
+          back={() => { naming.stop(); showBeat(beat, run.index, true); }}
+          onLibrary={() => openCourse(run.lesson.id)}
+          onClose={leaveStudy}
+        />
+      )}
+      {run && !placing && (
         <Suspense fallback={opening('lab')}>
           <Study
             key={run.lesson.id}
@@ -2185,6 +2390,12 @@ export default function Home() {
             ready={ready && valid}
             onClose={leaveStudy}
             maleOnly={maleOnly}
+            beat={beat}
+            onBeat={showBeat}
+            note={note}
+            onPeek={setHoverPreview}
+            onCaptionNext={advanceCaption}
+            onNames={naming.tasks?.length ? () => naming.open(0) : undefined}
             onLibrary={(id) => openCourse(id ?? run.lesson.id)}
             onReview={(idx) => {
               if (idx == null)
@@ -2437,11 +2648,13 @@ export default function Home() {
             practice={(session, state) => transition(session, false, state)}
             onClose={closeOverlay}
             maleOnly={maleOnly}
+            level={locale === 'en' ? level : 'preclinical'}
             onTrack={setTrack}
-            onRestore={(next) => {
-              setRecords(next);
-              writeLocal('lessons', next);
-            }}
+            onLevel={chooseLevel}
+            onRestore={(parsed) => saveProgress((latest) => ({ ...latest, ...parsed }))}
+            onQuizConflict={quizConflict}
+            readProgress={progressStore.forExport}
+            isTemporary={progressStore.isTemporary}
           />
         </Suspense>
       )}

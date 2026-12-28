@@ -835,6 +835,22 @@
     0 0 0 1px var(--glass-edge),
     0 2px 5px var(--glass-shade);
 }
+.course-level p {
+  margin: 0 var(--rail-x) 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.course-gaps {
+  margin: 12px var(--rail-x) 16px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.course-gaps strong {
+  color: var(--ink);
+  font-weight: 550;
+}
 @media (pointer: coarse) {
   .course-dialog .track-select button,
   .course-dialog .course-filters button,
@@ -950,6 +966,13 @@
   width: 12px;
   height: 12px;
 }
+.course-note .progress-warning {
+  flex-basis: 100%;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.progress-warning + .course-backup .backup-note { color: var(--ink); }
 .backup-note {
   font-style: normal;
   font-size: 11.5px;
@@ -1740,6 +1763,15 @@
 }
 .study .lab-task-primary strong {
   color: var(--target);
+}
+.study .reader-scroll .lab-highlight {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.study .lab-highlight strong {
+  color: var(--target);
+  font-weight: 560;
 }
 .study .lab-quick-card {
   margin: 0 0 14px;

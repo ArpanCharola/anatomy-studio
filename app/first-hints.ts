@@ -62,6 +62,6 @@ export function hintText(id: HintId, listOpen: boolean): { act: string; keys?: s
 /** Addresses that open something specific. They never start the hints. */
 export const sharedParams = [
   'structure', 'spotter', 'region', 'practical', 'course', 'compare', 'model', 'layout',
-  'lab', 'block', 'ear', 'track', 'practice', 'round', 'quiz', 'isolate',
+  'lab', 'block', 'ear', 'track', 'level', 'practice', 'round', 'quiz', 'isolate',
 ];
 export const plainVisit = (params: URLSearchParams) => !sharedParams.some((key) => params.has(key));

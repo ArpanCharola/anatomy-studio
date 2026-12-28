@@ -24,7 +24,7 @@ import { practiceItems, practiceSession, practiceState } from './practice-round'
 import { connections } from './question-links';
 import { Close, Modal } from './controls';
 import { BrandMark } from './BrandMark';
-import { dropQuiz, readQuiz, savedRound, startOver, type UnfinishedQuiz } from './quiz-resume';
+import { dropQuiz, readQuiz, savedRound, startOver, withQuizLock, type UnfinishedQuiz } from './quiz-resume';
 import {
   begin,
   beginRecall,
@@ -38,10 +38,14 @@ import {
 import {
   chapterFor,
   chapters,
-  orderedLabs,
+  chaptersFor,
+  everyLab,
+  labsFor,
   labNumber,
   ordinal,
+  plate,
   parseProgressBackup,
+  type Level,
 } from './curriculum';
 
 type Filter = 'all' | 'open' | 'review';
@@ -51,10 +55,17 @@ export function Library({
   start,
   practice,
   onClose,
-  maleOnly,
+  maleOnly: maleFilter,
   onTrack,
+  level,
+  onLevel,
   onRestore,
+  readProgress,
+  onQuizConflict,
+  isTemporary,
 }: {
+  level: Level;
+  onLevel: (value: Level) => void;
   maleOnly: boolean;
   onTrack: (value: boolean) => void;
   current?: string;
@@ -62,31 +73,41 @@ export function Library({
   start: (s: Session, typed?: boolean) => void;
   practice: (s: Session, state: DrillState) => void;
   onClose: () => void;
-  onRestore?: (records: RecordsByLesson) => void;
+  onRestore?: (records: RecordsByLesson) => Promise<void>;
+  isTemporary: () => boolean;
+  onQuizConflict: () => void;
+  readProgress: () => Promise<RecordsByLesson>;
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { course, matches, retryLabel } = useCourseText();
   const quizPlace = ({ session }: UnfinishedQuiz, capital = false) =>
     t(capital ? 'Question {step} of {total}' : 'question {step} of {total}', { step: session.index + 1, total: session.order.length });
-  const path = orderedLabs.filter((l) => !maleOnly || l.sex === 'male');
+  const beginner = level === 'undergraduate';
+  const maleOnly = maleFilter && !beginner;
+  const path = labsFor(level, maleOnly);
   const mixedKey = maleOnly ? 'mixed-male' : 'mixed';
   const allMissed = missedReviewSet(path, records);
   const quizzes = useMemo(() => {
-    const labs = orderedLabs.filter((l) => !maleOnly || l.sex === 'male');
+    const labs = labsFor(level, maleOnly);
     const missed = missedReviewSet(labs, records);
     return {
-      labs: new Map(labs.flatMap((l) => {
+      labs: new Map(everyLab.flatMap((l) => {
         const quiz = readQuiz(l);
         return quiz ? [[l.id, quiz] as const] : [];
       })),
-      course: readQuiz(mixedSet(labs, savedRound(mixedKey))),
+      course: beginner ? null : readQuiz(mixedSet(labs, savedRound(mixedKey))),
       missed: missed && readQuiz(missed),
     };
-  }, [maleOnly, mixedKey, records]);
+  }, [beginner, level, maleOnly, mixedKey, records]);
   const resume = (quiz: UnfinishedQuiz) => start(quiz.session, quiz.typed);
   const restart = (quiz: UnfinishedQuiz) => {
-    dropQuiz(quiz.session.lesson);
-    start(startOver(quiz.session), quiz.typed);
+    withQuizLock(() => {
+      const live = readQuiz(quiz.session.lesson);
+      if (!live || live.at !== quiz.at) return onQuizConflict();
+      dropQuiz(live.session.lesson);
+      if (readQuiz(live.session.lesson)) return onQuizConflict();
+      start(startOver(live.session), live.typed);
+    }, onQuizConflict);
   };
   // Return to whatever the learner left most recently, wherever it sits in the course.
   const leftAt = (l: Practical) => Math.max(quizzes.labs.get(l.id)?.at ?? 0, records[l.id]?.lastStudy ?? 0);
@@ -119,17 +140,18 @@ export function Library({
   const title = useRef<HTMLHeadingElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const completed = path.filter((u) => records[u.id]?.score != null);
-  const due = path.filter((u) => isDueForReview(records[u.id]));
+  // A due review shows at either level, or switching would hide it.
+  const due = everyLab.filter((u) => isDueForReview(records[u.id]));
   const needle = fold(query);
-  const choices = chapters
+  const choices = (filter === 'review' ? chapters.map((b) => ({ ...b, labs: everyLab.filter((l) => chapterFor(l.id)?.id === b.id) })) : chaptersFor(level))
     .map((b) => {
       const blockMatch = matches([b.title, b.summary, ...b.systems, ...b.sections.flatMap((s) => [s.title, s.text])], needle);
       return {
         ...b,
         blockMatch: !!needle && blockMatch,
         labs: b.labs.filter((u) => {
-          if (maleOnly && u.sex !== 'male') return false;
           if (filter === 'review' && !isDueForReview(records[u.id])) return false;
+          if (filter !== 'review' && maleOnly && u.sex !== 'male') return false;
           if (filter === 'open' && records[u.id]?.score != null) return false;
           return (
             blockMatch ||
@@ -146,10 +168,11 @@ export function Library({
     shown?.labs.find((l) => l.id === selected) ?? (filter !== 'all' || needle ? shown?.labs[0] : undefined);
   const lead = lab ?? shown?.labs[0];
   const roundScope = lab ? 'lab' : 'block';
-  const round = lead ? practiceItems(lead, roundScope, maleOnly) : [];
+  // A block round covers every lab in the block, including preclinical ones.
+  const round = lead && !(beginner && !lab) ? practiceItems(lead, roundScope, maleOnly) : [];
   const status = records[lead?.id ?? ''] ?? {};
   const results = records[maleOnly ? 'mixed-male' : 'mixed'];
-  const mixedReview = cumulativeRetry(path, results);
+  const mixedReview = beginner ? null : cumulativeRetry(path, results);
   const retryMixed = filter === 'review' && !needle ? mixedReview : null;
   const nextLab = shown?.labs.find((l) => records[l.id]?.score == null) ?? lead;
   // One recommended action per lab: finish the steps, then the quiz, then anything missed.
@@ -178,7 +201,7 @@ export function Library({
       return { kicker: t('Lab done, quiz next'), label: t('Take the quiz'), hint: questions, run: () => start(begin(l, 'quiz')) };
     const step = r.step ?? 0;
     return {
-      kicker: step ? t('Continue') : Object.keys(records).length ? t('Next lab') : t('Start here'),
+      kicker: step ? t('Continue') : Object.keys(records).length ? t('Next lab') : l === path[0] ? t('Start here') : t('Lab'),
       label: step ? t('Resume at step {n}', { n: step + 1 }) : t('Start lab {n}', { n: labNumber(l.id) }),
       hint: t('{steps} guided steps in 3D, about {min} min, then a {n}-question quiz', { steps: l.steps.length, min: l.minutes, n: l.questions.length }),
       run: () => start(begin(l, 'learn', step)),
@@ -205,6 +228,7 @@ export function Library({
       if (chapter) link.searchParams.set('block', chapter.id);
       if (chapter?.id === key) link.searchParams.delete('lab');
       else link.searchParams.set('lab', key);
+      link.searchParams.set('level', level);
       history.replaceState(null, '', link);
     }
   };
@@ -227,12 +251,12 @@ export function Library({
     setBackupNote(message);
     window.setTimeout(() => setBackupNote((curr) => (curr === message ? '' : curr)), 3000);
   };
-  const exportProgress = () => {
+  const exportProgress = async () => {
     const payload = {
       app: 'Anatomy-Studio',
       version: 1,
       exportedAt: new Date().toISOString(),
-      records,
+      records: await readProgress(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -255,7 +279,11 @@ export function Library({
       const raw = JSON.parse(await file.text());
       const parsed = parseProgressBackup(raw);
       if (!parsed) throw new Error('Invalid');
-      onRestore({ ...records, ...parsed });
+      await onRestore(parsed);
+      if (isTemporary()) {
+        showBackupNote(t('Restore not confirmed. Keep the original file.'));
+        return;
+      }
       const count = Object.keys(parsed).length;
       const skipped = Object.keys(raw.records ?? raw).length - count;
       showBackupNote(t(count === 1 ? 'Restored 1 record' : 'Restored {n} records', { n: count })
@@ -271,7 +299,7 @@ export function Library({
           <BrandMark size={22} />
           <strong tabIndex={-1} data-autofocus>{t('Gross anatomy')}</strong>
           <span>
-            {t('{blocks} blocks · {labs} labs · {questions} questions', {
+            {t(beginner ? '{labs} labs · {questions} questions' : '{blocks} blocks · {labs} labs · {questions} questions', {
               blocks: chapters.length, labs: path.length, questions: path.reduce((n, l) => n + l.questions.length, 0),
             })}
           </span>
@@ -285,6 +313,22 @@ export function Library({
       </div>
       <div className={`curriculum ${small ? 'detail-open' : ''}`}>
         <aside className="course-nav">
+          {/* The undergraduate labs are written in English only for now. */}
+          {locale === 'en' && <div className="course-level">
+            <div className="track-select" role="group" aria-label={t('Level')}>
+              <button aria-pressed={beginner} onClick={() => onLevel('undergraduate')}>
+                {t('Undergraduate')}
+              </button>
+              <button aria-pressed={!beginner} onClick={() => onLevel('preclinical')}>
+                {t('Preclinical')}
+              </button>
+            </div>
+            <p>
+              {beginner
+                ? t('New to anatomy, or starting over. No background needed.')
+                : t('First-year medical school. You should know the basics.')}
+            </p>
+          </div>}
           <label className="course-search">
             <Search />
             <input
@@ -323,14 +367,14 @@ export function Library({
             </span>
             <ChevronDown />
           </summary>
-          <div className="track-select" role="group" aria-label={t('Model')}>
+          {!beginner && <div className="track-select" role="group" aria-label={t('Model')}>
             <button aria-pressed={!maleOnly} onClick={() => onTrack(false)}>
               {t('All labs')}
             </button>
             <button aria-pressed={maleOnly} onClick={() => onTrack(true)}>
               {t('Male labs')}
             </button>
-          </div>
+          </div>}
           <div className="course-filters" role="group" aria-label={t('Progress')}>
             {(
               [
@@ -374,7 +418,7 @@ export function Library({
                     <ChevronRight />
                   )}
                 </button>
-                {(b.id === block?.id || !!needle || filter !== 'all') &&
+                {(beginner || b.id === block?.id || !!needle || filter !== 'all') &&
                   b.labs.map((u) => {
                     const r = records[u.id];
                     return (
@@ -385,7 +429,7 @@ export function Library({
                         aria-current={lab?.id === u.id ? 'page' : undefined}
                         onClick={() => choose(u.id)}
                       >
-                        <img alt="" src={`./plates/${u.id}.png`} />
+                        <img alt="" src={plate(u.id)} />
                         <span>
                           <small>
                             {t('Lab')} {labNumber(u.id)}
@@ -415,6 +459,12 @@ export function Library({
                   })}
               </div>
             ))}
+            {beginner && filter === 'all' && !needle && (
+              <p className="course-gaps">
+                <strong>{t('This is part 1 of 3.')}</strong>{' '}
+                {t('Still to come: skull, brain regions, a tour of the gut, the hand and lower leg, the nerves of the limbs, the abdominal wall and the cranial nerves.')}
+              </p>
+            )}
             {!choices.length && (
               <div className="no-lessons">
                 <p role="status">
@@ -454,7 +504,7 @@ export function Library({
             )}
             </div>
           )}
-          <div className="launch-row">
+          {!beginner && <div className="launch-row">
           <button className="mixed-launch" onClick={quizzes.course ? () => resume(quizzes.course!) : retryMixed ? () => start(retryMixed) : openMixed}>
             {retryMixed ? <RotateCcw /> : <Shuffle />}
             <span>
@@ -474,7 +524,7 @@ export function Library({
           {quizzes.course && (
             <button className="start-over" aria-label={t('Start over: course quiz')} onClick={() => restart(quizzes.course!)}>{t('Start over')}</button>
           )}
-          </div>
+          </div>}
           {upNext && upNextAction && (
             <div className={`course-start${paneLab === upNext ? ' in-pane' : ''}`}>
               <span>
@@ -504,7 +554,7 @@ export function Library({
                 <>
                   <div className="unit-image">
                     <div>{t('Lab')} {labNumber(lab.id)}</div>
-                    <img src={`./plates/${lab.id}.png`} alt={t('{region} anatomy', { region: course(lab.region) })} />
+                    <img src={plate(lab.id)} alt={t('{region} anatomy', { region: course(lab.region) })} />
                     <span>
                       {lab.sex === 'female' ? t('Human Reference Atlas · Female') : t('BodyParts3D · Male')}
                     </span>
@@ -585,7 +635,7 @@ export function Library({
                       <h2 ref={title} tabIndex={-1}>{course(block.title)}</h2>
                       <p>{course(block.summary)}</p>
                     </div>
-                    <img alt="" src={`./plates/${lead.id}.png`} />
+                    <img alt="" src={plate(lead.id)} />
                   </div>
                   <div className="chapter-systems">{block.systems.map(course).join('  ·  ')}</div>
                   {block.sections.map((section) => (
@@ -682,9 +732,9 @@ export function Library({
                   ? t('Nothing due for review')
                   : t('No labs to show')}
             </h2>
-            <button className="outline" onClick={retryMixed ? () => start(retryMixed) : openMixed}>
+            {!beginner && <button className="outline" onClick={retryMixed ? () => start(retryMixed) : openMixed}>
               {retryMixed ? retryLabel(retryMixed.order.length) : t('Start the course quiz')}
-            </button>
+            </button>}
           </div>
         )}
       </div>
@@ -698,8 +748,9 @@ export function Library({
             {t('Course map')}
           </a>
           <span>{t('Not faculty-reviewed.')}</span>
-          <span>{t('Progress is saved in this browser only.')}</span>
+          {!isTemporary() && <span>{t('Progress is saved in this browser only.')}</span>}
         </span>
+        {isTemporary() && <strong className="progress-warning" role="alert">{t('Progress may only last in this tab. Download a backup before leaving.')}</strong>}
         <span className="course-backup">
           {backupNote && (
             <em role="status" className="backup-note">

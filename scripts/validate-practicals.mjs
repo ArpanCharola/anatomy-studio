@@ -15,7 +15,10 @@ import { assembleThorax } from '../app/thorax-fit.ts';
 import { assembleMaleJoints } from '../app/male-joints.ts';
 import { assembleMaleCns } from '../app/male-cns.ts';
 import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
-import { PRACTICALS } from '../app/practicals.ts';
+import { PRACTICALS as CORE } from '../app/practicals.ts';
+import { sharedLab, UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
+
+const PRACTICALS = [...CORE, ...UNDERGRADUATE];
 import { frameWider, widerFocus } from '../app/study-framing.ts';
 import { Navigation } from '../app/scene-math.ts';
 
@@ -300,13 +303,25 @@ for (const lesson of PRACTICALS) {
   assert(lesson.steps.length && lesson.questions.length && lesson.sources.length);
   assert(lesson.questions.some((q) => q.correctIds) && lesson.questions.some((q) => q.options), lesson.id);
   // The library uses stable lesson IDs as the image path and local progress key.
-  const cover = readFileSync(new URL('../public/plates/' + lesson.id + '.png', import.meta.url));
+  const cover = readFileSync(new URL('../public/plates/' + sharedLab(lesson.id) + '.png', import.meta.url));
   assert.equal(cover.toString('ascii', 1, 4), 'PNG', lesson.id);
   assert.deepEqual([cover.readUInt32BE(16), cover.readUInt32BE(20), cover[25]], [640, 460, 6], lesson.id);
   for (const source of lesson.sources) {
     assert(source.title.trim());
     assert.equal(new URL(source.url).protocol, 'https:');
     readings.add(source.url);
+  }
+  // Captions and labels on the model. A label can only name a part the step shows.
+  for (const step of lesson.steps) for (const [n, beat] of (step.beats ?? []).entries()) {
+    const label = `${lesson.id} / ${step.title} / caption ${n + 1}`;
+    assert(beat.text.trim() && beat.text.split(/\s+/).length <= 34, label + ' is too long for one caption');
+    assert(n || (!beat.highlight && beat.angle == null), label + ' must use the step view');
+    for (const [id, name] of beat.labels ?? []) assert(name.trim() && step.only.includes(id), label + ' labels a missing part ' + id);
+    for (const id of beat.highlight ?? []) assert(step.only.includes(id), label + ' lights a missing part ' + id);
+  }
+  for (const { ids, name, step, hint, fact } of lesson.names ?? []) {
+    assert(ids.length && ids.every((id) => lesson.steps[step - 1]?.only.includes(id)), `${lesson.id} cannot show ${name}`);
+    assert(hint.trim() && fact.trim() && !hint.includes(name), `${lesson.id} gives away ${name}`);
   }
   for (const scene of [...lesson.steps, ...lesson.questions]) {
     const quiz = 'prompt' in scene;

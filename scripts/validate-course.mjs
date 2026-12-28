@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { chapters, orderedLabs, parseProgressBackup, reviewIndex, resumePoint } from '../app/curriculum.ts';
+import { chapterFor, chapters, everyLab, labNumber, labsFor, orderedLabs, parseProgressBackup, reviewIndex, resumePoint } from '../app/curriculum.ts';
 import { PRACTICALS } from '../app/practicals.ts';
+import { sharedLab, UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
 import { reviewMap, connections } from '../app/question-links.ts';
 import { initial, mixedSet } from '../app/studio.ts';
 import { spread, movePiece, undoMove, holdSelection, held } from '../app/dissection.ts';
@@ -9,6 +10,23 @@ const allIds = PRACTICALS.map((l) => l.id);
 assert.equal(new Set(chapters.map((b) => b.id)).size, chapters.length);
 assert.deepEqual(chapters.flatMap((b) => b.lessons).sort(), [...allIds].sort());
 assert.equal(orderedLabs.length, allIds.length);
+// The undergraduate level has its own labs and must leave the preclinical ones alone.
+const route = labsFor('undergraduate', true);
+assert.deepEqual([...route].sort(), [...UNDERGRADUATE].sort());
+assert.equal(route[0].id, 'body-directions');
+assert(route.some((l) => l.sex === 'female'), 'The male filter must not shorten the undergraduate level');
+assert(route.every((l) => !allIds.includes(l.id) && chapterFor(l.id)));
+assert.deepEqual(labsFor('preclinical', false), orderedLabs);
+assert.equal(everyLab.length, allIds.length + route.length);
+for (const labs of [route, orderedLabs]) labs.forEach((l, i) => assert.equal(Number(labNumber(l.id)), i + 1));
+// Rewording must not change what a lab shows or which answer is right.
+for (const lab of route) {
+  const source = PRACTICALS.find((l) => l.id === sharedLab(lab.id));
+  if (!source) { assert.equal(lab.id, 'body-directions'); continue; }
+  assert.equal(lab.steps.length, source.steps.length);
+  lab.steps.forEach((s, i) => assert.deepEqual([s.only, s.highlight, s.focus, s.angle], [source.steps[i].only, source.steps[i].highlight, source.steps[i].focus, source.steps[i].angle]));
+  lab.questions.forEach((q, i) => assert.deepEqual([q.correctIds, q.correctIndex, q.answer], [source.questions[i].correctIds, source.questions[i].correctIndex, source.questions[i].answer]));
+}
 assert.equal(resumePoint({}), chapters[0].id);
 const firstLab = orderedLabs[0];
 const saved = { [firstLab.id]: { step: 2, score: 4, misses: [1], total: 5, streak: 0 } };
@@ -71,9 +89,9 @@ for (const block of chapters) {
     links.add(s.url);
   }
 }
-for (const lab of orderedLabs) {
+for (const lab of everyLab) {
   assert(connections[lab.id]?.length > 35, lab.id);
-  assert.equal(reviewMap[lab.id].length, lab.questions.length);
+  assert.equal(reviewMap[sharedLab(lab.id)].length, lab.questions.length);
   for (const [i, q] of lab.questions.entries()) {
     const step = lab.steps[reviewIndex(lab, i)];
     assert(step?.text && step?.title, lab.id + ' Q' + (i + 1));

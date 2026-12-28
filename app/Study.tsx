@@ -27,10 +27,11 @@ import {
 import type { Atlas, Part } from './anatomy';
 import { displayName } from './discovery';
 import { medicalCard } from './medical-notes';
-import type { Practical } from './practicals';
-import { chapterFor, labNumber, orderedLabs, ordinal, reviewIndex } from './curriculum';
+import type { Practical, PartNote } from './practicals';
+import { captioned, LabCaption, type Mark, type Stretch } from './LabCaption';
+import { chapterFor, labNumber, labsFor, levelOf, ordinal, reviewIndex } from './curriculum';
 import { Close } from './controls';
-import { dropQuiz, readQuiz, saveQuiz } from './quiz-resume';
+import { readQuiz } from './quiz-resume';
 import { buildInaccuracyUrl } from './report-issue';
 import { begin, sourceLesson, mixedSet, recallNeedsSide, recallPrompt, reviewDemonstration, type Session } from './studio';
 
@@ -84,6 +85,12 @@ export function Study({
   onClose,
   onLibrary,
   maleOnly,
+  beat,
+  onBeat,
+  onCaptionNext,
+  note,
+  onPeek,
+  onNames,
   onReview,
   inspect,
   inspectIds,
@@ -110,6 +117,12 @@ export function Study({
   onClose: () => void;
   onLibrary: (target?: string) => void;
   maleOnly: boolean;
+  beat: number;
+  onBeat: (beat: number, step?: number) => void;
+  onCaptionNext?: () => void;
+  note?: PartNote;
+  onPeek: (ids: string[] | null) => void;
+  onNames?: () => void;
   onReview: (index?: number) => void;
   inspect: string;
   inspectIds: string[];
@@ -131,14 +144,14 @@ export function Study({
   const { course, retryLabel } = useCourseText();
   const { lesson, phase, index, order, attempts } = run;
   const referenced = sourceLesson(run);
-  const path = orderedLabs.filter((u) => !maleOnly || u.sex === 'male');
+  const onRoute = levelOf(referenced.id) === 'undergraduate';
+  const path = labsFor(onRoute ? 'undergraduate' : 'preclinical', maleOnly);
   const block = chapterFor(referenced.id);
   const nextUnit = !lesson.steps.length || lesson.modules ? undefined : path[path.indexOf(lesson) + 1];
   const nextBlock = chapterFor(nextUnit?.id);
   const newBlock = nextBlock?.id !== block?.id;
   const [reviewing, setReviewing] = useState(false);
   const [foundIn3d, setFoundIn3d] = useState(false);
-  const [skipped, setSkipped] = useState(false);
   const task = useRef<HTMLElement>(null);
   const coarse = useSyncExternalStore(watchTouch, () => touch.matches);
   const reviewText = useRef<HTMLDivElement>(null);
@@ -167,10 +180,6 @@ export function Study({
     onReview(reviewing ? undefined : stepIndex);
     setReviewing(!reviewing);
   };
-  useEffect(() => {
-    if (phase === 'quiz') saveQuiz(run, recallMode);
-    else if (phase === 'results') dropQuiz(lesson);
-  }, [run, recallMode, phase, lesson]);
   // Links and lab steps can open a fresh quiz while an earlier one is unfinished.
   const earlier = useMemo(
     () => (phase === 'quiz' && !attempts.length ? readQuiz(lesson) : null),
@@ -250,7 +259,6 @@ export function Study({
     setReviewing(false);
     setRecallInput('');
     setFoundIn3d(false);
-    setSkipped(false);
   }, [lesson, phase, index]);
 
   // A footer button can be reused as Show answer when the phase changes.
@@ -349,6 +357,8 @@ export function Study({
         name: newBlock ? nextBlock?.title : nextUnit.title,
         run: () => (newBlock ? onLibrary(nextBlock?.id) : transition(begin(nextUnit))),
       }
+    : onRoute
+    ? { label: t('Back to course'), name: undefined, run: () => onLibrary() }
     : lesson.steps.length && !lesson.modules
       ? { label: t('Course quiz'), name: undefined, run: () => transition(begin(mixedSet(path), 'quiz')) }
       : null;
@@ -373,11 +383,173 @@ export function Study({
 
   const reportUrl = buildInaccuracyUrl({
     kind: 'lab', locale, phase,
-    catalog: block?.labs, labId: referenced.id,
+    catalog: onRoute ? path : block?.labs, labId: referenced.id,
     index: isLearn ? index : questionIndex,
     recall: recallMode,
     review: reviewing && reviewStep ? stepIndex : undefined,
   });
+
+  if (captioned(lesson)) {
+    const shared = {
+      title: course(lesson.title),
+      onLibrary: () => onLibrary(),
+      onClose,
+    };
+    const credits = (
+      <>
+        <Sources lesson={lesson} />
+        <a className="ref-link" href={reportUrl} target="_blank" rel="noopener noreferrer">{t('Report an inaccuracy')}</a>
+      </>
+    );
+    if (isLearn) {
+      const beats = step.beats!;
+      const sum = (steps: typeof lesson.steps) => steps.reduce((n, s) => n + s.beats!.length, 0);
+      const at = sum(lesson.steps.slice(0, index)) + beat;
+      const total = sum(lesson.steps);
+      const back = () => {
+        if (beat) return onBeat(beat - 1);
+        seek(index - 1);
+        onBeat(lesson.steps[index - 1].beats!.length - 1, index - 1);
+      };
+      const path = lesson.steps.map((s, i): Stretch => ({
+        name: course(s.short ?? s.title),
+        filled: i < index ? 1 : i > index ? 0 : (beat + 1) / beats.length,
+        now: i === index,
+        go: () => { onPeek(null); seek(i); },
+        peek: (on) => onPeek(on && i !== index ? s.highlight : null),
+      }));
+      return (
+        <LabCaption
+          {...shared}
+          label={t('Lab')}
+          place={t('{n} of {total}', { n: at + 1, total })}
+          path={path}
+          note={note}
+          more={
+            <>
+              {step.cue && <p><b>{t('Try it')}</b>{course(step.cue)}</p>}
+              {step.clinical && <p><b>{t('Clinical')}</b>{course(step.clinical)}</p>}
+              <button onClick={onResetView} disabled={!ready}>{t('Reset view')}</button>
+              {onToggleBodyContext && (
+                <button aria-pressed={bodyContext} onClick={onToggleBodyContext}>
+                  {bodyContext ? t('Hide orientation outlines') : t('Show orientation outlines')}
+                </button>
+              )}
+              {onNames && (
+                <button type="button" disabled={!ready} onClick={onNames}>
+                  {t('Practice the names')}
+                  <small style={{ display: 'block', color: 'var(--muted)' }}>
+                    {t(lesson.id === 'ug-rotator-cuff' ? '{n} muscles · Unscored' : '{n} structures · Unscored', {
+                      n: lesson.names!.length,
+                    })}
+                  </small>
+                </button>
+              )}
+              <button onClick={() => transition(begin(lesson, 'quiz'))}>{t('Skip to quiz')}</button>
+              {credits}
+            </>
+          }
+          back={<button className="caption-arrow" disabled={!at} aria-label={t('Previous step')} onClick={back}><ArrowLeft /></button>}
+          next={at === total - 1
+            ? <button className="primary" disabled={!ready} onClick={onNames ?? goNext}>{onNames ? t('Practice the names') : t('Start the quiz')}</button>
+            : <button className="primary caption-arrow" disabled={!ready} aria-label={t('Next')}
+                onClick={onCaptionNext ?? (() => (beat < beats.length - 1 ? onBeat(beat + 1) : goNext()))}><ArrowRight /></button>}
+        >
+          <p className="caption-text" aria-live="polite">{course(beats[beat]?.text ?? '')}</p>
+        </LabCaption>
+      );
+    }
+    const marks = order.map((_, i): Mark => (attempts[i] ? (attempts[i].ok ? 'correct' : 'incorrect') : i === index ? 'now' : 'todo'));
+    if (isResult) return (
+      <LabCaption
+        {...shared}
+        label={t('Quiz results')}
+        place={t('{n} answered', { n: count })}
+        marks={marks}
+        more={credits}
+        next={
+          <>
+            {onward && <button key="onward" className={missed.length ? 'outline' : 'primary'} onClick={onward.run}>{onward.label} <ArrowRight /></button>}
+            {(missed.length > 0 || !onward) && retryButton('primary')}
+          </>
+        }
+      >
+        <h2 ref={questionHeading} tabIndex={-1}>{t('{n} of {total} correct', { n: count - missed.length, total: count })}</h2>
+        {missed.length > 0 && <p className="caption-hint">{t('Open a missed question to see why, then retry.')}</p>}
+        {missed.length > 0 ? (
+          <div className="caption-choices">
+            {missed.map((n) => (
+              <button key={n} title={t('Go to this step in the lab')} onClick={() => transition(begin(lesson, 'learn', reviewIndex(lesson, n)))}>
+                {course(lesson.questions[n].answer)}
+              </button>
+            ))}
+          </div>
+        ) : <p className="caption-hint">{t('You answered every question correctly.')}</p>}
+      </LabCaption>
+    );
+    const onModel = !!q.correctIds?.length;
+    return (
+      <LabCaption
+        {...shared}
+        label={t('Quiz')}
+        place={t('Question {step} of {total}', { step: index + 1, total: count })}
+        marks={marks}
+        next={response ? (
+          last
+            ? <button className="primary" disabled={!ready} onClick={goNext}>{t('See results')}</button>
+            : <button className="primary caption-arrow" disabled={!ready} aria-label={t('Next')} onClick={goNext}><ArrowRight /></button>
+        ) : (
+          <button key="show" className="outline" disabled={!ready} onClick={() => (confirm ? answer(-1) : setConfirm(true))}>
+            {confirm ? t('Show answer and count as missed') : t('Show answer')}
+          </button>
+        )}
+      >
+        {response ? (
+          <div ref={result} tabIndex={-1} role="status">
+            <p className={`caption-verdict ${response.ok ? 'correct' : 'incorrect'}`}>
+              {response.ok ? <CheckCircle2 /> : <XCircle />}
+              {response.ok ? t('Correct') : response.option === -1 ? t('Counted as missed') : t('Incorrect')}
+              {!response.ok && response.option !== -1 && <span>{t('Your answer')} · {submitted(response)}</span>}
+            </p>
+            <p className="caption-text">{course(q.explanation)}</p>
+          </div>
+        ) : (
+          <>
+            <h2 ref={questionHeading} tabIndex={-1}>{onModel && recallMode ? course(recallPrompt(q)) : course(q.prompt)}</h2>
+            {!onModel ? (
+              <div className="caption-choices">
+                {q.options?.map((choice, i) => (
+                  <button key={choice} disabled={!ready} onClick={() => answer(i)}>{course(choice)}</button>
+                ))}
+              </div>
+            ) : (
+              <>
+                {recallMode && (
+                  <form className="recall-form" onSubmit={(e) => {
+                    e.preventDefault();
+                    if (ready && recallInput.trim()) answerRecall(recallInput);
+                  }}>
+                    <div className="recall-input-row">
+                      <input ref={recallInputRef} type="text" value={recallInput} onChange={(e) => setRecallInput(e.target.value)}
+                        placeholder={t('Structure name')} aria-label={recallNeedsSide(q.answer) ? t('Structure name and side') : t('Structure name')}
+                        autoComplete="off" autoCorrect="off" autoCapitalize="none" enterKeyHint="done" spellCheck={false} disabled={!ready} />
+                      <button className="primary" type="submit" disabled={!ready || !recallInput.trim()}>{t('Check')}</button>
+                    </div>
+                  </form>
+                )}
+                <p className="caption-hint">
+                  {!recallMode && t('Tap it on the model.') + ' '}
+                  <button type="button" disabled={!ready} onClick={() => onRecallMode(!recallMode)}>
+                    {recallMode ? t('Select on the 3D model instead') : t('Type the name instead')}
+                  </button>
+                </p>
+              </>
+            )}
+          </>
+        )}
+      </LabCaption>
+    );
+  }
 
   return (
     <aside className={`study reader panel${phase === 'quiz' ? ' is-quiz' : ''}`} data-collapsed={collapsed} dir="ltr" lang={locale} aria-label={isLearn ? t('Lab') : isResult ? t('Quiz results') : t('Quiz')}
@@ -561,33 +733,20 @@ export function Study({
         </div>
         {isLearn ? (
           <div className="reading" key={index}>
-            <section className="lab-task-card" aria-label={t('Your task')} ref={task}>
+            <p>{course(step.text)}</p>
+            <section className="lab-task-card" aria-label={t('Try it')} ref={task}>
               <p className="lab-task-label" role="status">
                 {foundIn3d ? (
                   <span className="task-status is-found">
-                    <Check /> {t('Found')}{step.cue ? t('. Now:') : ''}
+                    <Check /> {t('Found')}
                   </span>
-                ) : skipped ? t('Look for this') : t('Your task · Optional')}
+                ) : t('Try it')}
               </p>
-              {foundIn3d || skipped ? (
-                step.cue && <p className="lab-task-primary">{course(step.cue)}</p>
-              ) : (
-                <>
-                  <p className="lab-task-primary">
-                    {targetNames.length > 1 ? t('Select one of the highlighted structures') : t('Select the highlighted structure')}
-                    {targetNames.length > 0 && (
-                      <>
-                        : <strong>{formatTargetSummary(targetNames, t)}</strong>
-                      </>
-                    )}
-                    .
-                  </p>
-                  {step.cue && (
-                    <button type="button" className="answer-mode" onClick={() => setSkipped(true)}>
-                      {t('Skip this task')}
-                    </button>
-                  )}
-                </>
+              {step.cue && <p className="lab-task-primary">{course(step.cue)}</p>}
+              {targetNames.length > 0 && (
+                <p className="lab-highlight">
+                  {t('Highlighted')}: <strong>{step.target ? course(step.target) : formatTargetSummary(targetNames, t)}</strong>
+                </p>
               )}
             </section>
             {inspect && (
@@ -611,7 +770,6 @@ export function Study({
                 </button>
               </div>
             )}
-            <p>{course(step.text)}</p>
             {step.clinical && (
               <div className="clinical-note">
                 <b>{t('Clinical')}</b>

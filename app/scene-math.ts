@@ -528,9 +528,10 @@ export function projectPartLabel(
   width: number,
   height: number,
   clip?: Plane,
+  surface?: Vector3,
 ) {
   const { geometry } = mesh;
-  let anchor = labelAnchors.get(geometry);
+  let anchor = surface ?? labelAnchors.get(geometry);
   if (!anchor) {
     const positions = geometry.getAttribute('position');
     if (!positions?.count || !geometry.boundingBox) return;

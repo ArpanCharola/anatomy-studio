@@ -1,4 +1,4 @@
-import { readLocal, writeLocal, type Attempt, type LessonSet, type Session } from './studio.ts';
+import { readStoredProgressRecords, readLocal, writeLocal, type Attempt, type LessonSet, type Session } from './studio.ts';
 
 // An unfinished quiz lives apart from the study record and its backup file.
 // It is only a place marker: answers are kept as they were graded.
@@ -8,6 +8,7 @@ const DAY_MS = 86_400_000;
 
 type SavedQuiz = {
   at: number;
+  priorGrade?: string;
   questions: string;
   index: number;
   order: number[];
@@ -44,11 +45,31 @@ function stored(): Record<string, unknown> {
 const keep = (all: Record<string, unknown>, now: number) =>
   Object.fromEntries(Object.entries(all).filter(([, v]) => recent(v, now)));
 
+// A retake can have the same clock time as its preceding result. Bind new
+// checkpoints to that grade, ignoring ordinary reading and review activity.
+function gradeFor(key: string) {
+  const record = readStoredProgressRecords()[key];
+  // Retain the first-question guard for older, timestamp-only rows.
+  const fallback = !record && readLocal<Record<string, { lastTest?: number }>>(
+    key === 'body-directions' || key.startsWith('ug-') ? 'undergraduateLessons' : 'lessons', {})[key]?.lastTest;
+  const lastTest = record?.lastTest ?? (typeof fallback === 'number' && whole(fallback, Number.MAX_SAFE_INTEGER) ? fallback : undefined);
+  return { lastTest, stamp: JSON.stringify([lastTest, record?.attempts]) };
+}
+
+function current(key: string, row: Record<string, unknown>) {
+  const { lastTest, stamp } = gradeFor(key);
+  if (row.priorGrade !== undefined) return row.priorGrade === stamp;
+  // Legacy rows have no grade identity. Do not offer a checkpoint superseded
+  // by a recorded result. Keep the stored bytes intact until explicit play.
+  return lastTest == null || (typeof row.at === 'number' && row.at > lastTest);
+}
+
 export function saveQuiz(run: Session, typed: boolean, now = Date.now()) {
   // Opening a quiz without answering must not replace an earlier place.
   if (run.phase !== 'quiz' || !run.attempts.length || run.lesson.id === 'spotter') return;
   const saved: SavedQuiz = {
     at: now,
+    priorGrade: gradeFor(quizKey(run.lesson)).stamp,
     questions: questionMark(run.lesson),
     index: run.index,
     order: run.order,
@@ -69,17 +90,48 @@ export function dropQuiz(lesson: LessonSet, now = Date.now()) {
   writeLocal(KEY, next);
 }
 
+// Serialize checkpoint mutations across cooperating tabs. Keep the existing JSON format.
+export function withQuizLock(change: () => void, unavailable: () => void) {
+  if (!navigator.locks) return change();
+  void navigator.locks.request('atlas.studio.quizzes', { signal: AbortSignal.timeout(3000) }, change)
+    .catch(unavailable);
+}
+
+// A cursor belongs to one open attempt. A missing checkpoint after a save
+// means another tab finished or restarted it, not permission to recreate it.
+export function quizCursor(start: Session) {
+  const key = quizKey(start.lesson);
+  const version = () => JSON.stringify(stored()[key]);
+  const expectedGrade = gradeFor(key).stamp;
+  const row = stored()[key];
+  const superseded = start.attempts.length > 0 && (!object(row) || !current(key, row));
+  let expected = version();
+  let finished = false;
+  return (next: Session, typed: boolean) => {
+    if (finished || superseded || gradeFor(key).stamp !== expectedGrade || next.order !== start.order || version() !== expected) return false;
+    if (next.phase === 'results') {
+      dropQuiz(next.lesson);
+      finished = true;
+      if (Object.hasOwn(stored(), key)) return false;
+    } else if (next.attempts.length) {
+      saveQuiz(next, typed);
+      expected = version();
+    }
+    return true;
+  };
+}
+
 // The course quiz changes with each round. Read the round before rebuilding it.
 export function savedRound(key: string) {
   const all = stored();
   const saved = Object.hasOwn(all, key) ? all[key] : null;
-  return object(saved) && whole(saved.round, 4) ? saved.round : 0;
+  return object(saved) && whole(saved.round, 4) && current(key, saved) ? saved.round : 0;
 }
 
 export function readQuiz(lesson: LessonSet, now = Date.now()): UnfinishedQuiz | null {
   const all = stored();
   const v = Object.hasOwn(all, quizKey(lesson)) ? all[quizKey(lesson)] : null;
-  if (!object(v) || !recent(v, now) || v.questions !== questionMark(lesson)) return null;
+  if (!object(v) || !recent(v, now) || !current(quizKey(lesson), v) || v.questions !== questionMark(lesson)) return null;
   const { order, attempts, index, retry, typed, recallRound } = v;
   const size = lesson.questions.length;
   if (!Array.isArray(order) || !order.length || !order.every((i) => whole(i, size - 1))) return null;

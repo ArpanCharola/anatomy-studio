@@ -54,3 +54,146 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* While typing on a short phone, share the progress row with the source credit. */
+@media (min-width: 370px) and (max-width: 540px) and (max-height: 410px) {
+  .studio.is-captioned:has(.is-slot input) {
+    .lab-caption { padding-block: 4px; bottom: 4px; }
+    .lab-caption .caption-body { min-height: 0; }
+    .caption-path.is-quiz { align-self: start; margin-top: 6px; }
+    .model-caption { left: 80px; bottom: 12px; z-index: 6; }
+  }
+}
+@media (min-width: 541px) and (max-width: 850px) and (max-height: 550px) and (orientation: landscape) {
+  .studio.is-captioned:has(.is-slot input) .model-caption { bottom: var(--floor); }
+}
+
+/* Below 370px the credit needs its own line between the prompt and the actions. */
+@media (max-width: 369px) and (max-height: 410px) {
+  .studio.is-captioned:has(.is-slot input) {
+    .lab-caption { padding-block: 4px; bottom: 4px; }
+    .lab-caption .caption-body { min-height: 0; padding-bottom: 26px; }
+    .model-caption { left: 18px; bottom: 55px; z-index: 6; }
+  }
+}
+
+/* Guided callouts only. The dot stays on the verified mesh. */
+.anatomy-labels.lesson-labels line {
+  stroke: var(--ink);
+  stroke-opacity: .7;
+  stroke-width: 1.2;
+}
+.anatomy-labels.lesson-labels circle {
+  fill: var(--surface);
+  fill-opacity: .93;
+  stroke: var(--ink);
+  stroke-opacity: .82;
+}
+.anatomy-labels.lesson-labels .is-target circle {
+  fill: var(--target);
+  fill-opacity: 1;
+  stroke: var(--surface);
+  stroke-opacity: 1;
+}
+.anatomy-labels.lesson-labels .lab-label {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  min-width: min-content;
+  max-width: min(204px, 44vw);
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 var(--glass-lip), inset 0 -1px 0 var(--glass-glint), var(--glass-shadow);
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 520;
+}
+.anatomy-labels.lesson-labels button.lab-label { padding-right: 7px; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .anatomy-labels.lesson-labels .lab-label {
+    background: linear-gradient(155deg, var(--glass-glint), transparent 32% 74%, var(--glass-glint)),
+      color-mix(in srgb, var(--glass-base), var(--surface) 32%);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
+    backdrop-filter: blur(20px) saturate(145%);
+  }
+}
+.anatomy-labels.lesson-labels .lab-label.is-target {
+  color: var(--target);
+  background-color: color-mix(in srgb, var(--mint) 72%, var(--glass-base));
+  border-color: color-mix(in srgb, var(--target) 30%, transparent);
+  font-weight: 600;
+}
+.anatomy-labels.lesson-labels .lab-label i {
+  position: relative;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  opacity: 1;
+  border-radius: 50%;
+  background: var(--glass-well);
+  color: var(--body);
+}
+.lesson-labels .lab-label i::before, .lesson-labels .lab-label i::after {
+  content: '';
+  position: absolute;
+  inset: 9px 5px;
+  background: currentColor;
+}
+.lesson-labels .lab-label[aria-expanded=false] i::after { transform: rotate(90deg); }
+.anatomy-labels.lesson-labels .is-target i,
+.anatomy-labels.lesson-labels button[aria-expanded=true] i {
+  color: var(--target);
+  background: color-mix(in srgb, var(--target) 12%, transparent);
+}
+.anatomy-labels.lesson-labels button.lab-label::after { inset: -4px -3px; }
+.anatomy-labels.lesson-labels button:hover { border-color: var(--line-strong); }
+.anatomy-labels.lesson-labels button:focus-visible { outline: 2px solid var(--target); outline-offset: 2px; }
+@media (max-width: 540px) {
+  .anatomy-labels.lesson-labels .lab-label { font-size: 12.5px; gap: 6px; padding-block: 5px; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .anatomy-labels.lesson-labels .lab-label,
+  .anatomy-labels.lesson-labels .lab-label.is-target {
+    background: var(--surface);
+    border-color: currentColor;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Keep the guided specimen below the lesson header on short portrait phones. */
+@media (max-width: 360px) and (max-height: 650px) and (orientation: portrait) {
+  .studio.is-captioned:has(.lesson-labels) .aperture { top: max(var(--top-edge), 116px); }
+}
+@media (max-width: 360px) {
+  .anatomy-labels.lesson-labels .lab-label { max-width: 128px; padding-left: 8px; gap: 5px; font-size: 12px; }
+  .anatomy-labels.lesson-labels button.lab-label { padding-right: 6px; }
+}
+@media (max-width: 430px) and (min-height: 651px) and (orientation: portrait) {
+  /* Reserve the tool rail when the shoulder turns toward it. */
+  .studio.is-captioned:has(.lesson-labels) .aperture { inset-inline-end: max(var(--end), 72px); }
+}
+
+@media (min-width: 541px) and (max-width: 730px) and (max-height: 400px) {
+  .studio.is-captioned:has(.lesson-labels) {
+    .caption-head { top: calc(var(--head) + 6px); max-width: 36vw; padding: 2px 4px; gap: 0; }
+    .caption-head .caption-course { flex-shrink: 1; min-height: 44px; font-size: 12px; gap: 1px; padding: 0; }
+    .caption-course span { white-space: normal; text-align: start; text-wrap: balance; }
+    .caption-head :is(.caption-icon, .close) { width: 44px; height: 44px; }
+    .tools { display: grid; grid-template-columns: repeat(2, 44px); top: calc(var(--head) + 8px); transform: none; }
+    .tools .icon-button { width: 44px; height: 44px; }
+    .tools :is(i, .zoom-label) { display: none; }
+    .lesson-labels .lab-label { max-width: 128px; padding: 4px 6px; font-size: 12px; gap: 5px; }
+  }
+}

@@ -1,18 +1,39 @@
 import { reviewMap } from './question-links.ts';
 import { BLOCKS } from './course-content.ts';
 import { PRACTICALS, type Practical } from './practicals.ts';
+import { sharedLab, UNDERGRADUATE } from './lessons/undergraduate.ts';
 import type { RecordsByLesson, StudyRecord } from './studio';
 
-const lookup = new Map(PRACTICALS.map((l) => [l.id, l]));
+const lookup = new Map([...PRACTICALS, ...UNDERGRADUATE].map((l) => [l.id, l]));
+export const labById = (id: string | null) => lookup.get(id ?? '');
+export const plate = (id: string) => './plates/' + sharedLab(id) + '.png';
 export const chapters = BLOCKS.map((block, index) => ({
   ...block,
   index,
   labs: block.lessons.map((id) => lookup.get(id)).filter((l): l is Practical => !!l),
 }));
 export const orderedLabs = chapters.flatMap((b) => b.labs);
-export const chapterFor = (id?: string) => chapters.find((b) => b.id === id || b.lessons.includes(id ?? ''));
 export const ordinal = (index: number) => String(index + 1).padStart(2, '0');
-export const labNumber = (id: string) => ordinal(orderedLabs.findIndex((l) => l.id === id));
+
+// The undergraduate level is a shorter route in the same regional order, with
+// its own labs. It opens with the vocabulary lab.
+export type Level = 'undergraduate' | 'preclinical';
+const undergraduate = chapters
+  .map((b) => ({
+    ...b,
+    labs: UNDERGRADUATE.filter((l) => b.lessons.includes(sharedLab(l.id)) || (!b.index && l.id === 'body-directions')),
+  }))
+  .filter((b) => b.labs.length);
+export const everyLab = [...undergraduate.flatMap((b) => b.labs), ...orderedLabs];
+export const chapterFor = (id?: string) =>
+  chapters.find((b) => b.id === id || b.lessons.includes(sharedLab(id ?? ''))) ??
+  undergraduate.find((b) => b.labs.some((l) => l.id === id));
+export const chaptersFor = (level: Level) => (level === 'undergraduate' ? undergraduate : chapters);
+export const levelOf = (id: string): Level => (UNDERGRADUATE.some((l) => l.id === id) ? 'undergraduate' : 'preclinical');
+// The undergraduate route needs both models, so the male filter applies to the preclinical level only.
+export const labsFor = (level: Level, maleOnly: boolean) =>
+  chaptersFor(level).flatMap((b) => b.labs).filter((l) => level === 'undergraduate' || !maleOnly || l.sex === 'male');
+export const labNumber = (id: string) => ordinal(labsFor(levelOf(id), false).findIndex((l) => l.id === id));
 
 export function resumePoint(records: RecordsByLesson, maleOnly = false) {
   for (const block of chapters) {
@@ -25,7 +46,7 @@ export function resumePoint(records: RecordsByLesson, maleOnly = false) {
 }
 
 export function reviewIndex(lesson: Practical, qIndex: number) {
-  const mapped = reviewMap[lesson.id]?.[qIndex];
+  const mapped = reviewMap[sharedLab(lesson.id)]?.[qIndex];
   if (mapped) return mapped - 1;
   const question = lesson.questions[qIndex];
   if (question?.correctIds) {

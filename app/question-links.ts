@@ -6,6 +6,7 @@ import { applied } from './lessons/applied.ts';
 // branch and highlights an example of the ten acceptable minor calyces.
 export const reviewMap: Record<string, number[]> = {
   ...Object.fromEntries(applied.map(lab=>[lab.id,[1,2,3,4,5]])),
+  'body-directions': [3, 3, 5, 4, 6],
   'thoracic-map': [2, 4, 3, 2, 5],
   'pericardium-pleural-spaces': [1, 4, 5, 3, 4],
   'spinal-column': [2, 2, 5, 3, 1],
@@ -113,4 +114,31 @@ export const connections: Record<string, string> = {
     'Follow the inferior thyroid artery behind the common carotid to the lower thyroid pole to explain why thyroidectomy puts both the recurrent laryngeal nerve and parathyroid glands at risk.',
   'cranial-nerves-brainstem':
     'Follow CN VII through the temporal bone and CN IX, X and XI through the jugular foramen to separate lower motor neuron Bell palsy from jugular foramen syndrome and hypoglossal tongue deviation.',
+  // Undergraduate labs
+  'body-directions':
+    'A note says a cut is on the anterior side of the left forearm, just proximal to the wrist. Point to that spot on your own arm.',
+  'ug-thoracic-map':
+    'Air has leaked in around someone’s right lung. Starting at a rib and moving inward, which layers would you cross, and where would the air be?',
+  'ug-spinal-column':
+    'A scan shows that the disc between two vertebrae has become thin. What happens to the opening beside it, and why might a nerve feel it?',
+  'ug-rotator-cuff':
+    'Someone breaks the upper arm bone just below its head, at the surgical neck. The axillary nerve wraps around the bone right there. Which shoulder movements might become weak?',
+  'ug-hip-thigh':
+    'Someone lifts the right foot to take a step, and the right side of the pelvis sinks. Which hip has the weak muscles?',
+  'ug-bronchial-tree':
+    'A plug of mucus blocks one small branch. Now imagine it sitting one branch higher. How much more of the lung loses its air?',
+  'ug-cardiac-flow':
+    'The valve between the left atrium and left ventricle has become narrow. Follow the blood backward from there. Why might this person get short of breath climbing stairs?',
+  'ug-pancreatic-relations':
+    'Two people each have a lump of the same size in the pancreas, one in the head and one in the tail. Who is more likely to turn yellow, and why?',
+  'ug-renal-drainage':
+    'A stone blocks one major calyx. Which cups drain into it, and which parts of the kidney would swell?',
+  'ug-pelvic-relations':
+    'A surgeon is about to tie off the uterine artery during a hysterectomy. Which nearby tube must be found first, and what would happen if it were tied by mistake?',
+  'ug-male-pelvic-organs':
+    'As men get older, the prostate often grows. Follow urine out of the bladder. Why might the stream get weaker?',
+  'ug-csf-pathways':
+    'A scan shows that only the left lateral ventricle is enlarged. Where could the blockage be, and why is the right side spared?',
+  'ug-larynx-neck':
+    'After neck surgery, a singer can speak and breathe normally but can no longer reach high notes. Which small muscle would you suspect, and which nerve?',
 };

@@ -14,6 +14,7 @@ import { prepareAtlas } from "../app/discovery.ts";
 import { verifiedScene } from "../app/studio.ts";
 import { studyPackFor } from "../app/study-pack.ts";
 import { PRACTICALS } from "../app/practicals.ts";
+import { UNDERGRADUATE } from "../app/lessons/undergraduate.ts";
 
 // Production packs must use the cleaned mesh offsets shipped by the Explorer.
 const source = fileURLToPath(
@@ -48,7 +49,7 @@ function pack(sex, filename) {
       ? assembleMaleThoraxNerves(assembleMaleCns(assembleMaleJoints(assembleThorax(raw))))
       : raw;
   assert.equal(atlas.sex, sex);
-  const lessons = PRACTICALS.filter((lesson) => lesson.sex === sex);
+  const lessons = [...PRACTICALS, ...UNDERGRADUATE].filter((lesson) => lesson.sex === sex);
   const required = new Set();
   const blocksById = new Map();
   const originals = new Map(atlas.parts.map((part) => [part.id, part]));

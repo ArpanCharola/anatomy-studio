@@ -1,8 +1,8 @@
 // An unfinished quiz must come back exactly as it was left, or not at all.
 import assert from 'node:assert/strict';
 import { PRACTICALS } from '../app/practicals.ts';
-import { begin, beginRecall, mixedSet } from '../app/studio.ts';
-import { dropQuiz, quizKey, quizPlace, readQuiz, savedRound, saveQuiz, startOver } from '../app/quiz-resume.ts';
+import { begin, beginRecall, mixedSet, missedReviewSet } from '../app/studio.ts';
+import { quizCursor, dropQuiz, quizKey, quizPlace, readQuiz, savedRound, saveQuiz, startOver } from '../app/quiz-resume.ts';
 
 const data = new Map();
 globalThis.localStorage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)) };
@@ -98,3 +98,79 @@ dropQuiz(lab, now);
 assert.equal(readQuiz(lab, now), null);
 assert.ok(raw()['mixed-male'], 'finishing one quiz keeps the others');
 console.log('Unfinished quizzes: saved place, expiry, changed questions and damaged data checked.');
+
+// A resumed page owns only the checkpoint it observed, never a later attempt.
+data.clear();
+const session = begin(lab, 'quiz');
+const active = quizCursor(session);
+const answered = { ...session, attempts: [right] };
+assert(active(answered, false));
+const resumed = readQuiz(lab).session;
+const otherTab = quizCursor(resumed);
+const advanced = { ...answered, index: 1, attempts: [right, miss] };
+assert(active(advanced, false));
+assert(!otherTab({ ...resumed, attempts: [right, right] }, false));
+assert.equal(readQuiz(lab).session.attempts.length, 2);
+const final = { ...session, index: 4, attempts: [right, miss, right, right, right] };
+assert(active(final, false));
+const stale = readQuiz(lab).session;
+const staleFinish = quizCursor(stale);
+const end = { ...final, phase: 'results' };
+assert(active(end, false));
+assert(!active(end, false));
+assert(!staleFinish({ ...stale, phase: 'results' }, false));
+assert.equal(readQuiz(lab), null);
+const newRun = begin(lab, 'quiz');
+assert(quizCursor(newRun)({ ...newRun, attempts: [miss] }, false));
+assert(!staleFinish({ ...stale, phase: 'results' }, false));
+assert.equal(readQuiz(lab).session.attempts[0].ok, false);
+const restarted = quizCursor(readQuiz(lab).session);
+dropQuiz(lab);
+assert(!restarted({ ...newRun, attempts: [right] }, false));
+const fresh = quizCursor(session);
+data.set('atlas.studio.lessons', JSON.stringify({ [lab.id]: { lastTest: 10 } }));
+assert(!fresh(answered, false));
+assert.equal(readQuiz(lab), null);
+console.log('Stale answer, completed attempt, duplicate finish, newer run and first-question guards passed.');
+
+// A legacy, fully answered checkpoint can survive an earlier build's result.
+data.clear();
+const gradeKey = 'atlas.studio.lessons';
+const result = { score: 5, total: 5, lastTest: now, attempts: 1 };
+const legacy = (session, at) => {
+  saveQuiz(session, false, at);
+  const rows = raw();
+  delete rows[quizKey(session.lesson)].priorGrade;
+  data.set(KEY, JSON.stringify(rows));
+};
+data.set(gradeKey, JSON.stringify({ [lab.id]: result }));
+for (const at of [now - 380, now]) {
+  legacy(all5, at);
+  const bytes = data.get(KEY);
+  assert.equal(readQuiz(lab, now), null);
+  assert(!quizCursor(all5)({ ...all5, phase: 'results' }, false));
+  assert.equal(data.get(KEY), bytes);
+}
+legacy(run, now + 1);
+assert.equal(readQuiz(lab, now + 1).session.index, 2);
+const retake = begin(lab, 'quiz');
+assert(quizCursor(retake)({ ...retake, attempts: [right] }, true));
+for (const attempt of [all5, retry]) {
+  saveQuiz(attempt, false, now);
+  assert.deepEqual(readQuiz(lab, now).session, attempt);
+}
+const waiting = quizCursor(retry);
+data.set(gradeKey, JSON.stringify({ [lab.id]: { ...result, attempts: 2 } }));
+assert.equal(readQuiz(lab, now), null);
+assert(!waiting({ ...retry, phase: 'results' }, false));
+legacy(course, now - 1);
+data.set(gradeKey, JSON.stringify({ 'mixed-male': result }));
+assert.equal(savedRound('mixed-male'), 0);
+assert.equal(readQuiz(mixed, now), null);
+saveQuiz(course, false, now);
+assert.equal(savedRound('mixed-male'), 3);
+assert.equal(readQuiz(mixedSet(male, 8), now).session.index, 1);
+const review = missedReviewSet([lab], { [lab.id]: { misses: [0, 1] } });
+saveQuiz({ ...begin(review, 'quiz'), attempts: [miss] }, false, now);
+assert.equal(readQuiz(review, now).session.index, 1);
+console.log('Prior grade, equal time retake, partial resume, retry, mixed rollover and missed review passed.');

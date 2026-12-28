@@ -1,6 +1,7 @@
 // Exercise the study state machine without a browser or persistent profile.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
 import { PRACTICALS } from '../app/practicals.ts';
 import { assembleMaleJoints } from '../app/male-joints.ts';
 import { assembleMaleCns } from '../app/male-cns.ts';
@@ -8,6 +9,7 @@ import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 import { assembleThorax } from '../app/thorax-fit.ts';
 import {
   begin,
+  createProgressStore,
   readStoredProgressRecords as readProgressRecords,
   beginRecall,
   linkedLesson,
@@ -26,6 +28,24 @@ import {
   visibleIds,
   writeLocal,
 } from '../app/studio.ts';
+
+// Every tile must identify exactly one target, including through typed-answer synonyms.
+for (const lab of UNDERGRADUATE) {
+  assert(lab.steps.every((step) => step.beats?.length), lab.id + ' missing captions');
+  assert.equal(lab.names?.length, 4, lab.id + ' practice bank');
+  const targets = new Set();
+  for (const task of lab.names) {
+    for (const id of task.ids) {
+      assert(!targets.has(id), lab.id + ' duplicate practice target ' + id);
+      targets.add(id);
+    }
+    for (const tile of lab.names) {
+      for (const term of [tile.name, ...(tile.aliases ?? [])]) {
+        assert.equal(matchRecallAnswer(term, task.name, task.aliases), tile === task, lab.id + ': ' + term + ' / ' + task.name);
+      }
+    }
+  }
+}
 
 const load = (file) => JSON.parse(readFileSync(new URL('../public/models/' + file, import.meta.url)));
 const models = {
@@ -304,6 +324,127 @@ try {
   data.set('atlas.studio.lessons', '{');
   assert.deepEqual(readLocal('lessons', {}), {});
   assert.deepEqual(readProgressRecords(), {});
+  // A tab running the previous release can still replace the whole lessons key.
+  const ug = UNDERGRADUATE.find(l => l.id.startsWith('ug-')).id;
+  const basic = 'body-directions';
+  const scoped = 'atlas.studio.undergraduateLessons';
+  const left = createProgressStore(), right = createProgressStore();
+  const save = (store, patch) => store.update(latest => ({ ...latest, ...patch }));
+  writeLocal('lessons', records);
+  left.read();
+  right.read();
+  save(left, { [ug]: { step: 1, score: 4 } });
+  writeLocal('lessons', { [first]: { score: 3, step: 2 } });
+  assert.deepEqual(readProgressRecords()[ug], { step: 1, score: 4 });
+  save(right, { [basic]: { step: 2 } });
+  save(left, { [second]: { read: true } });
+  assert.deepEqual(right.read(), {
+    [first]: { score: 3, step: 2 }, [second]: { read: true }, [ug]: { step: 1, score: 4 }, [basic]: { step: 2 },
+  });
+  // Restore is an explicit replacement of only the supplied records, even if older.
+  save(left, { [ug]: { step: 0 } });
+  assert.deepEqual(right.read()[ug], { step: 0 });
+  left.update(({ [ug]: removed, ...rest }) => {
+    assert.deepEqual(removed, { step: 0 });
+    return rest;
+  });
+  save(right, { [second]: { read: false } });
+  assert.equal(readProgressRecords()[ug], undefined);
+  left.update(() => ({}));
+  writeLocal('lessons', { [ug]: { score: 4 } });
+  assert.deepEqual(right.read(), {});
+  data.delete(scoped);
+  writeLocal('lessons', { [ug]: { score: 2 }, future: { read: true } });
+  save(left, { [first]: { step: 1 } });
+  assert.deepEqual(readLocal('lessons', {}), { future: { read: true }, [first]: { step: 1 } });
+  assert.deepEqual(readProgressRecords()[ug], { score: 2 });
+  writeLocal('undergraduateLessons', { [first]: { score: 5 }, [ug]: { step: -1 } });
+  assert.deepEqual(readProgressRecords(), { future: { read: true }, [first]: { step: 1 } });
+  data.set(scoped, '{');
+  save(right, { [first]: { step: 2 } });
+  assert.equal(data.get(scoped), '{');
+  data.delete(scoped);
+  data.delete('atlas.studio.lessons');
+  save(left, { [basic]: { step: 3 } });
+  assert.deepEqual(right.read(), { [basic]: { step: 3 } });
+  data.delete(scoped);
+  // A queued save must calculate against the records present when the lock is granted.
+  const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  try {
+    const queue = [];
+    const locks = {
+      request(name, options, grant) {
+        assert.equal(name, 'atlas.studio.progress');
+        assert(options.signal instanceof AbortSignal);
+        return new Promise(resolve => queue.push(() => resolve(grant())));
+      },
+    };
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { locks } });
+    const tab = createProgressStore();
+    const firstSave = tab.save(current => ({ ...current, [ug]: { ...current[ug], step: 3 } }));
+    const secondSave = tab.save(current => ({ ...current, [basic]: { step: 1 } }));
+    const exporting = tab.forExport();
+    await Promise.resolve();
+    assert.equal(queue.length, 1);
+    data.set(scoped, JSON.stringify({ [ug]: { score: 4 }, [basic]: { step: 0 } }));
+    queue.shift()();
+    await firstSave;
+    await Promise.resolve();
+    assert.equal(queue.length, 1);
+    queue.shift()();
+    await secondSave;
+    assert.deepEqual(await exporting, { [ug]: { score: 4, step: 3 }, [basic]: { step: 1 } });
+    const prior = data.get(scoped);
+    locks.request = () => Promise.reject(new Error('Lock denied'));
+    const denied = createProgressStore();
+    await denied.save(current => ({ ...current, [basic]: { step: 4 } }));
+    assert(denied.isTemporary());
+    assert.equal((await denied.forExport())[basic].step, 4);
+    assert.equal(data.get(scoped), prior);
+    data.delete(scoped);
+  } finally {
+    if (nav) Object.defineProperty(globalThis, 'navigator', nav);
+    else delete globalThis.navigator;
+  }
+  // Failure must not report a durable restore or discard the previous bytes.
+  const legacy = 'atlas.studio.lessons';
+  const fixture = { [first]: { step: 1 }, [ug]: { step: 2 } };
+  for (const bad of ['{', 'null', '[]', JSON.stringify({ [ug]: { step: -1 } })]) {
+    data.set(legacy, JSON.stringify(fixture));
+    data.set(scoped, bad);
+    const broken = createProgressStore();
+    assert.deepEqual(broken.read(), fixture);
+    save(broken, { [ug]: { step: 3 } });
+    assert(broken.isTemporary());
+    assert.equal(data.get(scoped), bad);
+    assert.deepEqual(readProgressRecords(), fixture);
+  }
+  data.set(scoped, '{}');
+  assert.equal(readProgressRecords()[ug], undefined);
+  const initial = JSON.stringify({ [first]: { step: 0 } });
+  const changed = JSON.stringify({ [ug]: { step: 4 } });
+  for (const failure of ['quota', 'silent', 'conflict']) {
+    data.set(legacy, initial);
+    data.delete(scoped);
+    mockStorage({
+      getItem: key => data.get(key) ?? null,
+      removeItem: key => data.delete(key),
+      setItem(key, value) {
+        if (key === scoped) return data.set(key, value);
+        if (failure === 'silent') return;
+        if (failure === 'conflict') data.set(scoped, changed);
+        throw new Error('Storage full');
+      },
+    });
+    const tab = createProgressStore();
+    save(tab, fixture);
+    assert(tab.isTemporary());
+    assert.deepEqual(tab.read(), fixture);
+    assert.equal(data.get(legacy), initial);
+    assert.equal(data.get(scoped), failure === 'conflict' ? changed : undefined);
+  }
+  data.delete(legacy);
+  data.delete(scoped);
   mockStorage({
     getItem() {
       throw new Error('Storage disabled');
@@ -312,6 +453,11 @@ try {
       throw new Error('Storage full');
     },
   });
+  const blocked = createProgressStore();
+  save(blocked, records);
+  save(blocked, { [ug]: { step: 1 } });
+  assert(blocked.isTemporary());
+  assert.deepEqual(blocked.read(), { ...records, [ug]: { step: 1 } });
   assert.doesNotThrow(() => writeLocal('lessons', records));
   assert.deepEqual(readLocal('lessons', {}), {});
   assert.deepEqual(readProgressRecords(), {});

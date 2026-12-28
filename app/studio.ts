@@ -287,6 +287,21 @@ export function missedReviewSet(
   };
 }
 
+// Only Next advances a guided reading. A section jump may preview material
+// beyond the saved step, but cannot earn credit for the intervening steps.
+export function advanceReading(old: StudyRecord | undefined, run: Session, beat: number, now = Date.now()) {
+  const { lesson, phase, index } = run;
+  if (phase !== 'learn' || old?.read || index !== (old?.step ?? 0)) return old;
+  const beats = lesson.steps[index]?.beats;
+  if (!beats || beat < 0 || beat >= beats.length) return old;
+  const step = beat + 1 === beats.length ? index + 1 : index;
+  const next = lesson.steps[step]?.beats;
+  if (!next) return old;
+  const read = step === lesson.steps.length - 1 && (step === index ? beat + 1 : 0) === next.length - 1;
+  if (!read && step === index) return old;
+  return { ...old, step, read, lastStudy: now };
+}
+
 export function recordSession(old: StudyRecord | undefined, run: Session, now = Date.now()): StudyRecord {
   const { lesson, phase, index, order, attempts, retry } = run;
   const record = { ...old, lastStudy: now };
@@ -563,8 +578,7 @@ export function canReuseExplorer(
   return ready && sameSex && activeKey === lesson.sex && !!atlas && verifiedScene(lesson, atlas);
 }
 
-export function readStoredProgressRecords(): RecordsByLesson {
-  const raw = readLocal<unknown>('lessons', null);
+function validProgress(raw: unknown): RecordsByLesson {
   const object = (v: unknown): v is Record<string, unknown> =>
     !!v && typeof v === 'object' && !Array.isArray(v);
   if (!object(raw) || Object.hasOwn(raw, 'records') || Object.hasOwn(raw, 'app') || Object.hasOwn(raw, 'version'))
@@ -599,6 +613,138 @@ export function readStoredProgressRecords(): RecordsByLesson {
     valid[key] = clean;
   }
   return valid;
+}
+
+// Older tabs replace the entire lessons map. They must never own new undergraduate saves.
+const undergraduateKey = 'undergraduateLessons';
+const undergraduateId = (id: string) => id === 'body-directions' || id.startsWith('ug-');
+
+function partition(records: RecordsByLesson, undergraduate: boolean) {
+  return Object.fromEntries(Object.entries(records).filter(([id]) => undergraduateId(id) === undergraduate));
+}
+
+export function createProgressStore() {
+  const keys = ['atlas.studio.' + undergraduateKey, 'atlas.studio.lessons'];
+  let memoryOnly = false;
+  let last: RecordsByLesson = {};
+
+  function decode(raw: string | null) {
+    if (raw === null) return { records: {}, damaged: false };
+    let value: unknown;
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      value = null;
+    }
+    const records = validProgress(value);
+    // Preserve both originals if either map is damaged. Keep usable rows for export.
+    const damaged = !value || typeof value !== 'object' || Array.isArray(value) ||
+      Object.keys(value).length !== Object.keys(records).length;
+    return { records, damaged };
+  }
+
+  function snapshot() {
+    if (memoryOnly) return;
+    try {
+      const raw = keys.map(key => localStorage.getItem(key));
+      const { records: legacy, damaged } = decode(raw[1]);
+      const separate = decode(raw[0]);
+      const scoped = partition(separate.records, true);
+      const invalid = separate.damaged || Object.keys(scoped).length !== Object.keys(separate.records).length;
+      if (damaged || (invalid && Object.keys(legacy).some(undergraduateId))) memoryOnly = true;
+      // A valid, explicitly empty split map still supersedes old undergraduate rows.
+      last = raw[0] === null || invalid
+        ? { ...legacy, ...scoped }
+        : { ...partition(legacy, false), ...scoped };
+      return { raw, legacy, invalid };
+    } catch {
+      memoryOnly = true;
+    }
+  }
+
+  function read() {
+    snapshot();
+    return last;
+  }
+
+  function update(change: (latest: RecordsByLesson) => RecordsByLesson) {
+    const state = snapshot();
+    const next = change(last);
+    if (state && !memoryOnly && next !== last) {
+      const { raw, legacy } = state;
+      const migrate = raw[0] === null && Object.keys(legacy).some(undergraduateId);
+      const expected = [...raw];
+      const written: number[] = [];
+      const unchanged = () => keys.every((key, i) => localStorage.getItem(key) === expected[i]);
+      try {
+        // Check just before each write and verify both keys afterwards. This is not a lock.
+        for (const [i, key] of keys.entries()) {
+          const scoped = i === 0;
+          const records = partition(next, scoped);
+          if (!migrate && JSON.stringify(records) === JSON.stringify(partition(last, scoped))) continue;
+          if (scoped && state.invalid) throw new Error('Invalid progress');
+          // Keep shadowed older-client rows intact when the split map already exists.
+          const data = JSON.stringify(!scoped && !migrate ? { ...partition(legacy, true), ...records } : records);
+          if (!unchanged()) throw new Error('Progress changed');
+          localStorage.setItem(key, data);
+          expected[i] = data;
+          written.push(i);
+        }
+        if (!unchanged()) throw new Error('Progress not saved');
+      } catch {
+        memoryOnly = true;
+        // Undo only our own writes. Never overwrite a different value from another tab.
+        for (const i of written.reverse()) {
+          try {
+            const current = localStorage.getItem(keys[i]);
+            const before = raw[i];
+            if (current === before) continue;
+            if (current !== expected[i]) break;
+            if (before === null) localStorage.removeItem(keys[i]);
+            else localStorage.setItem(keys[i], before);
+            if (localStorage.getItem(keys[i]) !== before) break;
+          } catch {
+            break;
+          }
+        }
+      }
+    }
+    last = next;
+    return next;
+  }
+
+  // Queue callbacks, not snapshots. Only the synchronous read/change/write holds the lock.
+  let pending = Promise.resolve();
+  function save(change: Parameters<typeof update>[0]) {
+    const result = pending.then(async () => {
+      if (memoryOnly) return update(change);
+      let entered = false;
+      try {
+        return await navigator.locks.request('atlas.studio.progress', { signal: AbortSignal.timeout(3000) }, () => {
+          entered = true;
+          return update(change);
+        });
+      } catch (error) {
+        if (entered) throw error;
+        // Missing, denied or timed-out locks cannot safely fall back to unlocked writes.
+        read();
+        memoryOnly = true;
+        return update(change);
+      }
+    });
+    pending = result.then(() => {}, () => {});
+    return result;
+  }
+
+  async function forExport() {
+    await pending;
+    return read();
+  }
+  return { read, update, save, forExport, isTemporary: () => memoryOnly };
+}
+
+export function readStoredProgressRecords(): RecordsByLesson {
+  return createProgressStore().read();
 }
 
 export function verifiedScene(lesson: Practical, atlas: Atlas) {

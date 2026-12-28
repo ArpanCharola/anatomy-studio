@@ -1,0 +1,244 @@
+/* Each name is its own piece of glass. It lifts off the strip and lands on the model. */
+.name-tiles { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 11px; }
+.name-tiles button,
+.anatomy-labels .lab-label.is-slot {
+  border: 1px solid var(--glass-edge);
+  border-radius: 13px;
+  background: linear-gradient(155deg, var(--glass-glint), transparent 34% 72%, var(--glass-glint)), var(--glass-base);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
+  box-shadow: inset 0 1px 0 var(--glass-lip), 0 2px 6px var(--glass-shade);
+  color: var(--ink);
+}
+.name-tiles button {
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 15px 0 10px;
+  font-size: 14.5px;
+  font-weight: 520;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.name-tiles button > * { pointer-events: none; }
+.name-tiles svg { width: 15px; height: 15px; color: var(--muted); }
+.name-tiles button:is([aria-pressed='true'], .is-moving) { border-color: var(--target); color: var(--target); }
+.name-tiles .is-moving { background: var(--surface); position: relative; z-index: 9; cursor: grabbing; pointer-events: none; }
+.caption-text.is-missed { color: var(--bad); }
+.lab-caption .name-mode { gap: 7px; padding: 0 10px; border-radius: 11px; color: var(--body); font-size: 14px; }
+.lab-caption .name-mode:hover { background: var(--glass-well); }
+.name-mode svg { width: 16px; height: 16px; }
+
+.anatomy-labels .lab-label.is-slot { padding: 0; overflow: visible; pointer-events: auto; font-size: 14px; }
+.anatomy-labels .lab-label.is-slot.is-over,
+.anatomy-labels .lab-label.is-slot:has(.is-ready) { border-color: var(--target); background: var(--mint); color: var(--target); }
+.anatomy-labels .is-slot :is(button, strong) { position: static; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: inherit; font-size: 14px; font-weight: 540; }
+.anatomy-labels .is-slot svg { width: 15px; height: 15px; stroke-width: 2.2; }
+.anatomy-labels .lab-label.is-slot.is-target { background: var(--surface); border-color: var(--target); color: var(--ink); }
+.anatomy-labels .is-target svg { color: var(--target); }
+.anatomy-labels .is-slot form { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 13px; }
+/* 16px stops iPhones from zooming the page when the field opens. */
+.anatomy-labels .is-slot input { min-width: 0; max-width: min(17ch, 56vw); padding: 0; border: 0; outline: none; background: none; box-shadow: none; color: var(--ink); caret-color: var(--target); font: inherit; font-size: 16px; }
+.anatomy-labels .is-slot:has(input:focus) { border-color: var(--target); }
+.anatomy-labels .is-slot form button { display: grid; place-items: center; width: 36px; min-height: 34px; padding: 0; border-radius: 10px; background: var(--target); color: var(--paper); }
+.anatomy-labels .is-slot form button:disabled { opacity: 1; background: var(--glass-well); color: var(--muted); }
+
+@media (min-width: 851px) and (min-height: 551px) {
+  .studio.is-captioned:has(.name-tiles) { --floor: 156px; }
+  .lab-caption:has(.name-tiles) { width: min(820px, calc(100% - 2 * var(--gap))); }
+}
+@media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
+  .studio.is-captioned:has(.name-tiles) { --floor: 268px; }
+  .lab-caption:has(> .caption-arrow) .caption-path.is-quiz { grid-column: 2; }
+  .name-tiles { display: grid; grid-template-columns: 1fr 1fr; }
+  .name-tiles button { min-height: 48px; justify-content: flex-start; font-size: 14px; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .name-tiles { flex-wrap: nowrap; gap: 6px; margin-top: 6px; }
+  .name-tiles button { min-height: 40px; padding: 0 9px 0 6px; font-size: 13px; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .name-tiles button, .anatomy-labels .lab-label.is-slot { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--line-strong); box-shadow: none; }
+}
+
+/* The unscored shelf shares the guided glass, without changing quiz controls. */
+.studio.is-studying.is-captioned:has(.lab-caption[data-practice]) {
+  --practice-edge: calc(8px + var(--sab));
+  --floor: calc(var(--reading-height, 130px) + var(--practice-edge) + 5px);
+}
+.lab-caption[data-practice] {
+  bottom: var(--practice-edge);
+  padding: 8px 9px;
+  column-gap: 10px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: inset 0 1px var(--glass-lip), inset 0 -1px var(--glass-glint), var(--glass-shadow);
+}
+@supports (backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+    .lab-caption[data-practice] {
+      background: linear-gradient(155deg, var(--glass-glint), transparent 34% 72%, var(--glass-glint)), var(--glass-base);
+      backdrop-filter: blur(24px) saturate(145%);
+    }
+  }
+}
+.lab-caption[data-practice] .caption-body { min-width: 0; min-height: 0; }
+.lab-caption[data-practice] .caption-text { font-size: .96875rem; line-height: 1.32; }
+.lab-caption[data-practice] .caption-arrow {
+  width: 44px; height: 44px; border: 0; border-radius: 13px;
+  background: transparent; color: var(--body); box-shadow: none;
+}
+.lab-caption[data-practice] .caption-arrow.primary {
+  color: var(--target); background: var(--glass-selected);
+  box-shadow: inset 0 1px var(--glass-lip), 0 0 0 1px var(--glass-edge), 0 2px 5px var(--glass-shade);
+}
+.lab-caption[data-practice] .caption-next button { min-height: 44px; }
+.lab-caption[data-practice] .name-tiles {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px;
+}
+.lab-caption[data-practice] .name-tiles button {
+  min-width: min-content; min-height: 44px; padding: 4px 7px; gap: 5px; font-size: .875rem;
+}
+.lab-caption[data-practice] .name-tiles span { min-width: min-content; overflow-wrap: normal; }
+.lab-caption[data-practice] button:focus-visible { outline: 2px solid var(--target); outline-offset: 1px; }
+@media (min-width: 541px) and (orientation: landscape), (min-width: 701px) {
+  .lab-caption[data-practice] .caption-body { display: contents; }
+  .lab-caption[data-practice] .caption-text { grid-area: 1 / 2 / 3; }
+  .lab-caption[data-practice] .name-tiles { grid-area: 3 / 1 / 4 / -1; }
+  .lab-caption[data-practice] > .caption-arrow { grid-area: 1 / 1 / 3; }
+  .lab-caption[data-practice] .caption-next { grid-area: 1 / 3 / 3; }
+}
+@media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
+  .lab-caption[data-practice] { padding: 10px 8px 5px; column-gap: 7px; row-gap: 4px; }
+  .lab-caption[data-practice] .caption-text { padding-inline: 3px; }
+  .lab-caption[data-practice] .name-tiles { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 355px), (min-width: 541px) and (max-width: 660px) and (orientation: landscape) {
+  .lab-caption[data-practice] .name-tiles { gap: 6px; }
+  .lab-caption[data-practice] .name-tiles button { font-size: .8125rem; gap: 3px; padding-inline: 3px; }
+}
+@media (min-width: 541px) and (max-width: 1000px) {
+  .studio.is-studying.is-captioned:has(.lab-caption[data-practice]) .model-caption { bottom: var(--floor); }
+  .studio.is-studying.is-captioned:has(.lab-caption[data-practice]) .aperture { bottom: calc(var(--floor) + 24px); }
+}
+/* On short phones the taller retry hint can push the first target under the title. */
+@media (max-width: 540px) and (max-height: 680px) {
+  .studio.is-captioned:has(.lab-caption[data-practice]) .aperture { top: calc(var(--head) + 56px); }
+}
+@media (min-width: 541px) and (max-width: 850px) and (max-height: 550px) {
+  .lab-caption[data-practice] { padding-block: 5px; }
+}
+
+/* Put the prompt, progress and mode together above the bank on a phone. */
+@media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
+  .lab-caption[data-practice]:has(.name-tiles) {
+    padding: 3px 7px 5px;
+    gap: 0 5px;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+  .lab-caption[data-practice]:has(.name-tiles) .caption-body { display: contents; }
+  .lab-caption[data-practice]:has(.name-tiles) .caption-text {
+    grid-area: 1 / 2 / 3;
+    align-self: center;
+    padding: 0;
+    font-size: .875rem;
+    line-height: 1.24;
+  }
+  .lab-caption[data-practice]:has(.name-tiles) > .caption-arrow { grid-area: 1 / 1 / 3; }
+  .lab-caption[data-practice]:has(.name-tiles) .caption-next { grid-area: 1 / 3 / 3; }
+  .lab-caption[data-practice] .name-mode { font-size: .8125rem; gap: 5px; padding-inline: 6px; }
+  .lab-caption[data-practice] .name-tiles { grid-area: 3 / 1 / 4 / -1; margin-top: 2px; gap: 6px; }
+}
+@media (min-width: 541px) and (max-height: 410px) and (orientation: landscape) {
+  .studio.is-captioned:has(.lab-caption[data-practice] .name-tiles) .tools {
+    top: auto;
+    bottom: var(--floor);
+    transform: none;
+  }
+}
+
+/* Allow one row only when the four English names have room at the current text size. */
+@media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
+  .lab-caption[data-practice]:lang(en):has(.name-tiles button:nth-child(4):last-child) {
+    container: practice-bank / inline-size;
+  }
+  @container practice-bank (min-width: 28rem) and (min-width: 32em) {
+    .lab-caption[data-practice] .name-tiles { grid-template-columns: repeat(4, auto); gap: 5px; }
+    .lab-caption[data-practice] .name-tiles button { font-size: .8125rem; gap: 2px; padding-inline: 4px; }
+    .lab-caption[data-practice] .name-tiles svg { width: 12px; }
+  }
+}
+
+.lab-caption[data-practice] .practice-count {
+  margin-inline-start: .375rem;
+  font-size: .8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--target);
+}
+@media (max-width: 355px) {
+  .lab-caption[data-practice]:has(.name-tiles) .caption-text { font-size: .8125rem; }
+  .lab-caption[data-practice] .practice-count { margin-inline-start: .1875rem; }
+}
+@media (prefers-contrast: more) {
+  .lab-caption[data-practice] .practice-count { color: var(--ink); }
+}
+
+/* Keep long source credits clear of the return-to-bank control above a keyboard. */
+@media (min-width: 370px) and (max-width: 426px) and (max-height: 410px) {
+  .studio.is-captioned:has(.is-slot input):has(.lab-caption[data-practice]) {
+    .lab-caption .caption-body { padding-bottom: 26px; }
+    .model-caption { left: 18px; bottom: 55px; }
+  }
+}
+
+/* When the keyboard leaves one row for actions, share its center with the credit. */
+@media (max-width: 426px) and (max-height: 290px) {
+  .studio.is-captioned:has(.is-slot input):has(.lab-caption[data-practice]) {
+    .lab-caption { row-gap: 0; padding-block: 2px; }
+    .lab-caption .caption-body { padding-bottom: 0; }
+    .lab-caption .caption-text:lang(zh-CN) { font-size: min(.96875rem, 16px); margin-inline: -6px; }
+    .lab-caption .name-mode { max-width: 140px; white-space: normal; }
+    .model-caption {
+      left: 65px; bottom: 8px; height: 42px; max-width: calc(100% - 232px);
+      padding: 0 3px; line-height: 1.2; white-space: normal;
+    }
+  }
+}
+
+/* Keep the practice title clear of the central marker on short landscape phones. */
+@media (min-width: 541px) and (max-width: 730px) and (max-height: 400px) {
+  .studio.is-captioned:has(.lab-caption[data-practice]) {
+    .caption-head { top: calc(var(--head) + 6px); max-width: 34vw; }
+    .caption-head .caption-course { flex-shrink: 1; padding: 0; }
+    .caption-course span { white-space: normal; text-align: start; text-wrap: balance; }
+  }
+}
+
+/* Keep the prompt and count between the same controls when switching to typing. */
+@media (min-width: 23.5rem) and (max-width: 700px) and (orientation: portrait) and (min-height: 411px) {
+  .lab-caption[data-practice]:lang(en):has(.name-mode):not(:has(.name-tiles, .is-missed)) {
+    padding: 5px 7px;
+    column-gap: 5px;
+    .caption-body { grid-column: 2; order: 0; padding: 0; }
+    .caption-text { padding: 0; }
+  }
+}
+
+@media (max-width: 426px) and (max-height: 330px) and (pointer: coarse) {
+  .studio.is-captioned:has(.is-slot input):has(.lab-caption[data-practice]:lang(en)) {
+    .caption-head { top: 62px; padding: 0 4px; }
+    .caption-head .caption-course { flex-shrink: 1; padding: 0; }
+    .caption-course span { white-space: normal; text-wrap: balance; text-align: start; }
+    .view-float { top: 59px; }
+    .tools { flex-direction: row; top: 105px; transform: none; padding: 0; gap: 1px; inset-inline-end: 4px; }
+    .lab-caption .caption-text { line-height: 1.2; }
+    @media (max-height: 290px) { .lab-caption { bottom: 1px; padding-block: 1px; } }
+  }
+}
+@media (max-width: 350px) and (max-height: 330px) and (pointer: coarse) {
+  .anatomy-labels .is-slot form { padding-inline: 5px 2px; gap: 1px; }
+  .anatomy-labels .is-slot input { max-width: min(17ch, 51vw); }
+}

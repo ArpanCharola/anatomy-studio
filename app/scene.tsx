@@ -110,6 +110,9 @@ interface Props {
   state: SceneState;
   progressivePicking?: boolean;
   labelIds?: readonly string[];
+  /** Point only at surfaces in view. A lesson must not aim a line at the muscle in front. */
+  labelInView?: boolean;
+  placing?: boolean;
   onLabelPositions?: (points: LabelPosition[]) => void;
   contextIds?: string[];
   previewIds?: string[];
@@ -1411,20 +1414,102 @@ export default function AnatomyScene(props: Props) {
     let w = 0,
       h = 0;
     let reportedLabels: LabelPosition[] | undefined;
+    const inView = new Map<string, T.Vector3>();
+    let settledKey = '', settling = 0;
+    let settledGroup = '';
+    const labelRetries = 6;
+    // Once the camera rests, pick the most central point of each part that a tap would reach.
+    function settleLabels(key: string, ids: readonly string[], tries = labelRetries) {
+      if (disposed) return;
+      // Taps are ignored until the view has loaded, so wait for it.
+      if (viewLoad() < 100) {
+        settling = window.setTimeout(settleLabels, 200, key, ids, tries);
+        return;
+      }
+      settledKey = key;
+      const group = ids.length > 1 || latest.current.placing ? ids.join(',') : '';
+      const previous = group && group === settledGroup ? new Map(inView) : undefined;
+      settledGroup = group;
+      inView.clear();
+      const at = new T.Vector3();
+      for (const id of ids) {
+        const i = indexById.get(id);
+        const mesh = i === undefined ? undefined : pickers[i];
+        const positions = mesh?.geometry.getAttribute('position');
+        if (!mesh || !positions) continue;
+        // Reuse a point only if the ray still reaches that surface, and the
+        // rounded pixel displayed by the label also picks the same structure.
+        const prior = previous?.get(id);
+        if (prior) {
+          const world = prior.clone().applyMatrix4(mesh.matrixWorld);
+          at.copy(world).project(camera);
+          if (Math.abs(at.x) < 1 && Math.abs(at.y) < 1 && Math.abs(at.z) <= 1) {
+            const x = ((1 + at.x) * w) / 2, y = ((1 - at.y) * h) / 2;
+            const hit = pick(x, y);
+            if (hit && hit.index === i && hit.point.distanceToSquared(world) < 1e-10 &&
+                pick(Math.round(x), Math.round(y))?.index === i) {
+              inView.set(id, prior);
+              continue;
+            }
+          }
+        }
+        const seen: { point: T.Vector3; x: number; y: number }[] = [];
+        const step = Math.max(1, Math.floor(positions.count / 36));
+        // A narrow visible strip can fall between samples. Stagger the existing single-label retries.
+        const retry = ids.length === 1 && tries < labelRetries;
+        const start = retry ? Math.floor(step * (labelRetries - tries) / (labelRetries + 1)) : 0;
+        for (let v = start; v < positions.count; v += step) {
+          const point = new T.Vector3().fromBufferAttribute(positions, v);
+          at.copy(point).applyMatrix4(mesh.matrixWorld).project(camera);
+          const x = ((1 + at.x) * w) / 2, y = ((1 - at.y) * h) / 2;
+          if (Math.abs(at.x) >= 1 || Math.abs(at.y) >= 1) continue;
+          if (retry) {
+            const hit = pick(Math.round(x), Math.round(y));
+            if (!hit || hit.index !== i) continue;
+            inView.set(id, mesh.worldToLocal(hit.point.clone()));
+            break;
+          }
+          if (group) {
+            const hit = pick(Math.round(x), Math.round(y));
+            if (hit && hit.index === i) seen.push({ point: mesh.worldToLocal(hit.point.clone()), x, y });
+          } else if (pick(x, y)?.index === i) seen.push({ point, x, y });
+        }
+        if (!seen.length) continue;
+        const cx = seen.reduce((n, p) => n + p.x, 0) / seen.length, cy = seen.reduce((n, p) => n + p.y, 0) / seen.length;
+        const off = (p: { x: number; y: number }) => Math.hypot(p.x - cx, p.y - cy);
+        // A flat muscle has few vertices in the middle, so try the center of what shows first.
+        const middle = group ? pick(Math.round(cx), Math.round(cy)) : pick(cx, cy);
+        inView.set(id, middle && middle.index === i
+          ? mesh.worldToLocal(middle.point.clone())
+          : seen.reduce((a, b) => (off(b) < off(a) ? b : a)).point);
+      }
+      updateLabels();
+      // A part can become selectable just after the first frame that shows it.
+      if (inView.size < ids.length && tries && key === settledKey)
+        settling = window.setTimeout(settleLabels, 350, key, ids, tries - 1);
+    }
     function updateLabels() {
-      const { labelIds, onLabelPositions, state } = latest.current;
+      const { labelIds, onLabelPositions, labelInView } = latest.current;
       if (!onLabelPositions) {
         reportedLabels = undefined;
         return;
       }
       const points: LabelPosition[] = [];
-      if (labelIds?.length && !state.hideHints) {
+      if (labelInView && labelIds?.length) {
+        const key = [w, h, !!latest.current.placing, ...labelIds, ...camera.matrixWorld.elements.map((n) => n.toFixed(4))].join();
+        if (key !== settledKey) {
+          clearTimeout(settling);
+          settling = window.setTimeout(settleLabels, 140, key, labelIds);
+        }
+      }
+      if (labelIds?.length) {
         for (const id of labelIds) {
           const i = indexById.get(id);
           if (i === undefined || (!data[i * 4 + 3] && !hdEntries.get(id)?.mesh.visible)) continue;
           const mesh = pickers[i];
           if (!mesh || !selectedData[i * 4 + 1] || (outerSkin[i] && !materials.get('integumentary')?.opacity)) continue;
-          const point = projectPartLabel(mesh, camera, w, h, clipActive ? clipPlane : undefined);
+          if (labelInView && !inView.has(id)) continue;
+          const point = projectPartLabel(mesh, camera, w, h, clipActive ? clipPlane : undefined, labelInView ? inView.get(id) : undefined);
           if (point) points.push({ id, ...point });
         }
       }
@@ -2122,6 +2207,7 @@ export default function AnatomyScene(props: Props) {
     return () => {
       if (grab?.moved) latest.current.onDraggingPart?.(false);
       disposed = true;
+      clearTimeout(settling);
       redraw.current = null;
       orbitHandler.current = null;
       unsubscribeClip();

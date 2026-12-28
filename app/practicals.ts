@@ -25,11 +25,26 @@ import {
   backMusclesSpinalCord,
 } from './lessons/male-preclinical.ts';
 
+export type Beat = {
+  text: string;
+  labels?: [id: string, name: string][];
+  highlight?: string[];
+  angle?: number;
+};
+
+// Two or three short facts a reader can open from a label.
+export type PartNote = { ids: string[]; name: string; facts: [term: string, value: string][] };
+
 export type PracticalStep = {
+  // The name of this stretch on a captioned lab's path.
+  short?: string;
+  beats?: Beat[];
   title: string;
   text: string;
   only: string[];
   highlight: string[];
+  // A plain name for the highlighted parts when their own names would make a list.
+  target?: string;
   angle?: number;
   focus?: string[];
   focusBounds?: [number[], number[]];
@@ -51,6 +66,9 @@ export type PracticalQuestion = {
   focusBounds?: [number[], number[]];
 };
 
+/** A name to place or type on the model. `step` is the lab step that shows it. */
+export type NameTask = { ids: string[]; name: string; aliases?: string[]; step: number; hint: string; fact: string };
+
 export type Practical = {
   blockId?: string;
   id: string;
@@ -61,6 +79,8 @@ export type Practical = {
   objectives: string[];
   sex: 'male' | 'female';
   steps: PracticalStep[];
+  notes?: PartNote[];
+  names?: NameTask[];
   questions: PracticalQuestion[];
   sources: { title: string; url: string }[];
 };
