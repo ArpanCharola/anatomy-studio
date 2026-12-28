@@ -961,7 +961,7 @@ export const messages = {
   'Next block': 'Próximo bloco',
   'Start here': 'Comece aqui',
   'Resume at step {n}': 'Retomar na etapa {n}',
-  'Start lab {n}': 'Iniciar aula prática {n}',
+  'Start lab': 'Iniciar aula prática',
   '{steps} guided steps in 3D, about {min} min, then a {n}-question quiz': '{steps} etapas guiadas em 3D (cerca de {min} min) e um teste com {n} questões',
   'Practice {n} landmarks': 'Praticar com {n} pontos de referência',
   'Practice 1 landmark': 'Praticar com 1 ponto de referência',

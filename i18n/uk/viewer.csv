@@ -952,7 +952,7 @@
 "Next block","Наступний блок"
 "Start here","Почніть тут"
 "Resume at step {n}","Продовжити з кроку {n}"
-"Start lab {n}","Почати практикум {n}"
+"Start lab","Почати практикум"
 "{steps} guided steps in 3D, about {min} min, then a {n}-question quiz","Кроків із підказками в 3D {steps}, близько {min} хв, потім тест на {n} запитань"
 "Practice {n} landmarks","Опрацювати орієнтири ({n})"
 "Practice 1 landmark","Опрацювати 1 орієнтир"

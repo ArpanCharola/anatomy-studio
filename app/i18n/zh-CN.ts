@@ -961,7 +961,7 @@ export const messages = {
   'Next block': '下一单元',
   'Start here': '从这里开始',
   'Resume at step {n}': '从第 {n} 步继续',
-  'Start lab {n}': '开始第 {n} 节实验课',
+  'Start lab': '开始实验课',
   '{steps} guided steps in 3D, about {min} min, then a {n}-question quiz': '按指引在三维模型上完成 {steps} 步，约需 {min} 分钟，随后有 {n} 道测验题',
   'Practice {n} landmarks': '练习辨认 {n} 个解剖标志',
   'Practice 1 landmark': '练习辨认 1 个解剖标志',
