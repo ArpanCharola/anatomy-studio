@@ -112,7 +112,9 @@ export function Library({
   };
   // Return to whatever the learner left most recently, wherever it sits in the course.
   const leftAt = (l: Practical) => Math.max(quizzes.labs.get(l.id)?.at ?? 0, records[l.id]?.lastStudy ?? 0);
-  const unfinished = path
+  // An unfinished quiz stays in reach when the model filter would hide its lab.
+  const unfinished = labsFor(level, false)
+    .filter((l) => path.includes(l) || quizzes.labs.has(l.id))
     .filter((l) => quizzes.labs.has(l.id) || (records[l.id]?.score == null && (records[l.id]?.read || !!records[l.id]?.step)))
     .sort((a, b) => leftAt(b) - leftAt(a))[0];
   const latest = path
@@ -152,7 +154,7 @@ export function Library({
         blockMatch: !!needle && blockMatch,
         labs: b.labs.filter((u) => {
           if (filter === 'review' && !isDueForReview(records[u.id])) return false;
-          if (filter !== 'review' && maleOnly && u.sex !== 'male') return false;
+          if (filter !== 'review' && maleOnly && u.sex !== 'male' && !quizzes.labs.has(u.id)) return false;
           if (filter === 'open' && records[u.id]?.score != null) return false;
           return (
             blockMatch ||
@@ -434,7 +436,7 @@ export function Library({
                         <span>
                           <small>
                             {t('Lab')} {labNumber(u.id)}
-                            {!maleOnly && (' · ' + t(u.sex === 'male' ? 'Male' : 'Female'))} ·{' '}
+                            {(!maleOnly || u.sex === 'female') && (' · ' + t(u.sex === 'male' ? 'Male' : 'Female'))} ·{' '}
                             {quizzes.labs.has(u.id)
                               ? `${t('Quiz')} · ${quizPlace(quizzes.labs.get(u.id)!)}`
                               : r?.score == null && r?.read
