@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { chapterFor, chapters, everyLab, labNumber, labsFor, orderedLabs, parseProgressBackup, reviewIndex, resumePoint } from '../app/curriculum.ts';
+import { chapterFor, chapters, chaptersFor, everyLab, labNumber, labsFor, orderedLabs, parseProgressBackup, reviewIndex, resumePoint } from '../app/curriculum.ts';
 import { PRACTICALS } from '../app/practicals.ts';
 import { sharedLab, UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
+import { UNDERGRADUATE_READINGS } from '../app/lessons/undergraduate-readings.ts';
 import { reviewMap, connections } from '../app/question-links.ts';
 import { initial, mixedSet } from '../app/studio.ts';
 import { spread, movePiece, undoMove, holdSelection, held } from '../app/dissection.ts';
@@ -17,6 +18,18 @@ assert.equal(route[0].id, 'body-directions');
 assert(route.some((l) => l.sex === 'female'), 'The male filter must not shorten the undergraduate level');
 assert(route.every((l) => !allIds.includes(l.id) && chapterFor(l.id)));
 assert.deepEqual(labsFor('preclinical', false), orderedLabs);
+// Beginners get their own short readings, and the preclinical ones stay as they are.
+const beginner = chaptersFor('undergraduate');
+assert.deepEqual(beginner.map((b) => b.id).sort(), Object.keys(UNDERGRADUATE_READINGS).sort());
+for (const block of beginner) {
+  const full = chapters.find((b) => b.id === block.id);
+  assert.notEqual(block.sections, full.sections, block.id);
+  assert.equal(block.sources, full.sources);
+  for (const s of block.sections) {
+    const words = s.text.split(/\s+/).length;
+    assert(s.title && words >= 25 && words <= 70, block.id + ': ' + s.title + ' has ' + words + ' words');
+  }
+}
 assert.equal(everyLab.length, allIds.length + route.length);
 for (const labs of [route, orderedLabs]) labs.forEach((l, i) => assert.equal(Number(labNumber(l.id)), i + 1));
 // Rewording must not change what a lab shows or which answer is right.

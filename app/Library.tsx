@@ -163,7 +163,7 @@ export function Library({
     .filter((b) => b.labs.length);
   const shown = choices.find((b) => b.id === selected || b.labs.some((l) => l.id === selected)) ?? choices[0];
   const matchCount = choices.reduce((sum, b) => sum + b.labs.length, 0);
-  const block = chapters.find((b) => b.id === shown?.id);
+  const block = chaptersFor(level).find((b) => b.id === shown?.id) ?? chapters.find((b) => b.id === shown?.id);
   const lab =
     shown?.labs.find((l) => l.id === selected) ?? (filter !== 'all' || needle ? shown?.labs[0] : undefined);
   const lead = lab ?? shown?.labs[0];

@@ -2,6 +2,7 @@ import { reviewMap } from './question-links.ts';
 import { BLOCKS } from './course-content.ts';
 import { PRACTICALS, type Practical } from './practicals.ts';
 import { sharedLab, UNDERGRADUATE } from './lessons/undergraduate.ts';
+import { UNDERGRADUATE_READINGS } from './lessons/undergraduate-readings.ts';
 import type { RecordsByLesson, StudyRecord } from './studio';
 
 const lookup = new Map([...PRACTICALS, ...UNDERGRADUATE].map((l) => [l.id, l]));
@@ -16,11 +17,12 @@ export const orderedLabs = chapters.flatMap((b) => b.labs);
 export const ordinal = (index: number) => String(index + 1).padStart(2, '0');
 
 // The undergraduate level is a shorter route in the same regional order, with
-// its own labs. It opens with the vocabulary lab.
+// its own labs and readings. It opens with the vocabulary lab.
 export type Level = 'undergraduate' | 'preclinical';
 const undergraduate = chapters
   .map((b) => ({
     ...b,
+    ...UNDERGRADUATE_READINGS[b.id],
     labs: UNDERGRADUATE.filter((l) => b.lessons.includes(sharedLab(l.id)) || (!b.index && l.id === 'body-directions')),
   }))
   .filter((b) => b.labs.length);
