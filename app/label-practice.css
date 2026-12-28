@@ -38,7 +38,7 @@
 .anatomy-labels .is-target svg { color: var(--target); }
 .anatomy-labels .is-slot form { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 13px; }
 /* 16px stops iPhones from zooming the page when the field opens. */
-.anatomy-labels .is-slot input { min-width: 0; max-width: min(17ch, 56vw); padding: 0; border: 0; outline: none; background: none; box-shadow: none; color: var(--ink); caret-color: var(--target); font: inherit; font-size: 16px; }
+.anatomy-labels .is-slot input { min-width: 0; max-width: min(24ch, 56vw); padding: 0; border: 0; outline: none; background: none; box-shadow: none; color: var(--ink); caret-color: var(--target); font: inherit; font-size: 16px; }
 .anatomy-labels .is-slot:has(input:focus) { border-color: var(--target); }
 .anatomy-labels .is-slot form button { display: grid; place-items: center; width: 36px; min-height: 34px; padding: 0; border-radius: 10px; background: var(--target); color: var(--paper); }
 .anatomy-labels .is-slot form button:disabled { opacity: 1; background: var(--glass-well); color: var(--muted); }
