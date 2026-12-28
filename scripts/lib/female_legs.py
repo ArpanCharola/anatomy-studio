@@ -11,6 +11,18 @@ from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / "public" / "models"
+# Donor muscles placed by fit-female-thighs.py. The rest belong to the lower leg.
+HIP = [
+    "Gluteus maximus", "Gluteus medius", "Gluteus minimus", "Iliacus", "Inferior gemellus",
+    "Obturator externus", "Obturator internus", "Pectineus", "Piriformis", "Psoas major",
+    "Quadratus femoris", "Superior gemellus", "Tensor fasciae latae",
+]
+THIGH = [
+    "Adductor brevis", "Adductor longus", "Adductor magnus", "Biceps femoris long",
+    "Biceps femoris long head", "Biceps femoris short", "Biceps femoris short head", "Gracilis",
+    "Rectus femoris", "Sartorius", "Semimembranosus", "Semitendinosus", "Vastus intermedius",
+    "Vastus lateralis", "Vastus medialis",
+]
 
 
 class Atlas:
@@ -125,6 +137,8 @@ class Grid:
             ok = (r >= 0) & (s >= 0) & (r + s <= 1)
             column = (i * self.shape[1] + j)[ok]
             z = (a[2] + r * u[2] + s * w[2])[ok]
+            if not len(z):
+                continue  # outside this grid
             order = np.lexsort((z, column))
             column, z, turn = column[order], z[order], np.sign(det[ok])[order].astype(int)
             wind = np.cumsum(turn)

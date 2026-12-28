@@ -19,6 +19,8 @@ from pathlib import Path
 
 read_chunk = runpy.run_path(str(Path(__file__).with_name("lib") / "read_chunk.py"))["read_chunk"]
 
+legs = runpy.run_path(str(Path(__file__).with_name("lib") / "female_legs.py"))
+
 import numpy as np
 from scipy.ndimage import distance_transform_edt, map_coordinates
 from scipy.optimize import least_squares
@@ -499,6 +501,9 @@ def fit_leg_muscles():
     # Keep the end regions of donor muscles near their original attachment
     # zones, leaving every well-contained muscle untouched.
     for pid in G["VHF:all"]:
+        # The hip and thigh muscles are already in place in their buffers.
+        if bname(pid).split(" (")[0] in legs["HIP"] + legs["THIGH"]:
+            continue
         p = pts(pid)
         if pid in reviewed:
             pose = reviewed[pid]
