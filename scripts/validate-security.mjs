@@ -1,5 +1,6 @@
 import { buildInaccuracyUrl } from '../app/report-issue.ts';
 import { PRACTICALS } from '../app/practicals.ts';
+import { UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
@@ -70,6 +71,33 @@ const atlas = JSON.parse(read('public/models/atlas.json'));
 const structure = { kind: 'structure', atlas, concept: { id: 'PRIVATE', name: 'PRIVATE', elements: ['FJ1506'] } };
 assert.equal(draft(structure), 'https://anatomystudio.org/?body=male&structure=FJ1506');
 assert.equal(draft({ ...structure, concept: { ...structure.concept, elements: ['PRIVATE'] } }), 'https://anatomystudio.org/?body=male');
+
+// The build writes plain lab pages. They must stay static and say what is unreviewed.
+if (built) {
+  const sitemap = read('dist/sitemap.xml'), titles = new Set(), about = new Set();
+  const labPages = [...sitemap.matchAll(/<loc>https:\/\/anatomystudio\.org\/(labs\/[^<]*)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(labPages.length, 7);
+  for (const path of labPages) {
+    const page = read(`dist/${path}index.html`);
+    assert(page.includes(`<link rel="canonical" href="https://anatomystudio.org/${path}">`), path);
+    assert.doesNotMatch(page, /<script|style=|undefined|\[object/, path);
+    assert.match(page, /No instructor or anatomist has reviewed/, path);
+    assert.equal(page.match(/<h1>/g).length, 1, path);
+    titles.add(page.match(/<title>([^<]+)/)[1]);
+    about.add(page.match(/name="description" content="([^"]+)/)[1]);
+    // Every link inside the site must lead somewhere.
+    for (const [, href] of page.matchAll(/(?:href|src)="((?!https?:)[^"]+)"/g)) {
+      const target = new URL(href.replaceAll('&amp;', '&'), 'https://x/' + path);
+      const lab = target.searchParams.get('practical');
+      if (lab) assert(UNDERGRADUATE.some((l) => l.id === lab), `${path}: no lab ${lab}`);
+      const file = target.pathname.slice(1);
+      assert(readdirSync(new URL('../dist/' + (file.includes('/') ? file.slice(0, file.lastIndexOf('/')) : ''), import.meta.url)).includes(
+        file.endsWith('/') || !file ? 'index.html' : file.slice(file.lastIndexOf('/') + 1)), `${path}: broken link ${href}`);
+    }
+  }
+  assert.equal(titles.size, 7);
+  assert.equal(about.size, 7);
+}
 
 const manifest = JSON.parse(read('package.json'));
 const lock = JSON.parse(read('package-lock.json'));

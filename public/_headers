@@ -55,6 +55,9 @@
 /contribute/*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
+/labs/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 /cross-section-anatomy/*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
