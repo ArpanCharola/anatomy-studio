@@ -901,6 +901,25 @@ export default function AnatomyScene(props: Props) {
 
     let lastParts: SceneState | undefined;
     const contacts = pectoralContacts(indexById, data);
+    // The graphics chip keeps its own copy of a batch, and picking uses the
+    // separate parts. Drop the third copy, except the one that contacts edit.
+    const released: { geometry: T.BufferGeometry; indices: number[] }[] = [];
+    function releaseAfterUpload(geometry: T.BufferGeometry, indices: number[]) {
+      if (indices.length === 1 || indices.some((i) => /^FJ1446M?$/.test(parts[i].id))) return;
+      released.push({ geometry, indices });
+      for (const attribute of [geometry.index!, ...Object.values(geometry.attributes)] as T.BufferAttribute[]) {
+        attribute.onUpload(() => { attribute.array = new Float32Array(0); });
+      }
+    }
+    // A device can take the graphics copy away. Build it again from the parts.
+    function restoreBatches() {
+      for (const { geometry, indices } of released) {
+        const fresh = batchGeometry(indices, basePickerGeoms);
+        (geometry.index as T.BufferAttribute).array = fresh.index!.array;
+        for (const name of ['position', 'normal', 'partIndex'])
+          (geometry.getAttribute(name) as T.BufferAttribute).array = fresh.getAttribute(name).array;
+      }
+    }
     async function loadChunk(ci: number) {
       const chunk = atlas.chunks[ci];
       const buffer = await retryDownload((request) => loadModelChunk(chunk, signal, request), signal);
@@ -937,6 +956,11 @@ export default function AnatomyScene(props: Props) {
       for (const [bucket, indices] of groups) {
         const geometry = batchGeometry(indices, basePickerGeoms);
         contacts.register(indices, geometry, basePickerGeoms);
+        // The renderer sorts by this. Without it, it would scan every vertex.
+        const box = new T.Box3();
+        for (const i of indices) box.union(bounds[i]);
+        geometry.boundingSphere = box.getBoundingSphere(new T.Sphere());
+        releaseAfterUpload(geometry, indices);
         geometries.push(geometry);
         const mesh = new T.Mesh(geometry, materials.get(bucket));
         const mask = new T.Mesh(geometry, maskMaterial),
@@ -1805,6 +1829,7 @@ export default function AnatomyScene(props: Props) {
       () => {
         if (disposed || latest.current.atlas !== atlas) return;
         latest.current.onError('');
+        restoreBatches();
         lastParts = undefined;
         requestDraw();
       },
