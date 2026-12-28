@@ -299,7 +299,7 @@
   .lab-caption[data-reading] .caption-path b { background: Highlight; }
 }
 
-@media (max-width: 373px) and (orientation: portrait) {
+@media (max-width: 540px) and (orientation: portrait) {
   .caption-head .caption-course { flex-shrink: 1; }
   .caption-course span { white-space: normal; text-wrap: balance; text-align: start; }
 }
