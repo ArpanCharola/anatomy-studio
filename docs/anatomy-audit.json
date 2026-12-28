@@ -1877,7 +1877,7 @@
    "file": "atlas-female.json",
    "source": "https://lod.humanatlas.io/ref-organ/united-female/v1.10",
    "parts": 1158,
-   "triangles": 2809589,
+   "triangles": 2812273,
    "sourceTriangles": 7786935,
    "provenance": {
     "native": 962,
@@ -1886,7 +1886,7 @@
    },
    "provenanceTriangles": {
     "native": 2138579,
-    "approximate": 86282,
+    "approximate": 88966,
     "registered": 584728
    },
    "systems": {
