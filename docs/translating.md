@@ -44,6 +44,33 @@ Problems name the file and row, as your spreadsheet shows them.
 
 `node scripts/translations.mjs new pl` creates the files with every English row and an empty second column. Start with `viewer.csv` and `names.csv`. The language joins the menu once every row is filled in and it is registered in [editions.ts](../app/i18n/editions.ts).
 
+## Comparing two versions of a file
+
+Before updating a spreadsheet in [i18n](../i18n/), compare the old and new versions by English key. The command only reads them. This example is the [sample report](https://github.com/anaba5is/anatomy-studio/issues/26#issuecomment-8098415589) for two small files, `scripts/fixtures/old.csv` and `scripts/fixtures/new.csv`:
+
+```sh
+node scripts/compare-translations.mjs scripts/fixtures/old.csv scripts/fixtures/new.csv
+```
+
+```text
+added     new.csv#1              "Find"     → "Finden"
+removed   old.csv#2              "Search"   → "Suchen"
+changed   old.csv#3 → new.csv#2  "Compare"    "Vergleich" → "Vergleichen"
+```
+
+"Explore" moves to the end unchanged, so it stays out of the report. Added and removed keys stay separate, because a removed key and an added key may be unrelated. Record numbers count CSV records from 1. The first row is a translation, and a line break inside a quoted field does not advance the record number.
+
+If an English key appears more than once in a file, the command reports that before the comparison, for example `new.csv: duplicate English key "Find" in records 1 and 3`. A repeated key is left out of the changed lines.
+
+To check your edits, save the committed version outside the repository first:
+
+```sh
+git show HEAD:i18n/de/viewer.csv > ../viewer.committed.csv
+node scripts/compare-translations.mjs ../viewer.committed.csv i18n/de/viewer.csv
+```
+
+The command exits with 0 after a report, and with 1 if it cannot read or parse a file. If the two files have no differences, it prints nothing.
+
 ## When the English text changes
 
 `node scripts/translations.mjs update` adds the new rows and moves translations that are no longer used to `retired.csv`, so you can copy from them.
