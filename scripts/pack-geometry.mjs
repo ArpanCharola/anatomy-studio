@@ -130,6 +130,7 @@ function pack(raw, parts, positionStride, grid = false) {
   return { compressed: gzipSync(bytes, grid ? { level: 9 } : undefined), bytes: bytes.length };
 }
 
+const firstViews = {};
 const needed = new Set();
 const superseded = new Set();
 
@@ -187,7 +188,18 @@ for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bone
     transfer += (chunk.gridPack ?? chunk.packed).gzipBytes;
   }
   writeFileSync(manifest, JSON.stringify(atlas));
+  const start = atlas.chunks.find((chunk) => chunk.firstView);
+  if (start) firstViews[name === 'atlas' ? 'male' : 'female'] = (start.gridPack ?? start.packed).url;
   console.log(name, original, '→', transfer, 'bytes, lossless model downloads');
+}
+
+// Tell the start script where each first skeleton is, so it need not wait for the app.
+const boot = join(dir, '..', 'boot.js');
+if (existsSync(boot)) {
+  const source = readFileSync(boot, 'utf8'), slot = '{/* first view */}';
+  assert.equal(source.split(slot).length, 2, 'Expected one first-view slot in boot.js');
+  assert(firstViews.male && firstViews.female);
+  writeFileSync(boot, source.replace(slot, JSON.stringify(firstViews)));
 }
 
 let removedFiles = 0;

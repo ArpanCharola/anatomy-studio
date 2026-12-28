@@ -13,12 +13,22 @@
   if (location.protocol === 'file:') return;
   if (['course', 'practical', 'compare', 'model'].some(key => params.has(key))) return;
   const female = (params.get('body') ?? savedBody) === 'female';
-  const link = document.createElement('link');
-  link.rel = 'preload';
-  link.as = 'fetch';
-  link.crossOrigin = 'anonymous';
-  link.href = female ? './models/atlas-female.json' : './models/atlas.json';
-  document.head.append(link);
+  const preload = (href, priority) => {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'fetch';
+    link.crossOrigin = 'anonymous';
+    link.fetchPriority = priority;
+    link.href = href;
+    document.head.append(link);
+  };
+  preload(female ? './models/atlas-female.json' : './models/atlas.json', 'auto');
+  // The build fills in the first skeleton of each body. A link to one structure
+  // or region starts elsewhere, so leave the connection to it.
+  const firstView = {/* first view */};
+  const file = firstView[female ? 'female' : 'male'];
+  const plain = [...params.keys()].every(key => /^(?:body|lang|utm_\w+)$/.test(key));
+  if (file && plain && 'DecompressionStream' in window) preload('.' + file, 'low');
 })();
 
 // A visit during a release can find the page before all of its files. Browsers
