@@ -1,7 +1,7 @@
 import { leaveNames, takeNames } from './name-reload';
 import DetailShell from './DetailShell';
 import { DetailActions } from './DetailActions';
-import { LanguageMenu, useLanguage } from './i18n/LanguageProvider';
+import { LanguageMenu, useEnglishOnly, useLanguage } from './i18n/LanguageProvider';
 import { ToolMenu } from './ToolMenu';
 import { useStructureLabels } from './StructureLabels';
 import { frameWider } from './study-framing';
@@ -275,6 +275,8 @@ export default function Home() {
   const assetKey = pack ? 'study-' + body + '-' + (studyBlock ?? 'mixed') : bones ? 'bonehub' : body;
   const deferExplorer =
     compareMode || bootingPractical || (startEar && overlay === 'ear') || (!run && overlay === 'library' && urlParams.has('course'));
+  // The undergraduate labs are written in English only for now.
+  useEnglishOnly(!!run && captioned(run.lesson) && overlay !== 'library');
   const [reload, setReload] = useState(0);
   const source = bones ? boneSource : edition(body);
   const manifest = pack ? './models/study-' + body + '.json' : source.manifest;

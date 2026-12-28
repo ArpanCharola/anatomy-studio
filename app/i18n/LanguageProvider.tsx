@@ -10,9 +10,12 @@ import './language.css';
 const english = makeText('en');
 type Warning = { locale: Translation; message: string; load?: Promise<Copy | null> };
 type Language = typeof english & {
+  /** The visitor's own choice, also while a lab is shown in English. */
+  chosen: Locale;
   select: (locale: Locale) => void;
   notify: (warning: Warning) => void;
   dismiss: () => void;
+  showEnglish: (on: boolean) => void;
   warning: Warning | null;
 };
 const Context = createContext<Language | null>(null);
@@ -33,6 +36,15 @@ function loadSection(load: Edition[Section]) {
   return result;
 }
 
+/** Show the whole page in English while `on`, for labs that have no translation yet. */
+export function useEnglishOnly(on: boolean) {
+  const { showEnglish } = useLanguage();
+  useLayoutEffect(() => {
+    showEnglish(on);
+    return () => showEnglish(false);
+  }, [on, showEnglish]);
+}
+
 export function useLocalizedCopy(section: Section, enabled = true) {
   const { locale, notify, t } = useLanguage();
   const load = locale !== 'en' && enabled ? loadSection(editions[locale][section]) : undefined;
@@ -48,6 +60,8 @@ export function useLocalizedCopy(section: Section, enabled = true) {
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [text, setText] = useState(english);
   const [warning, setWarning] = useState<Warning | null>(null);
+  const [englishOnly, showEnglish] = useState(false);
+  const page = englishOnly ? english : text;
   // Several consumers can observe the same failed import at different times.
   const dismissed = useRef(new WeakSet<Promise<Copy | null>>());
   const notify = useCallback((next: Warning) => {
@@ -62,7 +76,15 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     save: false,
   }));
 
-  useLayoutEffect(() => { document.documentElement.lang = text.locale; }, [text.locale]);
+  useLayoutEffect(() => { document.documentElement.lang = page.locale; }, [page.locale]);
+
+  // Say why the page changed, in the visitor's language.
+  useEffect(() => {
+    if (!englishOnly || text.locale === 'en') return;
+    const next = { locale: text.locale, message: text.t('This lab is in English for now.') };
+    setWarning(next);
+    return () => setWarning((shown) => (shown === next ? null : shown));
+  }, [englishOnly, text]);
 
   useEffect(() => {
     let cancelled = false;
@@ -93,7 +115,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [request]);
 
   return (
-    <Context.Provider value={{ ...text, select: locale => setRequest({ locale, save: true }), notify, dismiss, warning }}>
+    <Context.Provider value={{ ...page, chosen: text.locale, showEnglish, select: locale => setRequest({ locale, save: true }), notify, dismiss, warning }}>
       {children}
       <LanguageWarning />
     </Context.Provider>
@@ -113,7 +135,7 @@ export function LanguageWarning() {
 }
 
 export function LanguageMenu() {
-  const { locale, t, select } = useLanguage();
+  const { chosen: locale, t, select } = useLanguage();
   return (
     <ToolMenu className="language-menu" label={t('Language')}
       trigger={<><Languages aria-hidden="true" /><span>{locale.slice(0, 2).toUpperCase()}</span></>}>
