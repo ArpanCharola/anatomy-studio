@@ -1,4 +1,4 @@
-import { createContext, use, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { createContext, use, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, Languages, X } from 'lucide-react';
 import { ToolMenu } from '../ToolMenu';
 import { readLocal, writeLocal } from '../studio';
@@ -8,10 +8,11 @@ import './language.css';
 
 
 const english = makeText('en');
-type Warning = { locale: Translation; message: string };
+type Warning = { locale: Translation; message: string; load?: Promise<Copy | null> };
 type Language = typeof english & {
   select: (locale: Locale) => void;
-  notify: (warning: Warning | null) => void;
+  notify: (warning: Warning) => void;
+  dismiss: () => void;
   warning: Warning | null;
 };
 const Context = createContext<Language | null>(null);
@@ -34,18 +35,28 @@ function loadSection(load: Edition[Section]) {
 
 export function useLocalizedCopy(section: Section, enabled = true) {
   const { locale, notify, t } = useLanguage();
-  const copy = locale !== 'en' && enabled ? use(loadSection(editions[locale][section])) : undefined;
+  const load = locale !== 'en' && enabled ? loadSection(editions[locale][section]) : undefined;
+  const copy = load && use(load);
   useEffect(() => {
     if (copy === null && locale !== 'en') {
-      notify({ locale, message: t('This text is unavailable in your language. Showing English.') });
+      notify({ locale, load, message: t('This text is unavailable in your language. Showing English.') });
     }
-  }, [copy, locale, notify, t]);
+  }, [copy, load, locale, notify, t]);
   return copy;
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [text, setText] = useState(english);
-  const [warning, notify] = useState<Warning | null>(null);
+  const [warning, setWarning] = useState<Warning | null>(null);
+  // Several consumers can observe the same failed import at different times.
+  const dismissed = useRef(new WeakSet<Promise<Copy | null>>());
+  const notify = useCallback((next: Warning) => {
+    if (!next.load || !dismissed.current.has(next.load)) setWarning(next);
+  }, []);
+  function dismiss() {
+    if (warning?.load) dismissed.current.add(warning.load);
+    setWarning(null);
+  }
   const [request, setRequest] = useState(() => ({
     locale: preferredLanguage(new URLSearchParams(location.search), readLocal('language', null), navigator.language),
     save: false,
@@ -57,7 +68,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     const { locale, save } = request;
     async function apply() {
-      notify(null);
+      setWarning(null);
       let next = english;
       if (locale !== 'en') {
         try {
@@ -65,7 +76,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
           if (cancelled) return;
           next = makeText(locale, catalog);
         } catch {
-          if (!cancelled) notify({ locale, message: editions[locale].unavailable });
+          if (!cancelled) setWarning({ locale, message: editions[locale].unavailable });
           return;
         }
       }
@@ -82,7 +93,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [request]);
 
   return (
-    <Context.Provider value={{ ...text, select: locale => setRequest({ locale, save: true }), notify, warning }}>
+    <Context.Provider value={{ ...text, select: locale => setRequest({ locale, save: true }), notify, dismiss, warning }}>
       {children}
       <LanguageWarning />
     </Context.Provider>
@@ -91,12 +102,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
 // Native dialogs are in the browser's top layer, above the viewer.
 export function LanguageWarning() {
-  const { warning, notify } = useLanguage();
+  const { warning, dismiss } = useLanguage();
   if (!warning) return null;
   return (
     <div className="language-error float" role="alert" lang={warning.locale}>
       <span>{warning.message}</span>
-      <button type="button" className="icon-button" aria-label={editions[warning.locale].close} onClick={() => notify(null)}><X /></button>
+      <button type="button" className="icon-button" aria-label={editions[warning.locale].close} onClick={dismiss}><X /></button>
     </div>
   );
 }
