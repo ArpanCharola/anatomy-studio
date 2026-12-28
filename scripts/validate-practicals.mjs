@@ -313,6 +313,10 @@ for (const lesson of PRACTICALS) {
   const cover = readFileSync(new URL('../public/plates/' + sharedLab(lesson.id) + '.png', import.meta.url));
   assert.equal(cover.toString('ascii', 1, 4), 'PNG', lesson.id);
   assert.deepEqual([cover.readUInt32BE(16), cover.readUInt32BE(20), cover[25]], [640, 460, 6], lesson.id);
+  // The course list shows dozens of these at once, so they must stay small.
+  const small = readFileSync(new URL('../public/plates/small/' + sharedLab(lesson.id) + '.webp', import.meta.url));
+  assert.equal(small.toString('ascii', 8, 12), 'WEBP', lesson.id);
+  assert(small.length < 8000, lesson.id + ' thumbnail is ' + small.length + ' bytes');
   for (const source of lesson.sources) {
     assert(source.title.trim());
     assert.equal(new URL(source.url).protocol, 'https:');

@@ -50,14 +50,17 @@ export function createChunkQueue(atlas: Atlas) {
   };
 }
 
-// Bring the current selection or region forward, then the visible skeleton
-// so there is a recognizable body to explore. The skull hides the brain, so
-// it follows the rest.
+// Bring the current selection or region forward. For the whole body, fetch what
+// shows from the outside before what it hides, so the body looks complete early.
+// Otherwise start with the visible skeleton. The brain follows its skull.
 function prioritizeExplore(pending: number[], atlas: Atlas, state: SceneState) {
   const selected = new Set(state.selected);
   const scope = state.only ? new Set(state.only) : null;
   const visible = new Set(state.visible);
   const hidden = new Set(state.hidden);
+  // Taking the muscles off puts other parts on the surface.
+  const outside = !scope && !state.isolate && visible.has('muscular');
+  const worth = atlas.chunks.map(({ cover = 0, packed, gzipBytes, bytes }) => (outside ? cover / (packed?.gzipBytes ?? gzipBytes ?? bytes) : 0));
   const priority = atlas.chunks.map(() => ({ selected: 0, scoped: 0, bones: 0, visible: 0, enclosed: 0 }));
   for (const { id, chunk, system } of atlas.parts) {
     const picked = selected.has(id);
@@ -72,8 +75,9 @@ function prioritizeExplore(pending: number[], atlas: Atlas, state: SceneState) {
   pending.sort((a, b) =>
     priority[b].selected - priority[a].selected ||
     priority[b].scoped - priority[a].scoped ||
-    priority[b].bones - priority[a].bones ||
     priority[b].visible - priority[a].visible ||
+    worth[b] - worth[a] ||
+    priority[b].bones - priority[a].bones ||
     priority[a].enclosed - priority[b].enclosed ||
     a - b,
   );

@@ -44,6 +44,7 @@ import {
   labNumber,
   ordinal,
   plate,
+  thumbnail,
   parseProgressBackup,
   type Level,
 } from './curriculum';
@@ -429,7 +430,7 @@ export function Library({
                         aria-current={lab?.id === u.id ? 'page' : undefined}
                         onClick={() => choose(u.id)}
                       >
-                        <img alt="" src={plate(u.id)} />
+                        <img alt="" src={thumbnail(u.id)} loading="lazy" width={43} height={43} />
                         <span>
                           <small>
                             {t('Lab')} {labNumber(u.id)}

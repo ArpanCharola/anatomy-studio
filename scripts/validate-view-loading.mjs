@@ -68,6 +68,23 @@ assert.equal(deepLink({ ...wholeBody, only: ['heart'] }, true, new Set()), 1);
 const hiddenSkeleton = createChunkQueue(cold);
 assert.equal(hiddenSkeleton({ ...wholeBody, visible: ['cardiac'] }, true, new Set()), 1);
 
+// The outside of the body comes before what it hides, unless the muscles are off.
+const layered = {
+  chunks: [{ bytes: 10, cover: 0 }, { bytes: 10, cover: 700 }, { bytes: 10, cover: 200 }, { bytes: 10, cover: 100, firstView: true }],
+  parts: [
+    { id: 'vessel', chunk: 0, system: 'arterial' }, { id: 'hand', chunk: 0, system: 'skeletal' }, { id: 'wrist', chunk: 0, system: 'skeletal' },
+    { id: 'deltoid', chunk: 1, system: 'muscular' }, { id: 'calf', chunk: 2, system: 'muscular' }, { id: 'femur', chunk: 3, system: 'skeletal' },
+  ],
+};
+const order = (state) => {
+  const take = createChunkQueue(layered), done = new Set(), out = [];
+  for (let next; (next = take(state, true, done)) !== undefined; done.add(next)) out.push(next);
+  return out;
+};
+assert.deepEqual(order(initial('male')), [3, 1, 2, 0]);
+assert.deepEqual(order({ ...initial('male'), selected: ['wrist'] }).slice(0, 1), [0]);
+assert.deepEqual(order({ ...initial('male'), visible: ['skeletal', 'arterial'] }), [3, 0]);
+
 // Hiding every layer leaves nothing to wait for, however little has arrived.
 for (const atlas of Object.values(models)) {
   const none = neededChunks(atlas, { visible: [], selected: [] });

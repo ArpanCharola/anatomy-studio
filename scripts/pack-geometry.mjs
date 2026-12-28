@@ -8,6 +8,7 @@ import { basename, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { loadModelChunk, PACKED_TAG, GRID_TAG, GRID_POSITION, SPLIT_NORMAL, GRID_SCALE } from '../app/model-download.ts';
 import { readChunk } from './lib/read-chunk.mjs';
+import { surfaceCover } from './lib/surface-cover.mjs';
 
 const dir = realpathSync(process.argv[2] ?? new URL('../dist/models/', import.meta.url));
 assert.notEqual(dir, realpathSync(new URL('../public/models/', import.meta.url)));
@@ -136,6 +137,10 @@ for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bone
   const manifest = file(name + '.json');
   const atlas = JSON.parse(readFileSync(manifest));
   splitFirstView(atlas, name);
+  if (name === 'atlas' || name === 'atlas-female') {
+    // Lets the viewer fetch the outside of the body before what it hides.
+    surfaceCover(atlas, dir, name === 'atlas' ? 'male' : 'female').forEach((cover, i) => { atlas.chunks[i].cover = cover; });
+  }
   let original = 0;
   let transfer = 0;
   for (const [index, chunk] of atlas.chunks.entries()) {

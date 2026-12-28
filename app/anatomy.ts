@@ -29,6 +29,8 @@ export interface Concept {id:string;name:string;elements:string[]}
 export interface ModelChunk {
   blocks?: string[];
   firstView?: boolean;
+  /** Share of the opening view's surface that this file draws, in thousandths. */
+  cover?: number;
   url: string;
   bytes: number;
   gzip?: string;
