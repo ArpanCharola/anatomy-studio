@@ -179,7 +179,7 @@
     padding: 14px 14px 12px;
   }
   .caption-body, .lab-caption > .caption-body:first-child { grid-column: 1 / -1; order: -1; min-height: 76px; padding: 0 2px; }
-  .caption-choices { display: grid; grid-template-columns: 1fr 1fr; }
+  .caption-choices { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
   .caption-choices button { min-height: 44px; line-height: 1.25; }
   .caption-next { order: 3; justify-self: end; }
   .caption-path { grid-column: 2; order: 2; margin: 0; align-items: center; }
