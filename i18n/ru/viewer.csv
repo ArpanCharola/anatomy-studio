@@ -1468,3 +1468,6 @@
 "Courtesy of the U.S. National Library of Medicine","Предоставлено Национальной медицинской библиотекой США"
 "Shared surface · {name}","Общая поверхность · {name}"
 "In this model, “{selected}” and “{part}” use the same 3D surface.","В этой модели «{selected}» и «{part}» имеют общую 3D-поверхность."
+"Drag to rotate the view","Потяните, чтобы повернуть вид"
+"Shift + drag to pan","Shift + перетаскивание для сдвига вида"
+"Drag with two fingers to pan","Перетащите двумя пальцами, чтобы сдвинуть вид"

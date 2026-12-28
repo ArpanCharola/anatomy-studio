@@ -1468,3 +1468,6 @@
 "Courtesy of the U.S. National Library of Medicine","Per gentile concessione della U.S. National Library of Medicine"
 "Shared surface · {name}","Superficie condivisa · {name}"
 "In this model, “{selected}” and “{part}” use the same 3D surface.","In questo modello, “{selected}” e “{part}” condividono la stessa superficie 3D."
+"Drag to rotate the view","Trascina per ruotare la vista"
+"Shift + drag to pan","Maiusc + trascinamento per spostare la vista"
+"Drag with two fingers to pan","Trascina con due dita per spostare la vista"

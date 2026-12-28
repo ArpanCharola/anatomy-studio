@@ -3,7 +3,7 @@ import { modelBoneNote } from './bone-notes';
 import { useLanguage } from './i18n/LanguageProvider';
 import { familiar } from './common-names';
 import { Picker } from './Picker';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Link2, Mars, RotateCcw, Unlink2, Venus, X } from 'lucide-react';
 import { DEFAULT_VISIBLE, type Atlas, type Part, type SceneState, type View, systemName } from './anatomy';
 import { ModelProgress, useModel } from './model-resource';
@@ -102,6 +102,25 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
   const { t, label: ui, anatomy } = useLanguage();
   const { pane, frame } = usePaneFraming();
   const [presetId, setPresetId] = useState<ComparePresetId>(initialPreset);
+  const presets = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const bar = presets.current!;
+    const buttons = bar.querySelectorAll('button');
+    const selected = bar.querySelector<HTMLButtonElement>('[aria-pressed=true]')!;
+    // Labels can change width after translation, font loading or a line wrap.
+    const place = () => {
+      bar.style.setProperty('--preset-x', selected.offsetLeft + 'px');
+      bar.style.setProperty('--preset-y', selected.offsetTop + 'px');
+      bar.style.setProperty('--preset-width', selected.offsetWidth + 'px');
+      bar.style.setProperty('--preset-height', selected.offsetHeight + 'px');
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(bar);
+    buttons.forEach(button => observer.observe(button));
+    return () => observer.disconnect();
+  }, [presetId]);
+
   const [view, setView] = useState<View | 'right'>('front');
   const [resetTick, setResetTick] = useState(0);
   const [syncOrbit, setSyncOrbit] = useState(true);
@@ -228,12 +247,23 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
     <section className="compare-view" aria-label={t('Male vs. Female Anatomical Comparison')}>
       <div className="compare-bar">
         <div className="compare-bar-row">
-          <div className="compare-presets" role="group" aria-label={t('Comparison presets')}>
-            {PRESETS.map((p) => (
+          <div ref={presets} className="compare-presets" role="group" aria-label={t('Comparison presets')}>
+            {PRESETS.map((p, index) => (
               <button
                 key={p.id}
                 aria-pressed={p.id === presetId}
                 onClick={() => selectPreset(p.id)}
+                onKeyDown={(event) => {
+                  if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+                  const count = PRESETS.length;
+                  const next = event.key === 'Home' ? 0 : event.key === 'End' ? count - 1
+                    : event.key === 'ArrowRight' ? (index + 1) % count
+                    : event.key === 'ArrowLeft' ? (index + count - 1) % count : -1;
+                  if (next < 0) return;
+                  event.preventDefault();
+                  presets.current?.querySelectorAll('button')[next].focus();
+                  selectPreset(PRESETS[next].id);
+                }}
               >
                 {ui(p.label)}
               </button>
@@ -249,13 +279,14 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
               />
               <ChevronDown aria-hidden="true" />
             </label>
-            <button onClick={resetAll} title={t('Reset both views')}>
+            <button aria-label={t('Reset')} onClick={resetAll} title={t('Reset both views')}>
               <RotateCcw />
               <span>{t('Reset')}</span>
             </button>
             <i className="compare-sep" aria-hidden="true" />
             <button
               className="compare-sync"
+              aria-label={t('Sync')}
               aria-pressed={syncOrbit}
               onClick={() => {
                 if (!syncOrbit) setResetTick(n => n + 1);

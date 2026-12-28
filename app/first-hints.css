@@ -42,3 +42,14 @@
   .hint-steps i { border: 1px solid CanvasText; background: Canvas; }
   .hint-steps i[data-on] { background: CanvasText; forced-color-adjust: none; }
 }
+
+.hint-pan {
+  display: inline-block;
+  margin-inline-start: .65em;
+  padding-inline-start: .65em;
+  border-inline-start: 1px solid var(--line-strong);
+  color: var(--body);
+}
+@media (max-width: 640px) {
+  .hint-pan { display: block; margin: 2px 0 0; padding: 0; border: 0; }
+}

@@ -112,6 +112,9 @@ export function FirstHints({
         <span className="hint-line" key={line}>
           {line.split(controlNames).map((text, i) => i % 2 ? <strong key={i}>{text}</strong> : text)}
         </span>
+        {id === 'turn' && (
+          <span className="hint-pan">{' '}{touch ? t('Drag with two fingers to pan') : t('Shift + drag to pan')}</span>
+        )}
         {other && <span className="hint-spoken">. {label(other)}.</span>}
       </span>
       <button

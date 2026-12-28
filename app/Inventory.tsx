@@ -243,7 +243,8 @@ export function SeparationDock({
   const percent = Math.min(100, Math.round((scene.explode / EXPLORE_END) * 100));
   const moved = Object.keys(scene.offsets ?? {}).length;
   const movement = scene.pan ? 'pan' : open && scene.moveParts ? grabScope : 'rotate';
-  const MovementIcon = movement === 'pan' ? Hand : movement === 'rotate' ? Orbit : Move;
+  const icons = { rotate: Orbit, pan: Hand, system: Layers3, organ: Move, part: Box };
+  const MovementIcon = icons[movement];
   const expanded = open || percent > 0;
   const canUndo = !!scene.moveHistory?.length;
   return (
@@ -297,27 +298,28 @@ export function SeparationDock({
           <ToolMenu className="movement-menu" label={t('Dragging: {mode}', { mode: t(movementNames[movement]) })} trigger={
             <><MovementIcon /><span>{movement === 'rotate' || movement === 'pan' ? t(movementNames[movement]) : t(`Move ${movement}` as const)}</span><ChevronDown /></>
           }>
-            <button aria-pressed={movement === 'rotate'} onClick={() => update({ moveParts: false, pan: false })}>
-              <Orbit /> {t(movementNames.rotate)} {movement === 'rotate' ? <Check /> : <kbd>O</kbd>}
+            <button aria-pressed={movement === 'rotate'} aria-keyshortcuts="O" onClick={() => update({ moveParts: false, pan: false })}>
+              <Orbit /> {t('Drag to rotate the view')} {movement === 'rotate' && <Check />} <kbd>O</kbd>
             </button>
-            {(
-              [
-                ['system', 'Q'],
-                ['organ', 'W'],
-                ['part', 'E'],
-              ] as const
-            ).map(([scope, key]) => (
-              <button key={scope} aria-pressed={movement === scope}
-                onClick={() => update({ grabScope: scope, dissection: true, moveParts: true, pan: false, rotate: false })}>
-                <Move /> {t(movementNames[scope])} {movement === scope ? <Check /> : <kbd>{key}</kbd>}
-              </button>
-            ))}
+            <button aria-pressed={movement === 'pan'} aria-keyshortcuts="P" onClick={() => update({ moveParts: false, pan: true, rotate: false })}>
+              <Hand /> {t('Drag to move the view')} {movement === 'pan' && <Check />} <kbd>P</kbd>
+            </button>
+            <hr />
+            {([['system', 'Q'], ['organ', 'W'], ['part', 'E']] as const).map(([scope, key]) => {
+              const Icon = icons[scope];
+              return (
+                <button key={scope} aria-pressed={movement === scope} aria-keyshortcuts={key}
+                  onClick={() => update({ grabScope: scope, dissection: true, moveParts: true, pan: false, rotate: false })}>
+                  <Icon /> {t(movementNames[scope])} {movement === scope && <Check />} <kbd>{key}</kbd>
+                </button>
+              );
+            })}
             {!!(scene.moveHistory?.length || scene.redoHistory?.length || moved || scene.anchor?.length) && (
               <>
                 <hr />
-                <button disabled={!scene.moveHistory?.length} onClick={undo}><Undo2 /> {t('Undo move')} <kbd>Z</kbd></button>
-                <button disabled={!scene.redoHistory?.length} onClick={redo}><Redo2 /> {t('Redo move')} <kbd>Y</kbd></button>
-                <button disabled={!moved && !scene.anchor?.length} onClick={restore}>
+                <button disabled={!scene.moveHistory?.length} aria-keyshortcuts="Z" onClick={undo}><Undo2 /> {t('Undo move')} <kbd>Z</kbd></button>
+                <button disabled={!scene.redoHistory?.length} aria-keyshortcuts="Y" onClick={redo}><Redo2 /> {t('Redo move')} <kbd>Y</kbd></button>
+                <button disabled={!moved && !scene.anchor?.length} aria-keyshortcuts="X" onClick={restore}>
                   <RotateCcw /> {t('Put back')} <kbd>X</kbd>
                 </button>
               </>
