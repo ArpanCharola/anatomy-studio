@@ -123,6 +123,18 @@ export const connections: Record<string, string> = {
     'A scan shows that the disc between two vertebrae has become thin. What happens to the opening beside it, and why might a nerve feel it?',
   'ug-rotator-cuff':
     'Someone breaks the upper arm bone just below its head, at the surgical neck. The axillary nerve wraps around the bone right there. Which shoulder movements might become weak?',
+  'ug-scapular-winging':
+    'Two people have trouble with the right shoulder blade. One cannot push well. The other cannot shrug. Which nerve would you suspect in each?',
+  'ug-axillary-injury':
+    'Someone wakes up after sleeping with one arm over the back of a chair. The hand hangs down at the wrist. Which nerve was squeezed, and where?',
+  'ug-arm-pulses':
+    'You can feel a strong pulse at the front of the elbow but none on the thumb side of the wrist. Between which two points would you look for a blockage?',
+  'ug-wrist-hand':
+    'Someone’s little finger tingles at night, but the thumb and index finger feel normal. Would you blame the carpal tunnel? Why or why not?',
+  'ug-thigh-compartments':
+    'After an injury, someone can bend the knee but cannot straighten it. Which part of the thigh, and which nerve, would you check first?',
+  'ug-foot-drop':
+    'After weeks in a leg cast that was too tight near the knee, someone’s toes catch on the rug. Which nerve was pressed, and against which bone?',
   'ug-hip-thigh':
     'Someone lifts the right foot to take a step, and the right side of the pelvis sinks. Which hip has the weak muscles?',
   'ug-bronchial-tree':

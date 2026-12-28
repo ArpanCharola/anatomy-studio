@@ -1,14 +1,12 @@
-import { PRACTICALS, type Practical, type PracticalQuestion, type PracticalStep } from '../practicals.ts';
+import { PRACTICALS, type Practical } from '../practicals.ts';
 import { bodyDirections } from './basics.ts';
 import { spoken } from './spoken.ts';
+import { armPulses, axillaryInjury, footDrop, scapularWinging, thighCompartments, wristHand, type Words } from './undergraduate-limbs.ts';
 
-// The undergraduate labs. Each one shows the same structures and asks for the
-// same answers as its preclinical lab. Only the words differ. They have their
-// own IDs, so scores and unfinished quizzes at one level never touch the other.
-type Words = Partial<Omit<Practical, 'id' | 'steps' | 'questions'>> & {
-  steps: Partial<PracticalStep>[];
-  questions: Partial<PracticalQuestion>[];
-};
+// The undergraduate labs. Most show the same structures and ask for the same
+// answers as their preclinical lab, in plainer words. The limb labs also have
+// their own questions. All have their own IDs, so scores and unfinished quizzes
+// at one level never touch the other.
 const reworded = (id: string, words: Words): Practical => {
   const lab = PRACTICALS.find((l) => l.id === id)!;
   return {
@@ -320,6 +318,10 @@ export const UNDERGRADUATE: Practical[] = [
       },
     ],
   }),
+  reworded('scapular-winging', scapularWinging),
+  reworded('axillary-injury', axillaryInjury),
+  reworded('arm-pulses', armPulses),
+  reworded('wrist-hand', wristHand),
   reworded('hip-thigh', {
     title: 'How the hip keeps you steady',
     summary: 'Find the muscles that lift you from a chair, keep your pelvis level when you walk, and move your knee.',
@@ -415,6 +417,8 @@ export const UNDERGRADUATE: Practical[] = [
       },
     ],
   }),
+  reworded('thigh-compartments', thighCompartments),
+  reworded('foot-drop', footDrop),
   reworded('bronchial-tree', {
     title: 'Following the airway into the lungs',
     summary: 'Follow one breath from the windpipe into smaller and smaller branches, then work out what a blockage would cut off.',

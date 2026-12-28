@@ -131,6 +131,8 @@ const targets = new Map([
   ['Left lingula', [/^Left lingula (superior|inferior) bronchopulmonary segment$/, 2]],
   ['Right superior segment of lower lobe', [/^Right superior bronchopulmonary segment$/, 1]],
   ['Right clavicle', [/^Right clavicle$/, 1]],
+  ['Right serratus anterior', [/^Right serratus anterior$/, 1]],
+  ['Right rhomboid major', [/^Right rhomboid major$/, 1]],
   ['Right humerus', [/^Right humerus$/, 1]],
   ['Right scapula', [/^Right scapula$/, 1]],
   ['Right hip bone', [/^Right hip bone$/, 1]],
@@ -365,8 +367,12 @@ for (const lesson of PRACTICALS) {
       assert.ok(wanted.some(id=>detail.intersectsBox(bounds(id))),label);
     }
     if (quiz) assert(wanted.length < shown.size, 'No distractors for ' + label);
+    // A caption points at a thin nerve or artery with a label, so it must be in plain
+    // sight in the wider undergraduate views. Everything else must also be easy to tap.
+    const pointedAt = !quiz && scene.beats?.[0].labels?.some(([id]) =>
+      wanted.includes(id) && / (nerve|artery)\b/.test(parts.get(id).name));
     for (const frame of frames) {
-      const hit = findHit(scene, wanted, frame, quiz ? 12 : 2);
+      const hit = findHit(scene, wanted, frame, quiz ? 12 : pointedAt ? 0 : 2);
       if (report) console.log(frame.width, label, hit ?? 'No hit');
       if (!hit) failures.push(frame.width + 'px ' + label);
     }

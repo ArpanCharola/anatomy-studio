@@ -50,23 +50,29 @@ For optional thorax practice, open the [male diagrams](male-guides.md). Compare 
 
 ## Undergraduate level
 
-Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=undergraduate) for new English readers. It has 13 labs with 66 guided steps and 65 questions, about two hours in all, plus a short plain reading for each block. Most labs use the male model. The kidney lab and the female pelvis lab use the female model. Each lab ends with names to place or type on the model, which is not scored, and then a quiz.
+Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=undergraduate) for new English readers. It has 19 labs with 96 guided steps and 95 questions, about three hours in all, plus a short plain reading for each block. Most labs use the male model. The kidney lab and the female pelvis lab use the female model. Each lab ends with names to place or type on the model, which is not scored, and then a quiz.
 
 1. [Positions, planes and movements](https://anatomystudio.org/?practical=body-directions)
 2. [Finding your way around the chest](https://anatomystudio.org/?practical=ug-thoracic-map)
 3. [Reading the spine](https://anatomystudio.org/?practical=ug-spinal-column)
 4. [How the rotator cuff works](https://anatomystudio.org/?practical=ug-rotator-cuff)
-5. [How the hip keeps you steady](https://anatomystudio.org/?practical=ug-hip-thigh)
-6. [Following the airway into the lungs](https://anatomystudio.org/?practical=ug-bronchial-tree)
-7. [How blood moves through the heart](https://anatomystudio.org/?practical=ug-cardiac-flow)
-8. [The pancreas and its neighbors](https://anatomystudio.org/?practical=ug-pancreatic-relations)
-9. [How urine leaves the kidney](https://anatomystudio.org/?practical=ug-renal-drainage)
-10. [Bladder, prostate and the path of sperm](https://anatomystudio.org/?practical=ug-male-pelvic-organs)
-11. [The uterus, the ovaries and their neighbors](https://anatomystudio.org/?practical=ug-pelvic-relations)
-12. [The voice box](https://anatomystudio.org/?practical=ug-larynx-neck)
-13. [The fluid spaces of the brain](https://anatomystudio.org/?practical=ug-csf-pathways)
+5. [Holding the shoulder blade](https://anatomystudio.org/?practical=ug-scapular-winging)
+6. [Four nerves of the arm](https://anatomystudio.org/?practical=ug-axillary-injury)
+7. [Follow the pulse down the arm](https://anatomystudio.org/?practical=ug-arm-pulses)
+8. [The tunnel at the wrist](https://anatomystudio.org/?practical=ug-wrist-hand)
+9. [How the hip keeps you steady](https://anatomystudio.org/?practical=ug-hip-thigh)
+10. [Three nerves of the thigh](https://anatomystudio.org/?practical=ug-thigh-compartments)
+11. [Why a foot can drop](https://anatomystudio.org/?practical=ug-foot-drop)
+12. [Following the airway into the lungs](https://anatomystudio.org/?practical=ug-bronchial-tree)
+13. [How blood moves through the heart](https://anatomystudio.org/?practical=ug-cardiac-flow)
+14. [The pancreas and its neighbors](https://anatomystudio.org/?practical=ug-pancreatic-relations)
+15. [How urine leaves the kidney](https://anatomystudio.org/?practical=ug-renal-drainage)
+16. [Bladder, prostate and the path of sperm](https://anatomystudio.org/?practical=ug-male-pelvic-organs)
+17. [The uterus, the ovaries and their neighbors](https://anatomystudio.org/?practical=ug-pelvic-relations)
+18. [The voice box](https://anatomystudio.org/?practical=ug-larynx-neck)
+19. [The fluid spaces of the brain](https://anatomystudio.org/?practical=ug-csf-pathways)
 
-Undergraduate scores, readings and unfinished quizzes are kept apart from the preclinical ones. The level is in English only and no instructor has reviewed it. It does not yet cover the skull, the digestive tract as a whole, the skin or most nerves of the limbs.
+Undergraduate scores, readings and unfinished quizzes are kept apart from the preclinical ones. The level is in English only and no instructor has reviewed it. It does not yet cover the skull, the digestive tract as a whole, the skin or the brachial plexus.
 
 ## Preclinical level
 

@@ -33,11 +33,25 @@ for (const block of beginner) {
 assert.equal(everyLab.length, allIds.length + route.length);
 for (const labs of [route, orderedLabs]) labs.forEach((l, i) => assert.equal(Number(labNumber(l.id)), i + 1));
 // Rewording must not change what a lab shows or which answer is right.
+const limbs = new Set(['scapular-winging', 'axillary-injury', 'arm-pulses', 'wrist-hand', 'thigh-compartments', 'foot-drop'].map((id) => 'ug-' + id));
+assert.equal(route.filter((l) => limbs.has(l.id)).length, limbs.size);
 for (const lab of route) {
   const source = PRACTICALS.find((l) => l.id === sharedLab(lab.id));
   if (!source) { assert.equal(lab.id, 'body-directions'); continue; }
   assert.equal(lab.steps.length, source.steps.length);
-  lab.steps.forEach((s, i) => assert.deepEqual([s.only, s.highlight, s.focus, s.angle], [source.steps[i].only, source.steps[i].highlight, source.steps[i].focus, source.steps[i].angle]));
+  lab.steps.forEach((s, i) => {
+    const from = source.steps[i];
+    assert.deepEqual([s.highlight, s.focus], [from.highlight, from.focus], lab.id);
+    // The limb labs add bones around the same nerves and arteries, and may turn the view.
+    if (limbs.has(lab.id)) assert(s.highlight.every((id) => s.only.includes(id)) && s.only.length >= from.only.length, lab.id);
+    else assert.deepEqual([s.only, s.angle], [from.only, from.angle], lab.id);
+  });
+  if (limbs.has(lab.id)) {
+    // Their own questions: a mix of formats, and the correct choice moves around.
+    const places = lab.questions.filter((q) => q.options).map((q) => q.correctIndex);
+    assert(places.length >= 2 && places.length < lab.questions.length && new Set(places).size === places.length, lab.id);
+    continue;
+  }
   lab.questions.forEach((q, i) => assert.deepEqual([q.correctIds, q.correctIndex, q.answer], [source.questions[i].correctIds, source.questions[i].correctIndex, source.questions[i].answer]));
 }
 assert.equal(resumePoint({}), chapters[0].id);
