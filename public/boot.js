@@ -1,5 +1,5 @@
 // Start the matching Explore catalogue alongside the application bundle.
-// Lessons and other entry points choose their own smaller resources.
+// Other entry points choose their own smaller resources.
 (() => {
   const params = new URLSearchParams(location.search);
   let savedBody;
@@ -11,8 +11,7 @@
     savedBody = JSON.parse(localStorage.getItem('atlas.studio.body'));
   } catch { /* Storage can be disabled. */ }
   if (location.protocol === 'file:') return;
-  if (['course', 'practical', 'compare', 'model'].some(key => params.has(key))) return;
-  const female = (params.get('body') ?? savedBody) === 'female';
+  if (['course', 'compare', 'model'].some(key => params.has(key))) return;
   const preload = (href, priority) => {
     const link = document.createElement('link');
     link.rel = 'preload';
@@ -22,6 +21,22 @@
     link.href = href;
     document.head.append(link);
   };
+  // A link to one lab needs the course text and that body's list of lab files.
+  // The page's own styles come first.
+  if (params.has('practical')) {
+    const { course, labs } = {/* lab start */};
+    const body = Object.keys(labs ?? {}).find(sex => labs[sex].includes(params.get('practical')));
+    if (!body) return;
+    preload('./models/study-' + body + '.json', 'low');
+    const link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.crossOrigin = 'anonymous';
+    link.fetchPriority = 'low';
+    link.href = course;
+    document.head.append(link);
+    return;
+  }
+  const female = (params.get('body') ?? savedBody) === 'female';
   preload(female ? './models/atlas-female.json' : './models/atlas.json', 'auto');
   // The build fills in the first skeleton of each body. A link to one structure
   // or region starts elsewhere, so leave the connection to it.

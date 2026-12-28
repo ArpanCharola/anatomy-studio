@@ -183,9 +183,9 @@ console.log('Bilateral chest and oblique hover boundaries and original dissectio
   } finally {
     globalThis.fetch = realFetch;
   }
-  // The build replaces this slot with the address of each first skeleton.
+  // The build replaces these slots with the first skeletons, course text and labs.
   const boot = readFileSync(new URL('../public/boot.js', import.meta.url), 'utf8');
-  assert.equal(boot.split('{/* first view */}').length, 2);
+  for (const slot of ['{/* first view */}', '{/* lab start */}']) assert.equal(boot.split(slot).length, 2);
   // Later parts of the app must go through the same second chance.
   for (const name of ['page.tsx', 'Details.tsx', 'DetailShell.tsx']) {
     const source = readFileSync(new URL('../app/' + name, import.meta.url), 'utf8');

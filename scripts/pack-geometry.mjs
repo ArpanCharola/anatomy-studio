@@ -3,7 +3,7 @@
 // and post-build validators. Only the raw copies are redundant.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fitMaleSurface } from '../app/male-surface-fit.ts';
@@ -159,13 +159,23 @@ for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bone
   console.log(name, original, '→', transfer, 'bytes, lossless model downloads,', correctedParts, 'corrected parts kept in order');
 }
 
-// Tell the start script where each first skeleton is, so it need not wait for the app.
+// Tell the start script where each first skeleton, the course text and each lab
+// are, so they need not wait for the app.
 const boot = join(dir, '..', 'boot.js');
 if (existsSync(boot)) {
-  const source = readFileSync(boot, 'utf8'), slot = '{/* first view */}';
-  assert.equal(source.split(slot).length, 2, 'Expected one first-view slot in boot.js');
   assert(firstViews.male && firstViews.female);
-  writeFileSync(boot, source.replace(slot, JSON.stringify(firstViews)));
+  const course = readdirSync(join(dir, '..', 'assets')).filter((name) => /^curriculum-.*\.js$/.test(name));
+  assert.equal(course.length, 1, 'Expected one course file');
+  const lessons = (sex) => JSON.parse(readFileSync(file('study-' + sex + '.json'))).lessonIds;
+  let source = readFileSync(boot, 'utf8');
+  for (const [slot, value] of [
+    ['{/* first view */}', firstViews],
+    ['{/* lab start */}', { course: './assets/' + course[0], labs: { male: lessons('male'), female: lessons('female') } }],
+  ]) {
+    assert.equal(source.split(slot).length, 2, 'Expected one slot in boot.js: ' + slot);
+    source = source.replace(slot, JSON.stringify(value));
+  }
+  writeFileSync(boot, source);
 }
 
 let removedFiles = 0;
