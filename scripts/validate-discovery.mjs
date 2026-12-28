@@ -202,6 +202,44 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     const top = searchAtlas(atlas, query)[0];
     assert.equal(top ? displayName(top.name) : null, female ? femaleName : male, atlas.sex + ' everyday search for ' + query);
   }
+  for (const query of ['l r', 'r l', 'left r', 'right l', 'l right', 'r left', 'left right', 'right left', 'left radius r']) {
+    assert.deepEqual(searchAtlas(atlas, query), [], query);
+  }
+  for (const query of ['Left radius L', 'L radius left', 'L radius L', 'left radius left']) {
+    assert.equal(displayName(find(query).name), 'Left radius', query);
+  }
+  if (female) assert.equal(find('Left lungs L').id, find('Left lungs (left)').id);
+  const absent = female ? 'middle lobar bronchus' : 'lateral pectoral nerve';
+  for (const query of ['L ' + absent, 'left ' + absent, absent + ' L', absent + ' left']) {
+    assert.deepEqual(searchAtlas(atlas, query), [], query);
+    assert.deepEqual(nearMatches(atlas, query), [], query);
+  }
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 11]) {
+    const compact = searchAtlas(atlas, 'L' + n);
+    assert.equal(compact.length, n <= (female ? 6 : 5) ? 1 : 0);
+    assert.deepEqual(searchAtlas(atlas, 'L ' + n), compact);
+  }
+  const numbers = 'first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth'.split(' ');
+  for (const [i, ordinal] of numbers.entries()) {
+    for (const side of ['Left', 'Right']) {
+      const name = female ? 'rib ' + (i + 1) : ordinal + ' rib';
+      const expected = find(side + ' ' + name);
+      assert.equal(displayName(expected.name), side + ' ' + name);
+      for (const form of ['rib ' + (i + 1), ordinal + ' rib']) {
+        assert.deepEqual(searchAtlas(atlas, form + ' ' + side[0]), [expected]);
+      }
+    }
+  }
+  const ribs = Array.from({ length: 12 }, (_, i) => 'rib ' + (i + 1));
+  for (const part of ['kidney', 'radius', ...(female ? ['ring finger phalanges', ...ribs] : [])]) {
+    for (const side of ['Left', 'Right']) {
+      for (const word of [side, side[0]]) {
+        for (const query of [part + ' ' + word, word + ' ' + part]) {
+          assert.equal(displayName(find(query).name), side + ' ' + part, file + ' ' + query);
+        }
+      }
+    }
+  }
   for (const query of ['peroneals', 'left peroneals', 'peroneal muscles']) {
     const results = searchAtlas(atlas, query);
     assert.ok(results.length, `${atlas.sex}: missing lateral-compartment muscles`);

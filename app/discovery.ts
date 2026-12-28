@@ -729,6 +729,11 @@ const ordinals = [
 function aliases(label: string): string[] {
   const alternatives = [...(synonyms.get(label) ?? [])];
   const trunk = label.replace(/^trunk of /, '').replace(/ mirrored$/, '');
+  const rib = /^((?:left |right )?)(?:(\w+) rib|rib (\d+))$/.exec(trunk);
+  if (rib) {
+    const n = Number(rib[3]) || ordinals.indexOf(rib[2]) + 1;
+    if (ordinals[n - 1]) alternatives.push(rib[1] + (rib[3] ? ordinals[n - 1] + ' rib' : 'rib ' + n));
+  }
   const side = /^(left|right) (.+)$/.exec(trunk);
   if (trunk !== label) alternatives.push(trunk);
   if (side) {
@@ -884,9 +889,11 @@ export function searchBySource(atlas: Atlas, query: string, source: SearchSource
     // Preserve the saved geometry and order when matching names and aliases.
     const hits = new Set(searchAtlas(atlas, query, 'en', Infinity, terms).map(c => c.id));
     const term = normalize(query);
-    saved = saved.filter(c => hits.has(c.id) || (!!term && (
-      normalize(displayName(c.name)).includes(term) ||
-      terms?.[displayName(c.name)]?.some(name => normalize(name).includes(term)) ||
+    const side = sideQuery(term);
+    const numbered = /^(?:(?:left |right )?rib |l ?)\d+$/.test(side?.text ?? term);
+    saved = saved.filter(c => hits.has(c.id) || (!numbered && !!term && side !== null && (
+      normalize(displayName(c.name)).includes(side?.text ?? term) ||
+      terms?.[displayName(c.name)]?.some(name => normalize(name).includes(side?.text ?? term)) ||
       c.elements.some(id => normalize(id) === term)
     )));
   }
@@ -966,15 +973,10 @@ function lookup(entries: Entry[], q: string): Entry[] {
   if (requires && !labeled(requires)) return [];
   const direct = labeled(q);
   if (name && !direct) return lookup(entries, side ? side + ' ' + name : name);
+  // A complete rib number is not a prefix of another level.
+  if (/^rib \d+$/.test(base)) return entries.filter(entry =>
+    entry.terms.some(term => (side ? term : term.replace(/^(left|right) /, '')) === q));
   let found = rank(entries, q);
-  if (found[0]?.score !== 0) {
-    // "Kidney left" and "L femur" are the same request as "left kidney" and "left femur".
-    const swapped = q.replace(/^(.+) (left|right)$/, '$2 $1').replace(/^l (?!s?\d)/, 'left ').replace(/^r (?!s?\d)/, 'right ');
-    if (swapped !== q) {
-      const better = lookup(entries, swapped);
-      if (better.length) return better;
-    }
-  }
   const cranialCode = /^(?:(?:left|right) )?cn (?:[ivx]+|\d+)$/.test(q);
   if (cranialCode ||
       (found[0]?.score === 0 &&
@@ -1076,6 +1078,18 @@ function repairs(entries: Entry[], q: string): string[] {
   return changed && options.length <= 3 ? options : [];
 }
 
+// Resolve a side once, before fuzzy ranking can treat a trailing L as “lobar”.
+function sideQuery(q: string) {
+  const prefix = /^(left|right|[lr](?! s?\d)) (.+)$/.exec(q);
+  const suffix = /^(.+) (left|right|[lr])$/.exec(q);
+  const token = prefix?.[1] ?? suffix?.[2];
+  if (!token) return;
+  if (prefix && suffix && (token[0] !== suffix[2][0] || !suffix[1].includes(' '))) return null;
+  const base = prefix && suffix ? suffix[1].slice(token.length + 1) : prefix?.[2] ?? suffix?.[1];
+  const side = token.startsWith('l') ? 'left' : 'right';
+  return { text: side + ' ' + base, opposite: side === 'left' ? 'right ' : 'left ' };
+}
+
 /** Exact names and aliases, partial names, then singular forms, a dropped
  * "muscle" or "bone", and finally spelling repair. */
 function resolve(entries: Entry[], q: string): Entry[] {
@@ -1111,7 +1125,8 @@ function resolve(entries: Entry[], q: string): Entry[] {
  * gap, then matches for one of the words, then the closest spellings. */
 export function nearMatches(atlas: Atlas, query: string, limit = 3): Concept[] {
   const entries = indexFor(prepareAtlas(atlas));
-  const q = normalize(query).replace(/^(?:left|right) /, '');
+  const q = normalize(query);
+  if (sideQuery(q) !== undefined) return [];
   const found = new Set<Entry>();
   for (const label of nearMissing(q)) {
     const entry = entries.find((e) => e.label === label) ?? entries.find((e) => e.label === 'left ' + label);
@@ -1177,7 +1192,18 @@ export function searchAtlas(raw: Atlas, query: string, _language: 'en' = 'en', l
     : undefined;
   const byId = entries.find((entry) => entry.id === q || (part && entry.concept.id === part.conceptId));
   if (byId) return [byId.concept];
-  return resolve(entries, q).slice(0, max).map((entry) => entry.concept);
+  // A standalone lumbar level must exist on this model. Never guess a left-sided part.
+  if (/^l ?\d+$/.test(q)) {
+    const code = q.replace(' ', '');
+    return entries.filter(entry => entry.terms.includes(code)).slice(0, max).map(entry => entry.concept);
+  }
+  const side = sideQuery(q);
+  // Preserve exact source names such as “Left lungs (left)”.
+  const exact = side !== undefined && side?.text !== q && entries.some(entry => entry.terms.includes(q));
+  if (side === null && !exact) return [];
+  const matches = resolve(entries, exact ? q : side?.text ?? q);
+  return matches.filter(entry => !side || !entry.label.startsWith(side.opposite) || entry.terms.includes(q))
+    .slice(0, max).map((entry) => entry.concept);
 }
 
 // Filter after preparing source relationships so grouped search results cannot
