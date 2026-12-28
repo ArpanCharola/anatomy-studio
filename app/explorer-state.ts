@@ -1,6 +1,6 @@
 import { preserveLanguage } from './i18n/language.ts';
 import { canonicalPart } from "./male-duplicates.ts";
-import type { Atlas, Concept, Part, SceneState, Sex, SystemId } from "./anatomy.ts";
+import type { Atlas, ClipAxis, Concept, Part, SceneState, Sex, SystemId } from "./anatomy.ts";
 import { commonGroups } from "./common-names.ts";
 import { clearMoves } from "./dissection.ts";
 
@@ -16,6 +16,12 @@ export function parseComparePreset(param: string | null): ComparePresetId | null
   if (norm === "abdomen") return "abdomen";
   return "pelvis-bones";
 }
+
+// A shared link names the plane. The app stores the axis it moves along.
+const sectionPlanes: [string, ClipAxis][] = [["axial", "y"], ["coronal", "z"], ["sagittal", "x"]];
+export const parseSection = (param: string | null) =>
+  sectionPlanes.find(([name]) => name === param?.trim().toLowerCase())?.[1] ?? null;
+export const sectionName = (axis: ClipAxis) => sectionPlanes.find((plane) => plane[1] === axis)![0];
 
 // During a switch the old scene may refer to a guide, a lesson or the
 // other reference body. Never dereference it against an incomplete catalog.

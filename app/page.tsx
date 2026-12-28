@@ -103,7 +103,7 @@ import {
 } from './studio';
 import { quizCursor, readQuiz, withQuizLock } from './quiz-resume';
 import AnatomyScene from './scene';
-import { activeSystems, focusSelection, parseComparePreset, resolvePin, sanitizePins, lookupSelection, resolveSpotter, selectionKey, spotterURL, structureURL, type ComparePresetId } from './explorer-state';
+import { activeSystems, focusSelection, parseComparePreset, parseSection, sectionName, resolvePin, sanitizePins, lookupSelection, resolveSpotter, selectionKey, spotterURL, structureURL, type ComparePresetId } from './explorer-state';
 import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
 import { abdomenLayers, abdomenLayerElements } from './abdomen-layers';
@@ -396,6 +396,9 @@ export default function Home() {
   const pendingStructure = useRef(initialStructure);
   const pendingSpotter = useRef(initialSpotter);
   const requestedLayout = useRef(!initialSpotter && !hasPracticalParam ? urlParams.get('layout') : null);
+  const requestedSection = useRef(
+    !initialSpotter && !hasPracticalParam && !initialCompare && !urlParams.has('course') ? parseSection(urlParams.get('section')) : null,
+  );
   const updateRange = (first: number, last: number, total: number) => {
     if (first > 0) setGridStart(Math.floor((first - 1) / 60));
     if (rangeRef.current)
@@ -892,6 +895,8 @@ export default function Home() {
     else if (scene.dissection && scene.spreadBy === 'part') url.searchParams.set('layout', 'parts');
     else if (scene.dissection) url.searchParams.set('layout', 'explode');
     else url.searchParams.delete('layout');
+    if (scene.clip) url.searchParams.set('section', sectionName(scene.clip.axis));
+    else if (!requestedSection.current) url.searchParams.delete('section');
     // A pasted structure link is consumed once. Remove it as soon as the
     // learner changes the selection, and never carry it into another mode.
     if (!pendingStructure.current && url.searchParams.has('structure')) {
@@ -906,7 +911,7 @@ export default function Home() {
     if (regionId) url.searchParams.set('region', regionId);
     else url.searchParams.delete('region');
     if (url.href !== location.href) history.replaceState(null, '', url);
-  }, [sex, regionId, atlas, !!run, inventory, bones, scene.dissection, scene.spreadBy, linkKey, scene.isolate]);
+  }, [sex, regionId, atlas, !!run, inventory, bones, scene.dissection, scene.spreadBy, linkKey, scene.isolate, scene.clip?.axis]);
   function changeLayout(value: number, sliding = false, spreadBy?: 'system' | 'part') {
     if (run) return;
     if (value === 1 || inventory) setChosen(null);
@@ -1248,6 +1253,17 @@ export default function Home() {
     } else showSearchResult(match);
     if (urlParams.get('isolate') === '1') setScene(s => ({...s, isolate: true}));
   }, [catalog, run, compareMode]);
+  // Runs after a linked region, layout or structure so the cut suits that view.
+  useEffect(() => {
+    const axis = requestedSection.current;
+    if (!atlas || !axis || run || compareMode) return;
+    requestedSection.current = null;
+    setScene((s) => ({
+      ...s,
+      rotate: false,
+      clip: { axis, position: axis === 'y' ? initialCut(parts, visibleIds(atlas, s), s) : 0.5, flip: false },
+    }));
+  }, [atlas, parts, run, compareMode]);
   useEffect(() => {
     const raw = pendingSpotter.current;
     if (!catalog || !raw || run || compareMode) return;
@@ -1375,6 +1391,7 @@ export default function Home() {
       'region',
       'body',
       'layout',
+      'section',
       'course',
       'round',
       'model',
@@ -1548,7 +1565,7 @@ export default function Home() {
   const syncCompareUrl = (preset: ComparePresetId | null) => {
     const url = new URL(location.href);
     if (preset) {
-      for (const name of ['structure', 'spotter', 'isolate', 'practical', 'step', 'quiz', 'region', 'body', 'layout', 'course', 'round', 'model', 'track', 'block', 'lab']) {
+      for (const name of ['structure', 'spotter', 'isolate', 'practical', 'step', 'quiz', 'region', 'body', 'layout', 'section', 'course', 'round', 'model', 'track', 'block', 'lab']) {
         url.searchParams.delete(name);
       }
       url.searchParams.set('compare', preset);

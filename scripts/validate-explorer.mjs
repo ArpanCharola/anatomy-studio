@@ -16,6 +16,8 @@ import {
   focusSelection,
   lookupSelection,
   parseComparePreset,
+  parseSection,
+  sectionName,
   resolvePin,
   sanitizePins,
   selectionKey,
@@ -94,6 +96,9 @@ assert.equal(distinctMaleSurfaces(female), female);
 assert.equal(parseComparePreset("lungs"), "thorax");
 assert.equal(parseComparePreset("bones"), "skeleton");
 assert.equal(parseComparePreset(null), null);
+for (const plane of ["axial", "coronal", "sagittal"]) assert.equal(sectionName(parseSection(plane)), plane);
+assert.equal(parseSection("Axial "), "y");
+for (const bad of [null, "", "y", "constructor"]) assert.equal(parseSection(bad), null);
 // A comparison swap temporarily removes every guide and then all meshes.
 for (const guide of guides) {
   const scene = { ...initial("male"), only: guide.elements, selected: guide.target.elements };
