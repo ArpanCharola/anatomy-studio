@@ -243,6 +243,16 @@ export function Library({
   useEffect(() => {
     list.current?.querySelector('[aria-current=page]')?.scrollIntoView({ block: 'nearest' });
   }, [block?.id, lab?.id, filter]);
+  // The recommended action sits after the whole lab list. Begin there, not dozens of Tabs away.
+  useEffect(() => {
+    if (matchMedia('(pointer: coarse)').matches) return;
+    const actions = document.querySelectorAll<HTMLElement>('.course-dialog :is(.course-start, .unit-actions) .primary');
+    // On a short screen it can start below the fold. Leave focus on the heading there.
+    [...actions].find((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    })?.focus({ preventScroll: true });
+  }, []);
   const goToReading = () => {
     if (block) {
       setFilter('all');
