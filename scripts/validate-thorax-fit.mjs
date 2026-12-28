@@ -340,14 +340,45 @@ for (const p of combined.parts.slice(0, base.parts.length)) {
   assert.match(p.id, /^(FIT:lung-\d+|FIT:visceral-pleura-[lr]|ZA:pleura)$/);
   const a = surface(p.id, base),
     b = surface(p.id, combined);
-  assert.deepEqual(a.indices, b.indices);
+  assert.equal(a.indices.length, b.indices.length);
   assert.equal(a.vertices.length, b.vertices.length);
+  // The left lung is a separate fit from the donor shape. See below.
+  if (p.name.startsWith("Left ")) continue;
+  assert.deepEqual(a.indices, b.indices);
   a.vertices.forEach((v, i) => {
     assert.ok(Math.abs(v.y - b.vertices[i].y) <= rounding);
     assert.ok(Math.abs(v.z - b.vertices[i].z) <= rounding);
     assert.ok(v.distanceTo(b.vertices[i]) < 18);
   });
 }
+// An earlier fit pulled the left lung toward single airway branches and left it
+// creased. Compare the bend between neighboring faces with the right lung.
+function creased(side) {
+  const { vertices: v, indices: f } = surface("FIT:visceral-pleura-" + side, combined);
+  const edges = new Map();
+  let total = 0,
+    sharp = 0;
+  for (let i = 0; i < f.length; i += 3) {
+    const normal = new Triangle(v[f[i]], v[f[i + 1]], v[f[i + 2]]).getNormal(new Vector3());
+    for (let k = 0; k < 3; k++) {
+      const a = f[i + k],
+        b = f[i + ((k + 1) % 3)],
+        key = Math.min(a, b) * v.length + Math.max(a, b);
+      if (!edges.has(key)) edges.set(key, normal);
+      else {
+        const length = v[a].distanceTo(v[b]);
+        total += length;
+        if (edges.get(key).angleTo(normal) > Math.PI / 6) sharp += length;
+      }
+    }
+  }
+  return sharp / total;
+}
+const creases = { left: creased("l"), right: creased("r") };
+console.log(
+  `Creased share of the lung surface: left ${(creases.left * 100).toFixed(1)}%, right ${(creases.right * 100).toFixed(1)}%.`,
+);
+assert.ok(creases.left < 0.04, "The left lung surface is creased");
 for (const id of [...maleCnsIds, ...maleThoraxNerveIds]) {
   const { vertices: v, indices: f } = surface(id, combined);
   const edges = new Set();

@@ -19,19 +19,20 @@ const lung = atlas.parts
     };
   });
 const inside = voxelInterior(lung);
-// Baselines at b25485c; 0.5 percentage-point tolerance matches audit --check.
+// Baselines for the smooth left lung fit of December 28, 2026. It gives up some
+// segment agreement for the donor's own surface. Tolerance matches audit --check.
 const baseline = [
   {
     name: "Left anterior basal segmental bronchial tree",
     key: "left anterior basal",
-    own: 156 / 219,
-    lung: 1,
+    own: 73 / 219,
+    lung: 218 / 219,
   },
   {
     name: "Left medial basal segmental bronchial tree",
     key: "left medial basal",
-    own: 102 / 141,
-    lung: 138 / 141,
+    own: 97 / 141,
+    lung: 139 / 141,
   },
 ];
 let failed = false;

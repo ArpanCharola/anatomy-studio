@@ -33,7 +33,7 @@ console.log(
 // no clinical interpretation. Check counts separately to expose resampling.
 const limits = options.right
   ? { lung: [5740, 2017, 19.14], visceral: [3002, 1902, 20.03] }
-  : { lung: [4865, 1338, 26.68], visceral: [3002, 1491, 28.16], anterior: [516, 92, 8.12] };
+  : { lung: [4865, 697, 11.14], visceral: [3002, 1047, 11.97], anterior: [438, 166, 7.02] };
 const measured = new Map();
 function summary(name, vertices, limit) {
   if (options.check && !limit) return;
