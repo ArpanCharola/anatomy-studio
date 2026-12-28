@@ -85,7 +85,7 @@ export function inventoryAt(layout: Inventory, x: number, y: number) {
 
 // Donor muscle and skeletal supplements should travel with the tissue they
 // complete. Their original IDs and material colors are retained in the viewer.
-const family = (p: Part) =>
+const tissueFamily = (p: Part) =>
   p.system === 'borrowed' ? 'skeletal' : p.system === 'donor-muscle' ? 'muscular' : p.system;
 
 function extent(parts: readonly Part[]) {
@@ -147,6 +147,10 @@ export function separation(
   const ids = new Set(anchor);
   const fixed = parts.filter((p) => ids.has(p.id));
   const { center, span } = extent(parts);
+  // Keep the HRA discs and their nuclei with the visible spine, without changing tissue filters.
+  const spine = mode === 'system' && parts.some(p => p.system === 'skeletal' && /\bvertebra\b/i.test(p.name));
+  const family = (p: Part) => spine && p.system === 'connective' && /\bintervertebral disk of /i.test(p.name)
+    ? 'skeletal' : tissueFamily(p);
   const systems = new Set(parts.map(family));
   if (mode === 'system' && systems.size > 1) {
     const stationary = new Set(fixed.map(family));

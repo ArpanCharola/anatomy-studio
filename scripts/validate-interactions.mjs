@@ -89,7 +89,14 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   const shifts = separation(atlas.parts);
   // Anatomical systems move as intact rigid groups. Supplemental bones and
   // muscles must travel with the tissue they complete.
+  const discs = atlas.parts.filter(p => /intervertebral disk/i.test(p.name));
+  const female = file === 'atlas-female.json';
+  assert.equal(discs.length, female ? 48 : 23);
+  assert(discs.every(p => p.system === (female ? 'connective' : 'skeletal')));
+  assert.deepEqual(discs.map(p => p.id), Array.from({ length: discs.length }, (_, i) =>
+    female ? 'HRAF0' + (856 + i) : 'FJ' + (3202 + i)));
   const family = (p) =>
+    discs.includes(p) ? 'skeletal' :
     p.system === 'borrowed' ? 'skeletal' : p.system === 'donor-muscle' ? 'muscular' : p.system;
   const reference = new Map();
   const grouped = separation(atlas.parts, 'system');
@@ -101,6 +108,13 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   }
   assert.deepEqual(reference.get('skeletal'), [0, 0, 0]);
   assert.equal(new Set([...reference.values()].map((v) => v.join(','))).size, reference.size);
+  const anchored = separation(atlas.parts, 'system', [discs[0].id]);
+  for (const [i, p] of atlas.parts.entries()) {
+    if (discs.includes(p) || /\bvertebra\b/i.test(p.name) && p.system === 'skeletal') {
+      assert.deepEqual(grouped[i], [0, 0, 0], p.id);
+      assert.deepEqual(anchored[i], [0, 0, 0], p.id);
+    }
+  }
   const fixed = atlas.parts
     .filter((p) => p.system === 'cardiac')
     .slice(0, 2)
