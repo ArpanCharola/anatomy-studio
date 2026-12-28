@@ -1,7 +1,7 @@
 import { hips, leftArm, ribs, rightArm, rightHand, rightLeg, skull, spine, sternum } from './basics.ts';
 import { choose, fj, lab, openstax, pair, tap, type Box } from './lab-kit.ts';
 import { spoken } from './spoken.ts';
-import { brain, heart, kidneys, legs, liver, muscles, skeleton } from './undergraduate-intro.ts';
+import { heart, kidneys, legs, liver, muscles, skeleton } from './undergraduate-intro.ts';
 
 // Whole-body labs that follow a two-semester course: bones, muscles, joints, the
 // eye, glands, vessels and lymph. Regional labs elsewhere go into more detail.
@@ -146,7 +146,7 @@ export const jointTour = lab('ug-joints', {
   ],
   steps: [
     { title: 'Compare tight and loose', short: 'Movement', only: [...lumbar, ...discs, 'FJ3393'], highlight: discs, target: 'Intervertebral discs', angle: 40, ...spoken(
-      { text: 'A joint is where two bones meet. Some hardly move. The seams of an adult skull are locked by tight fibers.', labels: [[l3, 'Vertebra']] },
+      { text: 'A joint is where two bones meet. Some hardly move. The seams of an adult skull are locked by tight fibers.', labels: [[disc, 'Joint']] },
       { text: 'Others give a little. Between these vertebrae, discs of cartilage let the spine bend a few degrees at each level.', labels: [[disc, 'Disc'], [l3, 'Vertebra']] },
       { text: 'Most limb joints move freely. A small space holds slippery fluid between the bones. These are synovial joints.', labels: [[disc, 'Disc']] },
     ), cue: 'Bend forward slowly. No single level moves far, but the small movements add up.' },
