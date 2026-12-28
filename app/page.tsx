@@ -369,6 +369,7 @@ export default function Home() {
   const dissect = !run && !inventory && !scene.isolate && !!scene.dissection;
   const slicing = !run && !inventory && !!scene.clip;
   const labMove = !drill && run?.phase === 'learn' && !!scene.moveParts;
+  const labMoved = !drill && run?.phase === 'learn' && Object.keys(scene.offsets ?? {}).length > 0;
   const skinId = body === 'female' ? 'HRAF0003' : 'FJ2810';
   const hasSkin = !!atlas?.parts.some((p) => p.id === skinId);
   function toggleStudyMove() {
@@ -377,7 +378,8 @@ export default function Home() {
     setInspectIds([]);
     setScene((s) =>
       s.moveParts
-        ? learningScene(run, s.reset + 1, naming.task)
+        // Leave the parts and the view as they are. Restore brings the step back.
+        ? { ...s, moveParts: false }
         : { ...s, hideHints: false, moveParts: true, pan: false, rotate: false },
     );
   }
@@ -1683,7 +1685,7 @@ export default function Home() {
       setOverlay('search');
       return;
     }
-    if ((dissect || labMove) && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+    if ((dissect || labMove || labMoved) && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
       e.preventDefault();
       setScene(e.shiftKey ? redoMove : undoMove);
       return;
@@ -2589,11 +2591,13 @@ export default function Home() {
                 <IconButton title={t('Redo move')} disabled={!scene.redoHistory?.length} onClick={() => setScene(redoMove)}>
                   <Redo2 />
                 </IconButton>
-                <button title={t('Reset this step')} onClick={reset}>
-                  <RotateCcw />
-                  {t('Restore')}
-                </button>
               </>
+            )}
+            {(labMove || labMoved) && (
+              <button title={t('Reset this step')} onClick={reset}>
+                <RotateCcw />
+                {t('Restore')}
+              </button>
             )}
           </div>
         )}
