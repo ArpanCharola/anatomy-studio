@@ -39,10 +39,11 @@ import { buildInaccuracyUrl } from './report-issue';
 
 import type { Practical } from './practicals';
 import { plainSummary } from './plain-summaries';
-const Pathways = lazy(() => import('./Pathways').then(m => ({ default: m.Pathways })));
-const RelatedStudy = lazy(() => import('./RelatedStudy'));
-const SparcView = lazy(() => import('./SparcView').then(m => ({ default: m.SparcView })));
-const SanView = lazy(() => import('./SanView').then(m => ({ default: m.SanView })));
+import { loadAgain } from './load-again';
+const Pathways = lazy(() => loadAgain(() => import('./Pathways').then(m => ({ default: m.Pathways }))));
+const RelatedStudy = lazy(() => loadAgain(() => import('./RelatedStudy')));
+const SparcView = lazy(() => loadAgain(() => import('./SparcView').then(m => ({ default: m.SparcView }))));
+const SanView = lazy(() => loadAgain(() => import('./SanView').then(m => ({ default: m.SanView }))));
 
 const GENERIC_PARENT_CONCEPT =
   /^(body|human body|organ|organ system|organ component|organ part|anatomical|subdivision of|segment of|set of|zone of|portion of|tree organ|vascular tree|arterial tree|venous tree|systemic|blood vasculature|vasculature|cardiovascular|musculoskeletal|skeletal system|muscular system|nervous system|respiratory system|digestive system|urinary system|reproductive system|endocrine system|lymphatic system|integumentary system|connective tissue|wall of|cavity of|trunk of|branch of|tributary of)/i;

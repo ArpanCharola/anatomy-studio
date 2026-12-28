@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { Atlas, SceneState } from './anatomy';
 import { BrandMark } from './BrandMark';
 import { prepareAtlas } from './discovery';
-import { neededChunks } from './model-download';
+import { neededChunks, retryDownload } from './model-download';
 import { studyPackFor } from './study-pack';
 import { createProgress, type Progress } from './view-progress';
 import './model-loading.css';
@@ -68,11 +68,11 @@ export function useModel(cache: Map<string, Atlas>, key: string, url: string | n
     }
     const controller = new AbortController();
     const { signal } = controller;
-    fetch(url, { signal })
-      .then(response => {
-        if (!response.ok) throw new Error('Catalogue unavailable');
-        return response.json();
-      })
+    retryDownload(async (request) => {
+      const response = await request(url, { signal });
+      if (!response.ok) throw new Error('Catalogue unavailable');
+      return response.json();
+    }, signal)
       .then(data => {
         if (signal.aborted) return;
         const atlas = prepareAtlas(studyPackFor(data as Atlas, block));

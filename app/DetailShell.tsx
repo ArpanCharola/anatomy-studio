@@ -4,8 +4,9 @@ import { useLanguage } from './i18n/LanguageProvider';
 import { Close, IconButton, SystemGlyph } from './controls';
 import { systemName, type Atlas } from './anatomy';
 import { displayName } from './discovery';
+import { loadAgain } from './load-again';
 
-const Reading = lazy(() => import('./Details'));
+const Reading = lazy(() => loadAgain(() => import('./Details')));
 type Props = Omit<ComponentProps<typeof Reading>, 'more' | 'moreButton' | 'closeTools' | 'setMore' | 'onTools'> & {
   partLookup: ReadonlyMap<string, Atlas['parts'][number]>;
   onClose: () => void;

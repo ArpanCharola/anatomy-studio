@@ -19,7 +19,7 @@ import {
 import { fitFemaleChunk } from './female-fit';
 import { fitMaleMidline } from './male-abdomen-fit';
 import { fitMaleSurface } from './male-surface-fit';
-import { createChunkQueue, decodeModelResponse, loadModelChunk, neededChunks } from './model-download';
+import { createChunkQueue, decodeModelResponse, loadModelChunk, neededChunks, retryDownload } from './model-download';
 import { viewProgress } from './view-progress';
 import { PointerTap } from './pointer-tap';
 import { Navigation, fitDistance, partDrag, dissectionFocus, setPickRay, firstVisibleHit, projectPartLabel, HD_CAPACITY, type ComparisonPose, type Insets } from './scene-math';
@@ -901,7 +901,7 @@ export default function AnatomyScene(props: Props) {
     const contacts = pectoralContacts(indexById, data);
     async function loadChunk(ci: number) {
       const chunk = atlas.chunks[ci];
-      const buffer = await loadModelChunk(chunk, signal);
+      const buffer = await retryDownload((request) => loadModelChunk(chunk, signal, request), signal);
       if (disposed || latest.current.atlas !== atlas) return;
       if (atlas.sex === 'female') fitFemaleChunk(atlas, ci, buffer);
       const groups = new Map<MaterialId, number[]>();

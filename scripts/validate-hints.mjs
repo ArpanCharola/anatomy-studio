@@ -68,7 +68,7 @@ for (const [, key] of page.matchAll(/urlParams\.(?:get|has)\('([^']+)'\)/g))
 for (const key of sharedParams) assert.ok(!plainVisit(new URLSearchParams(key + '=x')));
 
 // The hints load on demand, so they stay out of the first download.
-assert.match(page, /lazy\(\(\) => import\('\.\/FirstHints'\)/);
+assert.match(page, /lazy\(\(\) => loadAgain\(\(\) => import\('\.\/FirstHints'\)/);
 assert.doesNotMatch(page, /import .*first-hints\.css/);
 
 // The Guide row appears without the hint file, so its style must not be there.

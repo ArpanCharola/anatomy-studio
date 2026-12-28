@@ -227,6 +227,24 @@ export async function decodeModelResponse(response: Response, expectedBytes: num
   return buffer;
 }
 
+/** Repeat a download that failed, for example during a release. Later attempts
+ * skip the browser cache, which may have kept the "not found" answer. */
+export async function retryDownload<T>(
+  load: (request: typeof fetch) => Promise<T>,
+  signal: AbortSignal,
+  waits = [800, 2000, 4000],
+): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await load(attempt ? (url, init) => fetch(url, { ...init, cache: 'reload' }) : fetch);
+    } catch (error) {
+      if (signal.aborted || attempt === waits.length) throw error;
+      await new Promise((done) => setTimeout(done, waits[attempt]));
+      signal.throwIfAborted();
+    }
+  }
+}
+
 /** Try the smaller payload first. A missing, stale or corrupt gzip file
  * should not strand the whole atlas when its raw counterpart is available. */
 export async function loadModelChunk(

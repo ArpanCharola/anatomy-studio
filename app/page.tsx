@@ -135,13 +135,14 @@ import type { NameTask, Practical } from './practicals';
 import { captioned } from './LabCaption';
 import { LabelPractice, useLabelPractice } from './LabelPractice';
 import type { TurnListener } from './FirstHints';
+import { loadAgain } from './load-again';
 
-const FirstHints = lazy(() => import('./FirstHints').then((m) => ({ default: m.FirstHints })));
-const EarStudy = lazy(() => import('./EarStudy'));
-const Library = lazy(() => import('./Library').then((m) => ({ default: m.Library })));
-const Study = lazy(() => import('./Study').then((m) => ({ default: m.Study })));
-const Compare = lazy(() => import('./Compare').then((m) => ({ default: m.Compare })));
-const CrossSection = lazy(() => import('./CrossSection').then((m) => ({ default: m.CrossSection })));
+const FirstHints = lazy(() => loadAgain(() => import('./FirstHints').then((m) => ({ default: m.FirstHints }))));
+const EarStudy = lazy(() => loadAgain(() => import('./EarStudy')));
+const Library = lazy(() => loadAgain(() => import('./Library').then((m) => ({ default: m.Library }))));
+const Study = lazy(() => loadAgain(() => import('./Study').then((m) => ({ default: m.Study }))));
+const Compare = lazy(() => loadAgain(() => import('./Compare').then((m) => ({ default: m.Compare }))));
+const CrossSection = lazy(() => loadAgain(() => import('./CrossSection').then((m) => ({ default: m.CrossSection }))));
 
 const urlParams = new URLSearchParams(location.search);
 const hasPracticalParam = urlParams.has('practical');
@@ -686,7 +687,7 @@ export default function Home() {
   useEffect(() => {
     if (!hasPracticalParam) return;
     let cancelled = false;
-    Promise.all([import('./curriculum'), urlParams.has('practice') ? import('./practice-round') : null])
+    loadAgain(() => Promise.all([import('./curriculum'), urlParams.has('practice') ? import('./practice-round') : null]))
       .then(([{ orderedLabs, labById }, practice]) => {
         if (cancelled) return;
         const param = urlParams.get('practical');

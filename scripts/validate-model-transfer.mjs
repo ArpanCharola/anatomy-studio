@@ -145,3 +145,37 @@ for (const suffix of ['', 'M']) {
   assert.deepEqual(batch.attributes.normal.array, normals);
 }
 console.log('Bilateral chest and oblique hover boundaries and original dissection surfaces verified.');
+
+// A file missing during a release arrives on a later try, past the browser cache.
+{
+  const { retryDownload } = await import('../app/model-download.ts');
+  const realFetch = globalThis.fetch, caches = [];
+  globalThis.fetch = async (_url, init) => {
+    caches.push(init?.cache);
+    return new Response('', { status: caches.length < 3 ? 404 : 200 });
+  };
+  const get = async (request) => {
+    const response = await request('./models/x', { cache: 'force-cache' });
+    if (!response.ok) throw new Error('missing');
+    return 'ready';
+  };
+  try {
+    assert.equal(await retryDownload(get, new AbortController().signal, [1, 1, 1]), 'ready');
+    assert.deepEqual(caches, ['force-cache', 'reload', 'reload']);
+    caches.length = 0;
+    await assert.rejects(retryDownload(async () => { throw new Error('lasting'); }, new AbortController().signal, [1]), /lasting/);
+    const stopped = new AbortController();
+    stopped.abort();
+    let tries = 0;
+    await assert.rejects(retryDownload(async () => { tries++; throw new Error('stopped'); }, stopped.signal, [1, 1]));
+    assert.equal(tries, 1, 'A closed view must not keep downloading');
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  // Later parts of the app must go through the same second chance.
+  for (const name of ['page.tsx', 'Details.tsx', 'DetailShell.tsx']) {
+    const source = readFileSync(new URL('../app/' + name, import.meta.url), 'utf8');
+    assert.equal(/lazy\(\(\) => import\(/.test(source), false, name + ' loads a part without a retry');
+  }
+  console.log('Verified retries past the cache, lasting failures and closed views.');
+}

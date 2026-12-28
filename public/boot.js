@@ -20,3 +20,91 @@
   link.href = female ? './models/atlas-female.json' : './models/atlas.json';
   document.head.append(link);
 })();
+
+// A visit during a release can find the page before all of its files. Browsers
+// may keep that "not found" answer, so a plain reload would fail again. Fetch
+// the files past the cache until they arrive, then reload the page.
+(() => {
+  if (location.protocol === 'file:') return;
+  const key = 'atlas.studio.recovery';
+  let working = false;
+  const starting = () => document.querySelector('.model-boot');
+  const files = () => [...document.querySelectorAll('script[type="module"][src], link[rel="modulepreload"], link[rel="stylesheet"]')]
+    .map(el => el.src || el.href).filter(url => new URL(url).origin === location.origin);
+  const arrived = url => fetch(url, { cache: 'reload' }).then(response => response.ok, () => false);
+  const pause = ms => new Promise(done => setTimeout(done, ms));
+  const words = {
+    es: ['Sigue cargando. Puede tardar un momento.', 'El visor no se ha podido cargar.', 'Volver a intentarlo'],
+    fr: ['Chargement en cours. Cela peut prendre un instant.', 'La visionneuse n’a pas pu se charger.', 'Réessayer'],
+    pt: ['Ainda carregando. Isso pode levar um momento.', 'O visualizador não pôde ser carregado.', 'Tentar novamente'],
+    zh: ['仍在加载，请稍候。', '查看器无法加载。', '重试'],
+  }[(new URLSearchParams(location.search).get('lang') ?? navigator.language).slice(0, 2)] ??
+    ['Still loading. This can take a moment.', 'The viewer could not load.', 'Try again'];
+
+  function say(text) {
+    const box = starting();
+    if (!box) return;
+    const line = box.querySelector('p') ?? box.appendChild(document.createElement('p'));
+    line.textContent = text;
+    return box;
+  }
+
+  async function recover() {
+    if (working) return;
+    working = true;
+    let tries = 0;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key));
+      if (saved && Date.now() - saved.at < 60000) tries = saved.tries;
+      sessionStorage.setItem(key, JSON.stringify({ tries: tries + 1, at: Date.now() }));
+    } catch { /* Without storage, explain the problem instead of looping. */ tries = 9; }
+    for (const wait of tries ? [1500, 3000] : [1000, 2000, 4000, 5000]) {
+      await pause(wait);
+      const ready = (await Promise.all(files().map(arrived))).every(Boolean);
+      if (ready && tries < 3) return location.reload();
+      say(words[0]);
+    }
+    // A newer page may not need the missing file. Look for one once.
+    if (!tries) return location.reload();
+    const box = say(words[1]);
+    if (!box) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = words[2];
+    button.addEventListener('click', () => {
+      try { sessionStorage.removeItem(key); } catch { /* Reload anyway. */ }
+      location.reload();
+    });
+    box.append(button);
+  }
+
+  // The app can start without its styles. Keep it out of sight until they arrive.
+  let opening = true;
+  document.addEventListener('DOMContentLoaded', () => { opening = false; });
+  async function restyle(link) {
+    const page = opening && document.documentElement;
+    if (page) page.style.visibility = 'hidden';
+    for (const wait of [300, 700, 1000, 1500, 2500, 4000, 6000]) {
+      await pause(wait);
+      if (!link.isConnected) break;
+      if (!await arrived(link.href)) continue;
+      const fresh = link.cloneNode();
+      await new Promise(done => {
+        fresh.onload = fresh.onerror = done;
+        link.replaceWith(fresh);
+      });
+      break;
+    }
+    if (page) page.style.visibility = '';
+  }
+
+  // Loading errors do not bubble. The app handles its own later code files.
+  window.addEventListener('error', event => {
+    const el = event.target;
+    if (el instanceof HTMLScriptElement && starting()) void recover();
+    else if (el instanceof HTMLLinkElement && el.rel === 'stylesheet' && !el.dataset.retried) {
+      el.dataset.retried = '';
+      void restyle(el);
+    }
+  }, true);
+})();
