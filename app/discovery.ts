@@ -699,8 +699,10 @@ function normalize(text: string) {
     .normalize('NFKD')
     .replaceAll('œ', 'oe')
     .replaceAll('æ', 'ae')
+    .replaceAll('ß', 'ss')
     .replace(/[\u0300-\u036f.]/g, '')
-    .replace(/[^a-z0-9\p{Script=Han}]+/gu, ' ')
+    // Keep every alphabet that a translation uses.
+    .replace(/[^a-z0-9\p{Script=Han}\p{Script=Cyrillic}]+/gu, ' ')
     .trim()
     .replace(/^fma (\d+)/, 'fma$1')
     .replace(/^rt /, 'right ')
