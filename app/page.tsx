@@ -580,7 +580,11 @@ export default function Home() {
     if (grid) return { ...scene, only: gridIds, focus: undefined, hidden: undefined };
     return suppressed.length ? { ...scene, hidden: suppressed } : scene;
   }, [scene, suppressed, grid, gridIds, run, activePreview, sex, drill]);
-  const ready = useViewReady(progress, atlas, sceneState) && !error;
+  const exploring = !run && !activePreview && !compareMode;
+  const ready = useViewReady(progress, atlas, sceneState, exploring ? 'usable' : 'complete') && !error;
+  // On a slow visit, more files arrive after the body is ready.
+  const settled = useViewReady(progress, atlas, sceneState, exploring ? 'settled' : 'complete');
+  const complete = useViewReady(progress, atlas, sceneState) && !error;
   const contextIds = useMemo(() =>
     bodyContext && hasSkin && unit && run
       ? studyContextIds(unit, sceneState, run.phase === 'learn' || !!run.attempts[run.index])
@@ -589,7 +593,6 @@ export default function Home() {
   );
   const visible = useMemo(() => (atlas ? visibleIds(atlas, sceneState) : []), [atlas, sceneState]);
   const active = useMemo(() => activeSystems(scene, parts), [scene, parts]);
-  const exploring = !run && !activePreview && !compareMode;
   const [beat, setBeat] = useState(0);
   const previewTail = useRef(false);
   const captions = !!run && !drill && captioned(run.lesson);
@@ -1464,7 +1467,7 @@ export default function Home() {
   const enter = (next: Session, save = true, practice: DrillState | null = null, typed?: boolean) => {
     if (!run) priorScene.current = scene;
     urlParams.delete('course');
-    setReuseExplorer(canReuseExplorer(next.lesson, assetKey, atlas, ready));
+    setReuseExplorer(canReuseExplorer(next.lesson, assetKey, atlas, complete));
     setCompareMode(false);
     setRun(next);
     previewTail.current = false;
@@ -2357,7 +2360,7 @@ export default function Home() {
             changeContext={guide ? () => setScene(s => toggleGuideContext(s, guide)) : undefined}
             scene={sceneState}
             onClose={clear}
-            geometryReady={ready}
+            geometryReady={settled}
             onShowPath={grid || guide ? undefined : (ids, highlight) => {
               const unique = [...new Set(ids)];
               if (!unique.length || !unique.every(id => parts.has(id)) ||

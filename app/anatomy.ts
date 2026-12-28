@@ -31,6 +31,8 @@ export interface ModelChunk {
   firstView?: boolean;
   /** Needed for the opening view of the whole body from any side. */
   outside?: boolean;
+  /** No surfaces to draw: points sampled from every part that is not outside. */
+  samples?: boolean;
   /** Share of the opening view's surface that this file draws, in thousandths. */
   cover?: number;
   url: string;

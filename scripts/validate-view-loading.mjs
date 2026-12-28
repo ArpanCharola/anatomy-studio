@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createChunkQueue, neededChunks } from '../app/model-download.ts';
+import { createChunkQueue, neededChunks, quietChunks } from '../app/model-download.ts';
+import { measuredSpeed } from '../app/model-start.ts';
 import { createProgress, viewProgress } from '../app/view-progress.ts';
 import { PRACTICALS } from '../app/practicals.ts';
 import { begin, initial, lessonScene } from '../app/studio.ts';
@@ -105,4 +106,62 @@ progress.update(100, new Set([1, 2]));
 assert.equal(calls, 2);
 assert.ok(progress.covers(new Set([2])));
 assert.ok(!createProgress().covers(new Set([2])));
+
+// A slow visit needs only the outside files, until something under them shows.
+{
+  const part = (id, chunk, system) => ({ id, chunk, system });
+  const { visible } = initial('male');
+  const body = {
+    outsideSystems: visible,
+    chunks: [{ outside: true, firstView: true, cover: 100 }, { outside: true, cover: 900 }, {}, {}, {}, { samples: true }],
+    parts: [
+      part('femur', 0, 'skeletal'), part('deltoid', 1, 'muscular'), part('heart', 2, 'cardiac'),
+      part('spleen', 3, 'lymphatic'), part('prostate', 4, 'reproductive'),
+    ],
+  };
+  const whole = initial('male');
+  const files = (state, outside = true) => [...neededChunks(body, state, outside)].sort();
+  assert.deepEqual(files(whole), [0, 1]);
+  assert.deepEqual(files(whole, false), [0, 1, 2, 3], 'Everyone else needs what they always did');
+  assert.deepEqual(files({ ...whole, visible: [...visible, 'integumentary'] }), [0, 1], 'The skin hides nothing');
+  assert.deepEqual(files({ ...whole, selected: ['deltoid'] }), [0, 1]);
+  assert.deepEqual(files({ ...whole, selected: ['heart'], focus: ['heart'] }), [0, 1, 2], 'A search or link adds its part');
+  assert.deepEqual(files({ ...whole, hidden: ['prostate'] }), [0, 1], 'Hiding an enclosed part shows nothing new');
+  for (const [reason, change] of Object.entries({
+    'a layer off': { visible: visible.filter((id) => id !== 'muscular') },
+    'pull apart': { dissection: true }, spread: { explode: 0.2 }, moved: { offsets: { deltoid: [1, 0, 0] } },
+    'a cut': { clip: { axis: 'y', position: 0.5 } }, 'a hidden muscle': { hidden: ['deltoid'] }, ghost: { ghost: true },
+  })) assert.ok(files({ ...whole, ...change }).includes(2), reason + ' needs the inside');
+  assert.deepEqual(files({ ...whole, visible: [...visible, 'reproductive'] }), [0, 1, 2, 3, 4]);
+  assert.deepEqual(files({ ...whole, only: ['heart'] }), [2]);
+  assert.deepEqual(files({ ...whole, selected: ['spleen'], isolate: true }), [3]);
+
+  // Afterwards a slow visit fetches the rest. One that saves data does not,
+  // except the points that the list of nearby structures measures.
+  const quiet = (state, start) => [...quietChunks(body, state, start)].sort();
+  assert.deepEqual(quiet(whole, 'slow'), [0, 1, 2, 3]);
+  assert.deepEqual(quiet(whole, 'saving'), [0, 1]);
+  assert.deepEqual(quiet({ ...whole, selected: ['deltoid'] }, 'saving'), [0, 1, 5]);
+
+  // A lab that reuses this body draws every file, and the points draw nothing.
+  const every = createChunkQueue(body);
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(() => every(whole)).filter((chunk) => chunk !== undefined).sort(), [0, 1, 2, 3, 4]);
+
+  // A file that did not arrive can be asked for again.
+  const take = createChunkQueue(body), only = { ...whole, only: ['heart'] };
+  assert.equal(take(only, true, new Set()), 2);
+  assert.equal(take(only, true, new Set()), undefined);
+  take.putBack(2);
+  assert.equal(take(only, true, new Set()), 2);
+}
+
+// Overlapping files share the line, cached ones say nothing, and pauses between
+// files are not the connection's fault.
+{
+  const file = (requestStart, responseEnd, transferSize) => ({ requestStart: requestStart + 5, responseEnd: responseEnd + 5, transferSize });
+  assert.equal(measuredSpeed([file(0, 1000, 250_000), file(500, 2000, 250_000)]), 2);
+  assert.equal(measuredSpeed([file(9000, 9500, 250_000), file(0, 500, 250_000)]), 4);
+  assert.equal(measuredSpeed([file(0, 1000, 100_000)]), undefined);
+  assert.equal(measuredSpeed([file(0, 1, 0), file(0, 1000, 500_000)]), 4);
+}
 console.log(`Verified ${waits} quiz transitions wait for their anatomy, and empty views finish loading.`);

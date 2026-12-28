@@ -1,29 +1,65 @@
 import type { Atlas, ModelChunk, SceneState } from './anatomy';
-import { unpackGeometry } from './model-unpack.ts';
+import type { Start } from './model-start.ts';
+import { GRID, unpackGeometry } from './model-unpack.ts';
 
-export function neededChunks(atlas: Atlas, state: SceneState): Set<number> {
+/** Whether this view is the body seen from outside, so that the outside files
+ * are enough. Hiding a part, taking off a layer or cutting shows what is under. */
+function seenFromOutside(atlas: Atlas, state: SceneState): boolean {
+  if (!atlas.outsideSystems || state.only || state.isolate || state.ghost || state.hideHints || state.clip ||
+    state.explode || state.dissection || (state.offsets && Object.keys(state.offsets).length)) return false;
+  const layers = (systems: readonly string[]) => new Set(systems.filter((id) => id !== 'integumentary'));
+  const shown = layers(state.visible), expected = layers(atlas.outsideSystems);
+  if (shown.size !== expected.size || [...expected].some((id) => !shown.has(id))) return false;
+  const hidden = new Set(state.hidden);
+  return !hidden.size || !atlas.parts.some(({ id, chunk }) => hidden.has(id) && atlas.chunks[chunk].outside);
+}
+
+/** The files this view needs. With `outsideOnly`, the whole body needs only what
+ * shows from the outside, and the selection. */
+export function neededChunks(atlas: Atlas, state: SceneState, outsideOnly = false): Set<number> {
   const selected = new Set(state.selected);
   const scope = state.only ? new Set(state.only) : null;
   const visible = new Set(state.visible);
   const hidden = new Set(state.hidden);
+  const outside = outsideOnly && seenFromOutside(atlas, state);
   const needed = new Set<number>();
   for (const { id, chunk, system } of atlas.parts) {
     const picked = selected.has(id);
     if (state.isolate ? !picked : hidden.has(id) || !(scope ? scope.has(id) : picked || visible.has(system))) continue;
+    if (outside && !picked && !atlas.chunks[chunk].outside) continue;
     needed.add(chunk);
   }
   return needed;
 }
 
+/** What to fetch quietly once the view is ready. A slow visit goes on to the
+ * whole view. One that saves data stops, except that the list of structures near
+ * a selection measures hidden parts too. It gets their sampled points. */
+export function quietChunks(atlas: Atlas, state: SceneState, start: Start): Set<number> {
+  if (start !== 'saving') return neededChunks(atlas, state);
+  const quiet = neededChunks(atlas, state, true);
+  const samples = atlas.chunks.findIndex((chunk) => chunk.samples);
+  if (samples !== -1 && state.selected.length && seenFromOutside(atlas, state)) quiet.add(samples);
+  return quiet;
+}
+
+/** The points in a samples file, by part ID. */
+export function readSamples(buffer: ArrayBuffer): Map<string, Float32Array> {
+  const parts = JSON.parse(new TextDecoder().decode(buffer)) as Record<string, number[]>;
+  return new Map(Object.entries(parts).map(([id, points]) => [id, Float32Array.from(points, (n) => n / GRID)]));
+}
+
 /** Each worker takes the next unrequested chunk. A shared link or search
  * can change the view mid-download, without restarting in-flight requests.
- * Without a view, files follow manifest order. */
+ * Without a view, files follow manifest order. `needed` replaces the files that
+ * the view would ask for. `putBack` returns a file that did not arrive. */
 export function createChunkQueue(atlas: Atlas) {
   const pending = atlas.chunks.map((_, i) => i);
+  const drawn = (chunk: number) => !atlas.chunks[chunk].samples;
   const firstView = atlas.chunks.findIndex(chunk => chunk.firstView);
   let waitingForFirstView = false;
   let previous: SceneState | undefined;
-  return (state?: SceneState, deferHidden = false, loaded?: ReadonlySet<number>) => {
+  function take(state?: SceneState, deferHidden = false, loaded?: ReadonlySet<number>, needed?: ReadonlySet<number>) {
     if (!pending.length) return;
     if (loaded && deferHidden && firstView !== -1 && state &&
       state.visible.includes('skeletal') && !state.only && !state.focus && !state.isolate && !state.selected.length) {
@@ -42,13 +78,20 @@ export function createChunkQueue(atlas: Atlas) {
       previous = state;
     }
     if (state && deferHidden) {
-      const needed = neededChunks(atlas, state);
-      const index = pending.findIndex((chunk) => needed.has(chunk));
+      const wanted = needed ?? neededChunks(atlas, state);
+      const index = pending.findIndex((chunk) => wanted.has(chunk));
       if (index === -1) return;
       return pending.splice(index, 1)[0];
     }
-    return pending.shift();
-  };
+    const index = pending.findIndex(drawn);
+    return index === -1 ? undefined : pending.splice(index, 1)[0];
+  }
+  return Object.assign(take, {
+    putBack(chunk: number) {
+      pending.push(chunk);
+      previous = undefined;
+    },
+  });
 }
 
 // Bring the current selection or region forward. For the whole body, fetch what

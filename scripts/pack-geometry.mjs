@@ -7,7 +7,10 @@ import { existsSync, readdirSync, readFileSync, realpathSync, unlinkSync, writeF
 import { basename, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fitMaleSurface } from '../app/male-surface-fit.ts';
+import { fitFemaleChunk } from '../app/female-fit.ts';
 import { loadModelChunk } from '../app/model-download.ts';
+import { GRID } from '../app/model-unpack.ts';
+import { neighborVertices, registerNeighborSurface } from '../app/neighbor-surfaces.ts';
 import { orderTriangles, packMesh } from './lib/pack-mesh.mjs';
 import { readChunk } from './lib/read-chunk.mjs';
 import { openingView, surfaceShares } from './lib/surface-cover.mjs';
@@ -104,6 +107,27 @@ function sortByVisibility(atlas, name) {
   ];
   atlas.chunks = groups.map(({ parts, stem, flags }, index) => ({ ...writeGroup(parts, index, name + stem), ...flags }));
   atlas.outsideSystems = view.state.visible;
+
+  // A visit that saves data may never fetch the hidden parts. This small file
+  // lets it list the structures near a selection like any other visit.
+  const samples = {};
+  const buffers = atlas.chunks.map(({ url }, index) => {
+    const { buffer } = Uint8Array.from(readChunk(dir, url));
+    fitFemaleChunk(atlas, index, buffer);
+    return buffer;
+  });
+  for (const part of enclosed) {
+    const buffer = buffers[part.chunk], positions = new Float32Array(buffer, part.positions, part.vertexCount * 3);
+    const fitted = atlas.sex === 'male' ? fitMaleSurface(part.id, positions, new Int16Array(buffer, part.normals, part.vertexCount * 3),
+      new Uint32Array(buffer, part.indices, part.indexCount)).positions : positions;
+    registerNeighborSurface(part, fitted);
+    const points = neighborVertices.get(part);
+    if (points) samples[part.id] = Array.from(points, (x) => Math.round(x * GRID));
+  }
+  const raw = Buffer.from(JSON.stringify(samples)), compressed = gzipSync(raw, { level: 9 });
+  const url = '/models/' + name + '-samples-' + createHash('sha256').update(compressed).digest('hex').slice(0, 16) + '.bin';
+  writeFileSync(file(url + '.gz'), compressed);
+  atlas.chunks.push({ url, gzip: url + '.gz', bytes: raw.length, gzipBytes: compressed.length, samples: true });
 }
 
 // The viewer corrects a few male surfaces after download, and only when their
@@ -129,6 +153,10 @@ for (const name of ['atlas', 'atlas-female', 'study-male', 'study-female', 'bone
   for (const [index, chunk] of atlas.chunks.entries()) {
     const raw = readChunk(dir, chunk.url);
     assert.equal(raw.length, chunk.bytes);
+    if (chunk.samples) {
+      needed.add(basename(chunk.gzip));
+      continue;
+    }
     delete chunk.mesh;
     original += chunk.gzipBytes;
     assert(chunk.gzip && existsSync(file(chunk.gzip)), 'Missing fallback for ' + chunk.url);

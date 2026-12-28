@@ -19,7 +19,8 @@ import {
 import { fitFemaleChunk } from './female-fit';
 import { fitMaleMidline } from './male-abdomen-fit';
 import { fitMaleSurface } from './male-surface-fit';
-import { createChunkQueue, decodeModelResponse, loadModelChunk, neededChunks, retryDownload } from './model-download';
+import { createChunkQueue, decodeModelResponse, loadModelChunk, neededChunks, quietChunks, readSamples, retryDownload } from './model-download';
+import { chooseStart, currentStart } from './model-start';
 import { viewProgress } from './view-progress';
 import { PointerTap } from './pointer-tap';
 import { Navigation, fitDistance, partDrag, dissectionFocus, setPickRay, firstVisibleHit, projectPartLabel, HD_CAPACITY, type ComparisonPose, type Insets } from './scene-math';
@@ -924,6 +925,16 @@ export default function AnatomyScene(props: Props) {
       const chunk = atlas.chunks[ci];
       const buffer = await retryDownload((request) => loadModelChunk(chunk, signal, request), signal);
       if (disposed || latest.current.atlas !== atlas) return;
+      if (chunk.samples) {
+        const samples = readSamples(buffer);
+        for (const part of parts) {
+          const points = samples.get(part.id);
+          if (points && !loadedChunks.has(part.chunk)) registerNeighborSurface(part, points);
+        }
+        loadedChunks.add(ci);
+        reportProgress();
+        return;
+      }
       if (atlas.sex === 'female') fitFemaleChunk(atlas, ci, buffer);
       const groups = new Map<MaterialId, number[]>();
       for (const i of chunkParts[ci]) {
@@ -975,6 +986,7 @@ export default function AnatomyScene(props: Props) {
       lastParts = undefined;
       loaded++;
       loadedChunks.add(ci);
+      pauseRest = false;
       reportProgress();
       requestDraw();
     }
@@ -982,30 +994,61 @@ export default function AnatomyScene(props: Props) {
     const takeChunk = createChunkQueue(atlas);
     let activeWorkers = 0;
     let viewState: SceneState | undefined;
+    let viewOutside = false;
     let viewChunks = new Set<number>();
+    // A slow visit starts with the outside of the body. See model-start.ts.
+    const outsideOnly = () => !!latest.current.progressivePicking && currentStart() !== 'full';
+    // Set when a file that nobody is waiting for did not arrive.
+    let pauseRest = false;
     // Recompute once per view; dragging and picking read this often.
     function viewLoad() {
       const { state } = latest.current;
-      if (state !== viewState) {
+      const outside = outsideOnly();
+      if (state !== viewState || outside !== viewOutside) {
         viewState = state;
-        viewChunks = neededChunks(atlas, state);
+        viewOutside = outside;
+        viewChunks = neededChunks(atlas, state, outside);
       }
       return viewProgress(viewChunks, loadedChunks);
     }
     function reportProgress() {
       latest.current.onProgress(viewLoad(), loadedChunks);
     }
+    let quietState: SceneState | undefined;
+    let quiet = new Set<number>();
+    function nextChunk() {
+      const { state, progressivePicking } = latest.current;
+      if (!outsideOnly()) return takeChunk(state, !!progressivePicking, loadedChunks);
+      const percent = viewLoad();
+      const chunk = takeChunk(state, true, loadedChunks, viewChunks);
+      // Once the view is ready, fetch the rest one file at a time, so that the
+      // next thing the visitor opens does not wait behind it.
+      if (chunk !== undefined || percent < 100 || activeWorkers || pauseRest) return chunk;
+      if (state !== quietState) {
+        quietState = state;
+        quiet = quietChunks(atlas, state, currentStart());
+      }
+      return takeChunk(state, true, loadedChunks, quiet);
+    }
     function pumpChunks() {
+      // Measure the connection only while nothing is on its way.
+      if (!activeWorkers) chooseStart();
       // A failed chunk aborts the scene signal; queue no further chunks after that.
       while (activeWorkers < 3 && !disposed && !signal.aborted && latest.current.atlas === atlas) {
-        const defer = !!latest.current.progressivePicking;
-        const chunk = takeChunk(latest.current.state, defer, loadedChunks);
+        const chunk = nextChunk();
         if (chunk === undefined) break;
         activeWorkers++;
         void loadChunk(chunk)
           .catch(() => {
             // Report only the first failure; siblings reject with the aborted signal.
             if (signal.aborted) return;
+            viewLoad();
+            if (outsideOnly() && !viewChunks.has(chunk)) {
+              // The body on screen is complete. Try again when it is needed.
+              takeChunk.putBack(chunk);
+              pauseRest = true;
+              return;
+            }
             // Stop sibling workers before they can report progress after failure.
             abort.abort();
             if (!disposed && latest.current.atlas === atlas)
@@ -1014,12 +1057,16 @@ export default function AnatomyScene(props: Props) {
           .finally(() => {
             activeWorkers--;
             if (!disposed && !signal.aborted && latest.current.atlas === atlas) {
-              reportProgress();
               pumpChunks();
+              reportProgress();
             }
           });
       }
     }
+    window.addEventListener('online', () => {
+      pauseRest = false;
+      pumpChunks();
+    }, { signal });
     redraw.current = () => {
       reportProgress();
       pumpChunks();

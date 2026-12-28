@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { Atlas, SceneState } from './anatomy';
 import { BrandMark } from './BrandMark';
 import { prepareAtlas } from './discovery';
-import { neededChunks, retryDownload } from './model-download';
+import { neededChunks, quietChunks, retryDownload } from './model-download';
+import { currentStart } from './model-start';
 import { studyPackFor } from './study-pack';
 import { createProgress, type Progress } from './view-progress';
 import './model-loading.css';
@@ -89,8 +90,13 @@ export function useModel(cache: Map<string, Atlas>, key: string, url: string | n
 }
 
 /** Whether everything in this exact view has arrived. Derived while rendering,
- * so a new question cannot inherit the previous view's completed download. */
-export function useViewReady(progress: Progress, atlas: Atlas | null, state: SceneState): boolean {
-  const needed = useMemo(() => atlas && neededChunks(atlas, state), [atlas, state]);
+ * so a new question cannot inherit the previous view's completed download.
+ * In Explore, a slow visit is `usable` once the outside of the body shows, and
+ * `settled` when the files it then fetches quietly are here too. */
+export function useViewReady(progress: Progress, atlas: Atlas | null, state: SceneState,
+  stage: 'usable' | 'settled' | 'complete' = 'complete'): boolean {
+  const start = useSyncExternalStore(progress.subscribe, currentStart);
+  const needed = useMemo(() => atlas && (stage === 'settled' ? quietChunks(atlas, state, start)
+    : neededChunks(atlas, state, stage === 'usable' && start !== 'full')), [atlas, state, stage, start]);
   return useSyncExternalStore(progress.subscribe, () => !!needed && progress.covers(needed));
 }
