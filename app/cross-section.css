@@ -295,6 +295,8 @@
   }
   .section-panel.panel { top: calc(var(--head) + 6px); max-height: calc(100% - var(--head) - 14px); --stage-max: min(252px, calc(100dvh - var(--head) - 142px)); }
   .section-panel:has(.section-plane) { --stage-min: 112px; }
+  /* Close stays in view while the choices and the credit scroll. */
+  .section-panel .section-head { position: sticky; top: 0; z-index: 5; }
   /* The layout bar steps aside, as it does in portrait. */
   .studio:has(.section-panel) .stage-bottom { display: none; }
 }
@@ -346,6 +348,12 @@
   .section-panel[data-reading] > :not(.section-return) { display: none; }
   .section-panel[data-reading] .section-return { display: inline-flex; min-height: 44px; padding-inline: 14px; font-size: 12.5px; color: var(--accent); }
   .studio:has(.section-panel[data-reading]) .layer-launcher { display: none; }
+}
+/* The sheet covers the lower tools on shorter phones. They step aside until the cut closes. */
+@media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
+  .studio:has(.section-panel[data-expanded]) .tools .open-guide { display: none; }
+  @media (max-height: 740px) { .studio:has(.section-panel) .tools .open-guide { display: none; } }
+  @media (max-height: 630px) { .studio:has(.section-panel) .tools .icon-button:not(.open-section) { display: none; } }
 }
 @media (pointer: coarse) {
   .section-head { height: 44px; }
