@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { ChevronLeft, Ellipsis } from 'lucide-react';
 import { Close } from './controls';
 import { useLanguage } from './i18n/LanguageProvider';
@@ -19,7 +19,8 @@ function reserveHeight(bar: HTMLElement, studio: HTMLElement) {
   if (studio.style.getPropertyValue('--reading-height') !== height) studio.style.setProperty('--reading-height', height);
 }
 
-export function LabCaption({ label, title, path, marks, place, note, more, back, next, children, onLibrary, onClose }: {
+export function LabCaption({ label, title, path, marks, place, note, more, back, next, children, onLibrary, onClose, panel }: {
+  panel?: Ref<HTMLElement>;
   label: string;
   title: string;
   path?: Stretch[];
@@ -52,6 +53,7 @@ export function LabCaption({ label, title, path, marks, place, note, more, back,
     };
   }, [open]);
   const shelf = useRef<HTMLElement>(null);
+  useImperativeHandle(panel, () => shelf.current!);
   const reading = !!path;
   // Label practice supplies a Back action and progress marks. Graded quizzes do not.
   const practice = !reading && !!back && !!marks;
@@ -113,7 +115,7 @@ export function LabCaption({ label, title, path, marks, place, note, more, back,
           <dl>{facts}</dl>
         </div>
       )}
-      <aside ref={shelf} data-reading={reading || undefined} data-practice={practice || undefined} className="lab-caption float" aria-label={label} dir="ltr" lang={locale}>
+      <aside ref={shelf} tabIndex={-1} data-reading={reading || undefined} data-practice={practice || undefined} className="lab-caption float" aria-label={label} dir="ltr" lang={locale}>
         {back}
         <div className="caption-body">
           {children}

@@ -270,6 +270,18 @@ export function Study({
       questionHeading.current?.focus({ preventScroll: true });
   }, [lesson, phase, index, response]);
 
+  // Starting from Course returns focus to the Course tab, where Enter would open Course again.
+  // Move it to the lab, unless the learner has already gone elsewhere.
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const at = document.activeElement;
+      if (at === document.body || at?.closest('.mode-tabs'))
+        (questionHeading.current ?? panel.current)?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   useEffect(() => {
     if (inspectIsTarget) setFoundIn3d(true);
   }, [inspectIsTarget]);
@@ -392,6 +404,7 @@ export function Study({
   if (captioned(lesson)) {
     const shared = {
       title: course(lesson.title),
+      panel,
       onLibrary: () => onLibrary(),
       onClose,
     };
@@ -552,7 +565,7 @@ export function Study({
   }
 
   return (
-    <aside className={`study reader panel${phase === 'quiz' ? ' is-quiz' : ''}`} data-collapsed={collapsed} dir="ltr" lang={locale} aria-label={isLearn ? t('Lab') : isResult ? t('Quiz results') : t('Quiz')}
+    <aside ref={panel} tabIndex={-1} className={`study reader panel${phase === 'quiz' ? ' is-quiz' : ''}`} data-collapsed={collapsed} dir="ltr" lang={locale} aria-label={isLearn ? t('Lab') : isResult ? t('Quiz results') : t('Quiz')}
       onKeyDown={(event) => {
         // Enter and Space on a disclosure or link must not also advance the lab.
         if ((event.key === 'Enter' || event.key === ' ') && (event.target as Element).closest('summary, a'))
