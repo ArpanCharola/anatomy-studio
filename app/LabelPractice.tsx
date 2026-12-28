@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { ArrowLeft, ArrowRight, Check, CornerDownLeft, GripVertical, Keyboard, Tag } from 'lucide-react';
 import { LabCaption, type Mark } from './LabCaption';
 import { useLanguage } from './i18n/LanguageProvider';
@@ -103,6 +103,11 @@ export function LabelPractice({ practice, title, ready, quiz, back, onLibrary, o
   const { task, at, done, missed, picked, typing } = practice;
   const tasks = practice.tasks ?? [];
   const last = at === tasks.length - 1;
+  const panel = useRef<HTMLElement>(null);
+  // The pressed button or field is gone after each answer. Stay by the names, not at the top of the page.
+  useEffect(() => {
+    if (document.activeElement === document.body) panel.current?.focus({ preventScroll: true });
+  }, [at, done]);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   // Same order for every name, so the position never gives the answer away.
   const names = [...tasks].sort((a, b) => a.name.localeCompare(b.name));
@@ -121,6 +126,7 @@ export function LabelPractice({ practice, title, ready, quiz, back, onLibrary, o
   const place = t('{n} of {total}', { n: (at ?? 0) + 1, total: tasks.length });
   return (
     <LabCaption
+      panel={panel}
       title={course(title)}
       label={t('Practice the names')}
       place={place}
