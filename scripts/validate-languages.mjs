@@ -43,7 +43,7 @@ const url = new URL('https://example.org/atlas/?lang=es&body=female&course=1');
 assert.equal(preferredLanguage(url.searchParams, 'en', 'en-US'), 'es');
 assert.equal(preferredLanguage(new URLSearchParams(), 'en', 'es-419'), 'en');
 assert.equal(preferredLanguage(new URLSearchParams(), null, 'es-MX'), 'es');
-assert.equal(preferredLanguage(new URLSearchParams('lang=it'), null, 'it'), 'en');
+assert.equal(preferredLanguage(new URLSearchParams('lang=nl'), null, 'nl'), 'en');
 for (const invalid of [{}, 1, 'constructor', '__proto__', 'es/../es', 'espresso'])
   assert.equal(languageCode(invalid), undefined);
 for (const link of [structureURL(url.href, 'a', 'male', false, true), spotterURL(url.href, ['a'], 'female', true)]) {

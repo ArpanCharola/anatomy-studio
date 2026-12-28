@@ -25,7 +25,23 @@ const cases = {
   fr: { side: [/\bgauches?\b/i, /\bdroite?s?\b/i], heart: 'cœur', wrong: 'artère rénale gauche' },
   'zh-CN': { side: [/左侧?/, /右侧?/], heart: '心脏', wrong: '左肾动脉' },
 };
+Object.assign(cases, {
+  de: { side: [/\blink(?:e[nmrs]?|s)\b/i, /\brecht(?:e[nmrs]?|s)\b/i], heart: 'Herz', wrong: 'Linke Nierenarterie' },
+  it: { side: [/\bsinistr[aoie]\b/i, /\bdestr[aoie]\b/i], heart: 'Cuore', wrong: 'Arteria renale sinistra' },
+  ru: {
+    side: [/(?<!\p{L})лев(?:ый|ая|ое|ые|ой|ого|ую|ых|ом|ым|ыми|ому)(?!\p{L})/iu, /(?<!\p{L})прав(?:ый|ая|ое|ые|ой|ого|ую|ых|ом|ым|ыми|ому)(?!\p{L})/iu],
+    heart: 'Сердце', wrong: 'Левая почечная артерия',
+  },
+  uk: {
+    side: [/(?<!\p{L})лів(?:ий|а|е|і|ої|ого|у|их|ому|ій|им|ими)(?!\p{L})/iu, /(?<!\p{L})прав(?:ий|а|е|і|ої|ого|у|их|ому|ій|им|ими)(?!\p{L})/iu],
+    heart: 'Серце', wrong: 'Ліва ниркова артерія',
+  },
+});
 const variants = {
+  de: ['de', 'de-DE', 'de-AT', 'DE_ch'],
+  it: ['it', 'it-IT', 'it-CH'],
+  ru: ['ru', 'ru-RU', 'RU_kz'],
+  uk: ['uk', 'uk-UA', 'UK_ua'],
   es: ['es', 'es-MX', 'es-419'],
   'pt-BR': ['pt', 'pt-BR', 'PT_br'],
   fr: ['fr', 'fr-CA', 'fr-FR'],
@@ -186,6 +202,21 @@ for (const file of ['atlas', 'atlas-female', 'bonehub']) {
     if (c.elements.length !== 1) continue;
     const linked = lookupSelection(atlas, selectionKey(atlas, c));
     for (const ui of catalogs) assert.equal(ui.anatomy(displayName(linked.name)), ui.anatomy(displayName(c.name)), c.id);
+  }
+}
+// People type part of a word, in lower case and often without its accents.
+const partial = {
+  de: [['nier', /niere/i], ['oberschenkel', /oberschenkel/i], ['schädel', /schädel/i]],
+  it: [['ren', /ren/i], ['femor', /femor/i], ['polmon', /polmon/i]],
+  ru: [['поч', /поч/i], ['бедрен', /б[её]др/i], ['легк', /л[её]гк/i]],
+  uk: [['нирк', /нирк/i], ['стегн', /стегн/i], ['леген', /леген/i]],
+};
+{
+  const male = prepareAtlas(JSON.parse(readFileSync(new URL('../public/models/atlas.json', import.meta.url))));
+  for (const ui of catalogs) for (const [query, expected] of partial[ui.locale] ?? []) {
+    const hits = searchBySource(male, ui.searchTerm(query), 'all', undefined, ui.terms).slice(0, 5);
+    assert.ok(hits.length, ui.locale + ' finds nothing for ' + query);
+    assert.match(ui.anatomy(displayName(hits[0].name)), expected, ui.locale + ' ' + query);
   }
 }
 if (catalogs.length) console.log('Verified', searches, 'translated lookups against the original geometry across', catalogs.length, 'additional languages.');

@@ -48,6 +48,10 @@
     fr: ['Chargement en cours. Cela peut prendre un instant.', 'La visionneuse n’a pas pu se charger.', 'Réessayer'],
     pt: ['Ainda carregando. Isso pode levar um momento.', 'O visualizador não pôde ser carregado.', 'Tentar novamente'],
     zh: ['仍在加载，请稍候。', '查看器无法加载。', '重试'],
+    de: ['Wird noch geladen. Das kann einen Moment dauern.', 'Der Atlas konnte nicht geladen werden.', 'Erneut versuchen'],
+    it: ['Caricamento ancora in corso. Potrebbe volerci un momento.', 'Impossibile caricare il visualizzatore.', 'Riprova'],
+    ru: ['Загрузка продолжается. Подождите немного.', 'Не удалось загрузить атлас.', 'Повторить'],
+    uk: ['Завантаження триває. Зачекайте трохи.', 'Не вдалося завантажити атлас.', 'Спробувати ще раз'],
   }[(new URLSearchParams(location.search).get('lang') ?? navigator.language).slice(0, 2)] ??
     ['Still loading. This can take a moment.', 'The viewer could not load.', 'Try again'];
 

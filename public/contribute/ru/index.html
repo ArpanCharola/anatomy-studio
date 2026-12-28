@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Как помочь проекту Anatomy Studio</title>
+  <link rel="canonical" href="https://anatomystudio.org/contribute/ru/">
+  <meta name="description" content="Проверьте атлас на телефоне, оцените точность анатомической модели или улучшите поиск.">
+  <link rel="icon" href="../../favicon.svg">
+  <style>
+    :root { color-scheme:light dark; background:#f7f6f2; color:#202726; --line:#ced4d0; --link:#006557 }
+    @media(prefers-color-scheme:dark){ :root { background:#161818; color:#eef2ef; --line:#404745; --link:#86deca } }
+    body { max-width:42rem; margin:auto; padding:2rem 6vw 4rem; font:1rem/1.55 system-ui,sans-serif }
+    a { color:var(--link); text-underline-offset:.2em }
+    a:focus-visible { outline:3px solid; outline-offset:4px }
+    h1 { font:500 clamp(2rem,6vw,3rem)/1.1 Georgia,serif; margin:2rem 0 1rem }
+    section,footer { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1.25rem }
+    h2 { font-size:1.15rem; margin:0 }
+    p { margin:.5rem 0 }
+    nav { display:flex; flex-wrap:wrap; gap:0 1.5rem }
+    nav a { padding:.65rem 0; font-weight:600 }
+    footer { font-size:.92rem }
+  </style>
+</head>
+<body>
+<main>
+  <a href="../../?lang=ru">← Anatomy Studio</a>
+  <h1>Помогите улучшить атлас</h1>
+  <p>Выберите задание и опишите свои наблюдения на GitHub. Чтобы проверить работу атласа или точность модели, ничего устанавливать не нужно.</p>
+  <section>
+    <h2>Проверьте атлас на телефоне</h2>
+    <p>Откройте <a href="../../?lang=ru">атлас</a>, переключитесь с мужской модели на женскую и обратно. На какой элемент управления вы нажали сначала? Укажите модель телефона и браузер.</p>
+    <nav><a href="https://github.com/anaba5is/anatomy-studio/issues/2">Поделиться опытом</a><a href="https://github.com/anaba5is/anatomy-studio/issues/3">Проверить навигацию с клавиатуры</a></nav>
+  </section>
+  <section>
+    <h2>Проверьте женскую модель</h2>
+    <p>В <a href="../../?lang=ru&amp;body=female">женской модели</a> введите в поиске «икроножная мышца». Сравните её медиальные головки справа и слева. Укажите, какое место прикрепления вы проверили, и приведите источник.</p>
+    <nav><a href="https://github.com/anaba5is/anatomy-studio/issues/6">Проверить мышцы голени</a><a href="https://github.com/anaba5is/anatomy-studio/issues/5">Найти набор данных о диафрагме</a></nav>
+  </section>
+  <section>
+    <h2>Внесите изменения в код</h2>
+    <p>Попробуйте найти структуру по её обиходному названию. Если поиск работает только по анатомическому термину, приведите пример или добавьте синоним в <code>i18n/ru/names.csv</code> и проверьте его в поиске.</p>
+    <nav><a href="https://github.com/anaba5is/anatomy-studio/issues/4">Улучшить поиск</a><a href="https://github.com/anaba5is/anatomy-studio/blob/main/CONTRIBUTING.md">Настроить проект</a></nav>
+  </section>
+  <footer>
+    Комментарии на GitHub видны всем. Не публикуйте данные пациентов, личные изображения и файлы с результатами обучения. Прежде чем загружать файлы набора данных, укажите его источник и лицензию.
+    <nav>
+      <a href="https://github.com/anaba5is/anatomy-studio/issues">Все задания</a>
+      <a href="../../ATTRIBUTION.md">Источники моделей</a>
+      <a href="../" lang="en" hreflang="en">English</a>
+      <a href="../es/" lang="es" hreflang="es">Español</a>
+      <a href="../pt-BR/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a>
+      <a href="../fr/" lang="fr" hreflang="fr">Français</a>
+      <a href="../zh-CN/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+      <a href="../de/" lang="de" hreflang="de">Deutsch</a>
+      <a href="../it/" lang="it" hreflang="it">Italiano</a>
+      <a href="../uk/" lang="uk" hreflang="uk">Українська</a>
+    </nav>
+  </footer>
+</main>
+</body>
+</html>

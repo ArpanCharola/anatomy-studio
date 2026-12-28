@@ -8,13 +8,13 @@ https://github.com/user-attachments/assets/763b56ea-34c4-497a-a9cd-21bf177cc98d
 
 [Try the exploded view](https://anatomystudio.org/?body=male&layout=explode)
 
-## Study in five languages
+## Study in nine languages
 
-[English](https://anatomystudio.org/?lang=en) · [Español](https://anatomystudio.org/?lang=es) · [Português (Brasil)](https://anatomystudio.org/?lang=pt-BR) · [Français](https://anatomystudio.org/?lang=fr) · [简体中文](https://anatomystudio.org/?lang=zh-CN)
+[English](https://anatomystudio.org/?lang=en) · [Español](https://anatomystudio.org/?lang=es) · [Português (Brasil)](https://anatomystudio.org/?lang=pt-BR) · [Français](https://anatomystudio.org/?lang=fr) · [简体中文](https://anatomystudio.org/?lang=zh-CN) · [Deutsch](https://anatomystudio.org/?lang=de) · [Italiano](https://anatomystudio.org/?lang=it) · [Русский](https://anatomystudio.org/?lang=ru) · [Українська](https://anatomystudio.org/?lang=uk)
 
-The December 25 release brings all five editions to the viewer, structure search, reference notes, lessons, and quizzes. Use the language menu to switch while looking at a structure or working through a quiz. Your view and study progress stay in place. [Language guide](docs/languages.md)
+Every edition covers the viewer, structure search, reference notes, preclinical lessons and quizzes. The undergraduate level is in English only. [@yakiiivcom](https://github.com/yakiiivcom) contributed the German, Italian, Russian and Ukrainian translations. To fix a phrase in one of these, edit a spreadsheet and follow the [translation guide](docs/translating.md). Use the language menu to switch while looking at a structure or working through a quiz. Your view and study progress stay in place. [Language guide](docs/languages.md)
 
-[![The French atlas with all five editions listed in the language menu](docs/media/language-menu.jpg)](https://anatomystudio.org/?lang=fr)
+[![The French atlas with the language menu open](docs/media/language-menu.jpg)](https://anatomystudio.org/?lang=fr)
 
 ## Explore and practice
 

@@ -13,6 +13,10 @@ Open an edition below. For local use, add the same query parameter to the develo
 | [Português (Brasil)](https://anatomystudio.org/?lang=pt-BR) | coração | rim esquerdo | Curso → Filtrar → Todas as aulas |
 | [Français](https://anatomystudio.org/?lang=fr) | cœur | rein gauche | Cours → Filtrer → Toutes les séances |
 | [简体中文](https://anatomystudio.org/?lang=zh-CN) | 心脏 | 左肾 | 课程 → 筛选 → 全部实验课 |
+| [Deutsch](https://anatomystudio.org/?lang=de) | Herz | linke Niere | Kurs → Filter → Alle Übungen |
+| [Italiano](https://anatomystudio.org/?lang=it) | cuore | rene sinistro | Corso → Filtro → Tutti i laboratori |
+| [Русский](https://anatomystudio.org/?lang=ru) | сердце | левая почка | Курс → Фильтр → Все уроки |
+| [Українська](https://anatomystudio.org/?lang=uk) | серце | ліва нирка | Курс → Фільтр → Усі практикуми |
 
 1. Search in the selected language or English. In Spanish, try **corazon** without its accent. Isolate the heart, then change the language and check the same view. The smaller English name helps match the original source.
 2. In **Course**, include both models to see 57 labs. Try a naming question in the selected language, then another in English. If the prompt asks for a side, use the patient’s side.
@@ -27,7 +31,7 @@ The viewer downloads the chosen language and loads course and reference text whe
 
 ## Maintaining an edition
 
-Each translation has one registration in [editions.ts](../app/i18n/editions.ts). Its matching rules determine the supported browser and link codes. In [app/i18n](../app/i18n/), each locale has interface messages, structure names, short summaries, accepted answers, course text and reference passages. Use the original English keys and preserve all placeholders. Keep alternate search hints separate from complete answers. Update the [contributor pages](../public/contribute/) when changing their instructions or language links.
+German, Italian, Russian and Ukrainian are kept as spreadsheets. Follow the [translation guide](translating.md) to change them. Each translation has one registration in [editions.ts](../app/i18n/editions.ts). Its matching rules determine the supported browser and link codes. In [app/i18n](../app/i18n/), each locale has interface messages, structure names, short summaries, accepted answers, course text and reference passages. Use the original English keys and preserve all placeholders. Keep alternate search hints separate from complete answers. Update the [contributor pages](../public/contribute/) when changing their instructions or language links.
 
 When changing an English lesson, check both its guided text and the wording returned by `reviewDemonstration`. A review can highlight only part of the lesson. Check the active model before changing a term that identifies a side, a borrowed surface or a specimen variant.
 
