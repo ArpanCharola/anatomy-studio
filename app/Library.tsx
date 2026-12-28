@@ -342,6 +342,7 @@ export function Library({
               aria-label={t('Search curriculum')}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
                 const first = choices[0]?.labs[0];
                 if (e.key !== 'Enter' || !needle || !first) return;
                 e.preventDefault();
