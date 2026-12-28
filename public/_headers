@@ -54,3 +54,15 @@
 
 /contribute/*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/cross-section-anatomy/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/pull-apart-anatomy/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/female-anatomy/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/viewer/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

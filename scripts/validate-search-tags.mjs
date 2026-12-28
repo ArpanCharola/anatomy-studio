@@ -23,6 +23,20 @@ for (const url of listed) {
   assert.equal(canonical, url, `${file}: canonical address differs from the sitemap`);
 }
 
+// Viewer pages: a unique description, a real picture and links back into the 3D view.
+const descriptions = new Set();
+for (const slug of ['cross-section-anatomy', 'pull-apart-anatomy', 'female-anatomy']) {
+  const page = read(`public/${slug}/index.html`);
+  assert(listed.includes(`${site}${slug}/`), `${slug}: missing from the sitemap`);
+  descriptions.add(only(page, /<meta name="description" content="([^"]+)"/g, `description in ${slug}`));
+  const picture = only(page, /<meta property="og:image" content="([^"]+)"/g, `share picture in ${slug}`);
+  assert(existsSync(new URL('../public/' + picture.slice(site.length), import.meta.url)), `${slug}: missing picture`);
+  assert.match(page, /href="\.\.\/\?[^"]*(?:section|layout)=/, `${slug}: link to a 3D view`);
+  assert.match(page, /No anatomist has reviewed|no anatomist has reviewed/, `${slug}: state the review limit`);
+  assert.doesNotMatch(page, /<script|style=/, `${slug}: keep the page static`);
+}
+assert.equal(descriptions.size, 3, 'Each viewer page needs its own description');
+
 const robots = read('public/robots.txt');
 assert.match(robots, /^User-agent: \*\nAllow: \/$/m);
 assert.doesNotMatch(robots, /^Disallow: \S/m, 'Do not block search engines');

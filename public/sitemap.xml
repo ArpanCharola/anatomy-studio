@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://anatomystudio.org/</loc></url>
+  <url><loc>https://anatomystudio.org/cross-section-anatomy/</loc></url>
+  <url><loc>https://anatomystudio.org/pull-apart-anatomy/</loc></url>
+  <url><loc>https://anatomystudio.org/female-anatomy/</loc></url>
   <url><loc>https://anatomystudio.org/contribute/</loc></url>
   <url><loc>https://anatomystudio.org/contribute/es/</loc></url>
   <url><loc>https://anatomystudio.org/contribute/fr/</loc></url>
