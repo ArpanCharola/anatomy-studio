@@ -4839,4 +4839,10 @@ export const terms: Record<string, string[]> = {
   'Left erector spinae': ['Eretor esquerdo da coluna', 'eretor espinal esquerdo', 'músculo eretor esquerdo da coluna', 'músculo eretor da espinha esquerdo', 'eretor da espinha esquerdo', 'eretor da coluna esquerdo'],
   'Left cricothyroid': ['Cricotireóideo esquerdo', 'músculo cricotireóideo esquerdo'],
   'Right cricothyroid': ['Cricotireóideo direito', 'músculo cricotireóideo direito'],
+  'Left temporalis': ['Músculo temporal esquerdo'],
+  'Right temporalis': ['Músculo temporal direito'],
+  'Temporalis': ['Músculo temporal'],
+  'Left latissimus dorsi': ['Latíssimo do dorso esquerdo'],
+  'Right latissimus dorsi': ['Latíssimo do dorso direito'],
+  'Latissimus dorsi': ['Latíssimo do dorso'],
 };

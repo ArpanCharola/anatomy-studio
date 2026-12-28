@@ -64,7 +64,8 @@ export const skeletonTour = lab('ug-skeleton', {
 
 const pec = fj(1446, 1447, 1464), delt = fj(1467, 1468, 1513), bicep = fj(1478, 1512), tricep = fj(1477, 1479, 1480), trap = fj(1520, 1521, 1554), glute = 'FJ1418', scm = 'FJ1595';
 const quads = fj(1433, 1441, 1442, 1443), hams = fj(1395, 1435, 1436, 1444), calf = fj(1394, 1397), tib = 'FJ1439';
-const muscleBody = [...new Set([...skeleton, ...muscles, ...pair(1435, 1436, 1395, 1444, 1441, 1520, 1479, 1480, 1459, 1500, 1507, 1508, 1536), 'ZA:abd-rectus-abdominis-r', 'ZA:abd-rectus-abdominis-l'])];
+const lats = ['ZA:muscle-latissimus-dorsi-r', 'ZA:muscle-latissimus-dorsi-l'];
+const muscleBody = [...new Set([...skeleton, ...muscles, ...pair(1435, 1436, 1395, 1444, 1441, 1520, 1479, 1480, 1459, 1500, 1507, 1508, 1536), 'ZA:abd-rectus-abdominis-r', 'ZA:abd-rectus-abdominis-l', ...lats])];
 
 export const muscleTour = lab('ug-muscles', {
   title: 'The main muscles, front and back', region: 'Foundations', minutes: 10,
@@ -74,6 +75,7 @@ export const muscleTour = lab('ug-muscles', {
     { ids: pec, name: 'Pectoralis major', facts: [['Action', 'Pulls the arm in and across the chest.']] },
     { ids: delt, name: 'Deltoid', facts: [['Action', 'Lifts the arm out to the side.'], ['Name', 'Shaped like the Greek letter delta, a triangle.']] },
     { ids: trap, name: 'Trapezius', facts: [['Action', 'Moves and steadies the shoulder blade.']] },
+    { ids: lats, name: 'Latissimus dorsi', facts: [['Action', 'Pulls the arm down and back.'], ['Name', 'The broadest muscle of the back.']] },
     { ids: quads, name: 'Quadriceps', facts: [['Action', 'Straightens the knee.'], ['Name', 'Four heads.']] },
     { ids: hams, name: 'Hamstrings', facts: [['Action', 'Bend the knee and extend the hip.']] },
     { ids: [glute], name: 'Gluteus maximus', facts: [['Action', 'Extends the hip, as in climbing stairs.']] },
@@ -97,7 +99,7 @@ export const muscleTour = lab('ug-muscles', {
     ), cue: 'Turn your head to the left and feel the cord on the right side of your neck. That is sternocleidomastoid.' },
     { title: 'Look at the back', short: 'Back', only: muscleBody, focusBounds: [[-0.3, 0.8, -0.13], [0.3, 1.6, 0.1]], highlight: trap, target: 'Trapezius', angle: 180, ...spoken(
       { text: 'Trapezius spreads from the skull and spine to the shoulder. It shrugs the shoulder and pulls the shoulder blade back.', labels: [[trap[2], 'Trapezius']] },
-      { text: 'Below it, latissimus dorsi covers most of the lower back and pulls the arm down. This model is missing that muscle, so you see the ribs instead.', labels: [[trap[2], 'Trapezius'], ['@-0.09,1.14,-0.1', 'Latissimus dorsi (missing)']] },
+      { text: 'Below it, latissimus dorsi covers most of the lower back. It pulls the arm down and back, as in a pull-up.', labels: [[trap[2], 'Trapezius'], [lats[0], 'Latissimus dorsi']], highlight: lats },
       { text: 'Gluteus maximus shapes the buttock. It extends the hip when you stand up, run or climb stairs.', labels: [[glute, 'Gluteus maximus']], highlight: [glute] },
     ), cue: 'Stand up slowly from a chair with a hand on each buttock. Feel gluteus maximus tighten.' },
     { title: 'Work down the leg', short: 'Leg', only: muscleBody, focusBounds: [[-0.19, 0.02, -0.1], [0.05, 0.98, 0.1]], highlight: quads, target: 'Quadriceps', angle: -20, ...spoken(

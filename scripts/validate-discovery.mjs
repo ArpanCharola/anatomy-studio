@@ -84,7 +84,7 @@ for (const part of ['Acromial', 'Clavicular', 'Spinal']) {
 const everydayQueries = [
   ['tummy', 'Abdomen', 'Stomach'], ['guts', 'Small intestine'], ['six pack', 'Rectus abdominis', null],
   ['abs', 'Rectus abdominis', null], ['stomach muscles', 'Rectus abdominis', null], ['obliques', 'External oblique', null],
-  ['pecs', 'Pectoralis major', null], ['chest muscles', 'Pectoralis major', null], ['lats', null], ['rhomboids', 'Rhomboid major', null],
+  ['pecs', 'Pectoralis major', null], ['chest muscles', 'Pectoralis major', null], ['lats', 'Latissimus dorsi', null], ['rhomboids', 'Rhomboid major', null],
   ['biceps', 'Biceps brachii', null], ['bicep', 'Biceps brachii', null], ['left biceps', 'Left biceps brachii', null], ['triceps', 'Triceps brachii', null],
   ['quads', 'Quadriceps femoris'], ['calves', 'Triceps surae'], ['calf muscles', 'Triceps surae'],
   ['delts', 'Deltoid', null], ['traps', 'Trapezius', null], ['deltoid', 'Deltoid', null], ['trapezius', 'Trapezius', null],
@@ -247,7 +247,7 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     assert.ok(results.length, `${atlas.sex}: missing lateral-compartment muscles`);
     assert.ok(results.every((result) => /(?:fibularis|peroneus) (?:longus|brevis)/i.test(result.name)), `${atlas.sex}: peroneals returned an unrelated structure`);
   }
-  for (const query of ['masseter muscle', 'plantar fascia', 'latissimus dorsi', 'scalp']) {
+  for (const query of ['masseter muscle', 'plantar fascia', 'scalp', ...(atlas.sex === 'female' ? ['latissimus dorsi'] : [])]) {
     const near = nearMatches(atlas, query);
     assert.ok(near.length && near.length <= 3, atlas.sex + ' near matches for ' + query);
   }
@@ -475,7 +475,7 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     for (const id of ['HRAF0453', 'HRAF0454', 'HRAF0465', 'HRAF0466']) assert.ok(ids.has(id));
   }
   if (!female) {
-    assert.equal(atlas.parts.length, 2409);
+    assert.equal(atlas.parts.length, 2413);
     for (const [system, pair] of [
       ['muscular',['FJ1438','FJ1438M','FJ1532','FJ1532M','FJ2740','FJ2742','FJ2743','FJ2745','FJ2746','FJ2747','FJ2752','FJ2754','FJ2755','FJ2757','FJ2758','FJ2759']],
       ['connective',['FJ1471','FJ1471M','FJ1560','FJ3396','FJ3397','FJ3398','ZA:abd-greater-omentum','ZA:abd-lesser-omentum','ZA:abd-mesocolon']],

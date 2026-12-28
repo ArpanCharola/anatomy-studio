@@ -4839,4 +4839,10 @@ export const terms: Record<string, string[]> = {
   'Left erector spinae': ['左竖脊肌', '左骶棘肌', '左侧竖脊肌'],
   'Left cricothyroid': ['左环甲肌', '左侧环甲肌'],
   'Right cricothyroid': ['右环甲肌', '右侧环甲肌'],
+  'Left temporalis': ['左颞肌'],
+  'Right temporalis': ['右颞肌'],
+  'Temporalis': ['颞肌'],
+  'Left latissimus dorsi': ['左背阔肌'],
+  'Right latissimus dorsi': ['右背阔肌'],
+  'Latissimus dorsi': ['背阔肌'],
 };
