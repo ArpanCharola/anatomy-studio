@@ -131,6 +131,7 @@ export function LabelPractice({ practice, title, ready, quiz, back, onLibrary, o
       label={t('Practice the names')}
       place={place}
       marks={tasks.map((_, i): Mark => (i < (at ?? 0) || (i === at && done) ? 'correct' : i === at ? 'now' : 'todo'))}
+      more={<button type="button" onClick={quiz}>{t('Skip to quiz')}</button>}
       onLibrary={onLibrary}
       onClose={onClose}
       back={<button className="caption-arrow" aria-label={t('Previous step')} onClick={() => (at ? practice.open(at - 1) : back())}><ArrowLeft /></button>}
