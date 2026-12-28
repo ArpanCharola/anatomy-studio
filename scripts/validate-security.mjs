@@ -1,3 +1,5 @@
+import { buildInaccuracyUrl } from '../app/report-issue.ts';
+import { PRACTICALS } from '../app/practicals.ts';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
@@ -45,6 +47,29 @@ for (const name of readdirSync(new URL('../app/', import.meta.url), { recursive:
     assert(rel.includes('noopener') && rel.includes('noreferrer'), `${name}: unsafe new-tab link`);
   }
 }
+
+// Inspect draft URLs locally. A report must come from the current public catalog.
+function draft(context) {
+  const url = new URL(buildInaccuracyUrl({
+    deepLink: 'https://PRIVATE:PRIVATE@example.invalid/PRIVATE?token=PRIVATE#PRIVATE',
+    stepTitle: 'PRIVATE', structureName: 'PRIVATE', provenance: 'PRIVATE', ...context,
+  }));
+  assert.equal(url.origin + url.pathname, 'https://github.com/anaba5is/anatomy-studio/issues/new');
+  assert.equal(url.searchParams.get('template'), 'feedback.md');
+  assert(!url.href.includes('PRIVATE'));
+  const body = url.searchParams.get('body');
+  assert(body.includes('GitHub issues are public') && body.includes('viewer issue'));
+  return body.split('\n').find(line => line.startsWith('- View link: ')).slice(13);
+}
+const lab = { kind: 'lab', catalog: PRACTICALS, labId: 'bronchial-tree', phase: 'learn', index: 1 };
+for (const locale of ['en', 'es', 'fr', 'pt-BR', 'zh-CN']) {
+  assert.equal(draft({ ...lab, locale }), `https://anatomystudio.org/?lang=${locale}&practical=bronchial-tree&step=2`);
+}
+assert.equal(draft({ ...lab, locale: 'PRIVATE', labId: 'PRIVATE' }), 'https://anatomystudio.org/?course=1');
+const atlas = JSON.parse(read('public/models/atlas.json'));
+const structure = { kind: 'structure', atlas, concept: { id: 'PRIVATE', name: 'PRIVATE', elements: ['FJ1506'] } };
+assert.equal(draft(structure), 'https://anatomystudio.org/?body=male&structure=FJ1506');
+assert.equal(draft({ ...structure, concept: { ...structure.concept, elements: ['PRIVATE'] } }), 'https://anatomystudio.org/?body=male');
 
 const manifest = JSON.parse(read('package.json'));
 const lock = JSON.parse(read('package-lock.json'));

@@ -372,16 +372,11 @@ export function Study({
   );
 
   const reportUrl = buildInaccuracyUrl({
-    kind: 'lab',
-    body: referenced.sex,
-    labId: referenced.id,
-    labTitle: referenced.title,
-    phase,
-    step: isResult ? undefined : isLearn ? index + 1 : questionIndex + 1,
-    stepTitle: isLearn ? step?.title : q?.answer,
-    deepLink: lesson.modules
-      ? new URL('?practical=' + encodeURIComponent(referenced.id) + '&quiz=1', location.href).href
-      : location.href,
+    kind: 'lab', locale, phase,
+    catalog: block?.labs, labId: referenced.id,
+    index: isLearn ? index : questionIndex,
+    recall: recallMode,
+    review: reviewing && reviewStep ? stepIndex : undefined,
   });
 
   return (

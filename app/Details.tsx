@@ -469,13 +469,7 @@ export function Details({
     </details>
   );
   const reportUrl = buildInaccuracyUrl({
-    kind: 'structure',
-    body: atlas.sex,
-    model: source.dataset,
-    structureId: concept.id,
-    structureName: displayName(concept.name),
-    provenance: `${prov.label} · ${actual}`,
-    deepLink: shareUrl ?? (typeof location !== 'undefined' ? location.href : ''),
+    kind: 'structure', locale, atlas, concept, isolated: !!scene.isolate, thorax: !!thoraxTopic,
   });
   // The same source field describes muscle attachments and organ relationships.
   const useRelations = locale !== 'en' && first.system !== 'muscular' && first.system !== 'donor-muscle';
