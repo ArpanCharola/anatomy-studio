@@ -5,11 +5,12 @@ import { useLanguage } from './i18n/LanguageProvider';
 import { useCourseText } from './i18n/useCourseText';
 import type { Label } from './StructureLabels';
 import type { NameTask, Practical } from './practicals';
-import { matchRecallAnswer } from './studio';
+import { matchRecallAnswer, withoutShownSide } from './studio';
 import './label-practice.css';
 
 /** Placing names on the model, between the captions and the quiz. No practice answers are graded or stored. */
-export function useLabelPractice(lesson: Practical | undefined, show: (task: NameTask) => void) {
+export function useLabelPractice(lesson: Practical | undefined, show: (task: NameTask) => void,
+  partName: (id: string) => string | undefined) {
   const { t } = useLanguage();
   const { course } = useCourseText();
   const tasks = lesson?.names;
@@ -29,7 +30,8 @@ export function useLabelPractice(lesson: Practical | undefined, show: (task: Nam
   };
   const check = (name: string) => {
     if (!task || done) return;
-    const right = matchRecallAnswer(name, task.name, task.aliases);
+    const right = matchRecallAnswer(name, task.name, task.aliases) ||
+      matchRecallAnswer(withoutShownSide(name, task.name, task.ids.map(partName)), task.name, task.aliases);
     setDone(right);
     setMissed(!right);
     setPicked('');

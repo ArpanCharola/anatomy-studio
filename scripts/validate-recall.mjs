@@ -5,13 +5,14 @@ import { assembleMaleJoints } from '../app/male-joints.ts';
 import { assembleMaleCns } from '../app/male-cns.ts';
 import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 import { assembleThorax } from '../app/thorax-fit.ts';
-import { matchRecallAnswer, recallPrompt } from '../app/studio.ts';
+import { gradeRecallAnswer, matchRecallAnswer, recallPrompt } from '../app/studio.ts';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../public/models/${name}`, import.meta.url)));
 const models = {
   female: load('atlas-female.json'),
   male: assembleMaleThoraxNerves(assembleMaleCns(assembleMaleJoints(assembleThorax(load('atlas.json'))))),
 };
+const otherSide = (side) => (side === 'left' ? 'right' : 'left');
 const spotters = PRACTICALS.flatMap((lab) => lab.questions.filter((q) => q.correctIds?.length)
   .map((q) => ({ lab, q })));
 for (const { lab, q } of spotters) {
@@ -25,6 +26,15 @@ for (const { lab, q } of spotters) {
   const aliases = name ? [name] : undefined;
   assert.ok(matchRecallAnswer(q.answer, q.answer, aliases), `${lab.id}: displayed answer`);
   if (name) assert.ok(matchRecallAnswer(name, q.answer, aliases), `${lab.id}: source name`);
+  // Naming the side of the highlighted part is extra detail, never a mistake. The other side is one.
+  const shown = q.correctIds.map((id) => models[lab.sex].parts.find((p) => p.id === id)?.name);
+  const sides = new Set(shown.map((n) => /\((left|right)\)|\bof (left|right) \w+$|^(left|right)\b/i.exec(n ?? '')?.slice(1).find(Boolean)?.toLowerCase()));
+  const [side] = sides;
+  if (sides.size === 1 && side && !/\b(left|right)\b/i.test(q.answer)) {
+    const grade = (typed) => gradeRecallAnswer(typed, lab, q, shown[0], () => false, shown);
+    assert.ok(grade(`${side} ${q.answer}`), `${lab.id}: correct side rejected for ${q.answer}`);
+    assert.ok(!grade(`${otherSide(side)} ${q.answer}`), `${lab.id}: wrong side accepted for ${q.answer}`);
+  }
   assert.ok(!matchRecallAnswer('', q.answer, aliases), `${lab.id}: empty answer`);
   assert.ok(!matchRecallAnswer(`${q.answer} artery`, q.answer, aliases), `${lab.id}: added tissue`);
   const opposites = { right: 'left', left: 'right', anterior: 'posterior', posterior: 'anterior',

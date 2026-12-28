@@ -476,14 +476,25 @@ export function recallPrompt(question: PracticalQuestion) {
   return recallNeedsSide(question.answer) ? prompt + ' Include the side.' : prompt;
 }
 
+// "Right renal pelvis" is a full answer to "Renal pelvis" when the shown part is the right one.
+// Drop the side only if every shown part is on it. The wrong side stays wrong.
+export function withoutShownSide(typed: string, answer: string, shown: (string | undefined)[]) {
+  if (/\b(left|right)\b/i.test(answer)) return typed;
+  const sides = new Set(shown.map((name) =>
+    (/^(left|right)\b/i.exec(displayName(name ?? '')) ?? /\bof (left|right) \w+$/i.exec(name ?? ''))?.[1].toLowerCase()));
+  const [side] = sides;
+  return sides.size === 1 && side ? typed.replace(new RegExp(`^\\s*${side}\\s+`, 'i'), '') : typed;
+}
+
 export function gradeRecallAnswer(
   typed: string, lesson: LessonSet, question: PracticalQuestion, surface: string | undefined,
-  acceptsTranslation: (input: string, answer: string) => boolean,
+  acceptsTranslation: (input: string, answer: string) => boolean, shown: (string | undefined)[] = [],
 ) {
   // Authored questions can accept the model's exact label. A saved concept can
   // share one surface with a different structure, so grade the saved name alone.
   const alias = lesson.id !== 'spotter' && question.correctIds?.length === 1 ? surface : undefined;
   return matchRecallAnswer(typed, question.answer, alias ? [alias] : undefined)
+    || (lesson.id !== 'spotter' && matchRecallAnswer(withoutShownSide(typed, question.answer, shown), question.answer))
     || acceptsTranslation(typed, question.answer)
     || (!!alias && acceptsTranslation(typed, displayName(alias)));
 }

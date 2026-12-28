@@ -617,7 +617,7 @@ export default function Home() {
     setInspect('');
     setInspectIds([]);
     setScene((s) => learningScene(run!, s.reset + 1, task));
-  });
+  }, (id) => parts.get(id)?.name);
   const placing = captions && run.phase === 'learn' && !!naming.task;
   const names = captions && run.phase === 'learn' ? naming.tasks : undefined;
   useLayoutEffect(() => {
@@ -1633,7 +1633,8 @@ export default function Home() {
     if (!trimmed) return;
     const q = run.lesson.questions[run.order[run.index]];
     if (!q.correctIds?.length) return;
-    const ok = gradeRecallAnswer(trimmed, run.lesson, q, parts.get(q.correctIds[0])?.name, acceptsAnswer);
+    const ok = gradeRecallAnswer(trimmed, run.lesson, q, parts.get(q.correctIds[0])?.name, acceptsAnswer,
+      q.correctIds.map((id) => parts.get(id)?.name));
     const answered = { ...run, attempts: [...run.attempts, { ok, label: trimmed, typed: true }] };
     checkpoint(answered, recallMode, () => {
       setRun(answered);
