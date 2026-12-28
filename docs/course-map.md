@@ -48,9 +48,31 @@ For cardiac conduction, open **SA and AV nodes** under 3D diagrams and rotate th
 
 For optional thorax practice, open the [male diagrams](male-guides.md). Compare the vagus nerves with each illustrated route and answer the phrenic and recurrent laryngeal questions before revealing the explanations. These checks are ungraded.
 
+## Undergraduate level
+
+Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=undergraduate) for new English readers. It has 13 labs with 66 guided steps and 65 questions, about two hours in all, plus a short plain reading for each block. Most labs use the male model. The kidney lab and the female pelvis lab use the female model. Each lab ends with names to place or type on the model, which is not scored, and then a quiz.
+
+1. [Positions, planes and movements](https://anatomystudio.org/?practical=body-directions)
+2. [Finding your way around the chest](https://anatomystudio.org/?practical=ug-thoracic-map)
+3. [Reading the spine](https://anatomystudio.org/?practical=ug-spinal-column)
+4. [How the rotator cuff works](https://anatomystudio.org/?practical=ug-rotator-cuff)
+5. [How the hip keeps you steady](https://anatomystudio.org/?practical=ug-hip-thigh)
+6. [Following the airway into the lungs](https://anatomystudio.org/?practical=ug-bronchial-tree)
+7. [How blood moves through the heart](https://anatomystudio.org/?practical=ug-cardiac-flow)
+8. [The pancreas and its neighbors](https://anatomystudio.org/?practical=ug-pancreatic-relations)
+9. [How urine leaves the kidney](https://anatomystudio.org/?practical=ug-renal-drainage)
+10. [Bladder, prostate and the path of sperm](https://anatomystudio.org/?practical=ug-male-pelvic-organs)
+11. [The uterus, the ovaries and their neighbors](https://anatomystudio.org/?practical=ug-pelvic-relations)
+12. [The voice box](https://anatomystudio.org/?practical=ug-larynx-neck)
+13. [The fluid spaces of the brain](https://anatomystudio.org/?practical=ug-csf-pathways)
+
+Undergraduate scores, readings and unfinished quizzes are kept apart from the preclinical ones. The level is in English only and no instructor has reviewed it. It does not yet cover the skull, the digestive tract as a whole, the skin or most nerves of the limbs.
+
+## Preclinical level
+
 Start with the [first reading](https://anatomystudio.org/?course=1&track=all&block=foundations). Each block has short readings followed by two to ten model-based labs. Read the block once, then do one lab at a time. Before turning on a label, name the structure, give one relationship and predict what would change if its function were lost.
 
-The **full course** includes 57 labs with 285 guided steps and 285 questions. Of these, 125 ask you to identify a structure on a model and 160 ask you to apply a concept. The listed lab times add up to 509 minutes before reading and review. The [male model track](https://anatomystudio.org/?course=1&track=male) includes 50 labs across all eight blocks, totaling 444 minutes. The numbers below follow the full sequence.
+The **preclinical level** includes 57 labs with 285 guided steps and 285 questions. Of these, 125 ask you to identify a structure on a model and 160 ask you to apply a concept. The listed lab times add up to 509 minutes before reading and review. The [male model track](https://anatomystudio.org/?course=1&track=male) includes 50 labs across all eight blocks, totaling 444 minutes. The numbers below follow the full sequence.
 
 The teaching sequence draws on [Michigan Medicine’s first-year anatomy objectives](https://sites.google.com/a/umich.edu/bluelink/resources/learning-objectives) and Texas Tech’s regional laboratory materials. Each block links the model exercise to a written reference and distinguishes what you can identify in 3D from what you need to infer. The comparisons are educational. Each school sets its own requirements.
 
