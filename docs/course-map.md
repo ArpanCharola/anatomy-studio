@@ -50,7 +50,7 @@ For optional thorax practice, open the [male diagrams](male-guides.md). Compare 
 
 ## Undergraduate level
 
-Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=undergraduate) for new English readers. It has 39 labs with 197 guided steps and 195 questions, about 6 hours in all, plus a short plain reading for each block. Most labs use the male model. The kidney lab and the female pelvis lab use the female model. Each lab ends with names to place or type on the model, which is not scored, and then a quiz.
+Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=undergraduate) for new English readers. It has 41 labs with 208 guided steps and 205 questions, about 6 and a half hours in all, plus a short plain reading for each block. Most labs use the male model. The kidney lab and the female pelvis lab use the female model. Each lab ends with names to place or type on the model, which is not scored, and then a quiz.
 
 1. [Positions, planes and movements](https://anatomystudio.org/?practical=body-directions)
 2. [The body in eleven systems](https://anatomystudio.org/?practical=ug-body-systems)
@@ -74,23 +74,25 @@ Course opens on [Undergraduate](https://anatomystudio.org/?course=1&level=underg
 20. [The shin, the calf and the ankle](https://anatomystudio.org/?practical=ug-lower-leg)
 21. [Why a foot can drop](https://anatomystudio.org/?practical=ug-foot-drop)
 22. [Following the airway into the lungs](https://anatomystudio.org/?practical=ug-bronchial-tree)
-23. [How blood moves through the heart](https://anatomystudio.org/?practical=ug-cardiac-flow)
-24. [The main arteries](https://anatomystudio.org/?practical=ug-arteries)
-25. [The main veins](https://anatomystudio.org/?practical=ug-veins)
-26. [Lymph nodes, spleen and thymus](https://anatomystudio.org/?practical=ug-lymph)
-27. [The muscles of the belly wall](https://anatomystudio.org/?practical=ug-belly-wall)
-28. [Follow a meal](https://anatomystudio.org/?practical=ug-digestive-tour)
-29. [The pancreas and its neighbors](https://anatomystudio.org/?practical=ug-pancreatic-relations)
-30. [How urine leaves the kidney](https://anatomystudio.org/?practical=ug-renal-drainage)
-31. [Bladder, prostate and the path of sperm](https://anatomystudio.org/?practical=ug-male-pelvic-organs)
-32. [The uterus, the ovaries and their neighbors](https://anatomystudio.org/?practical=ug-pelvic-relations)
-33. [The bones of the skull](https://anatomystudio.org/?practical=ug-skull)
-34. [The voice box](https://anatomystudio.org/?practical=ug-larynx-neck)
-35. [A map of the brain](https://anatomystudio.org/?practical=ug-brain-regions)
-36. [Nerves that leave the brain](https://anatomystudio.org/?practical=ug-head-nerves)
-37. [Inside the eye](https://anatomystudio.org/?practical=ug-eye)
-38. [The glands and their hormones](https://anatomystudio.org/?practical=ug-glands)
-39. [The fluid spaces of the brain](https://anatomystudio.org/?practical=ug-csf-pathways)
+23. [How breathing works](https://anatomystudio.org/?practical=ug-breathing)
+24. [How blood moves through the heart](https://anatomystudio.org/?practical=ug-cardiac-flow)
+25. [The main arteries](https://anatomystudio.org/?practical=ug-arteries)
+26. [The main veins](https://anatomystudio.org/?practical=ug-veins)
+27. [Lymph nodes, spleen and thymus](https://anatomystudio.org/?practical=ug-lymph)
+28. [The muscles of the belly wall](https://anatomystudio.org/?practical=ug-belly-wall)
+29. [Teeth, tongue and swallowing](https://anatomystudio.org/?practical=ug-mouth)
+30. [Follow a meal](https://anatomystudio.org/?practical=ug-digestive-tour)
+31. [The pancreas and its neighbors](https://anatomystudio.org/?practical=ug-pancreatic-relations)
+32. [How urine leaves the kidney](https://anatomystudio.org/?practical=ug-renal-drainage)
+33. [Bladder, prostate and the path of sperm](https://anatomystudio.org/?practical=ug-male-pelvic-organs)
+34. [The uterus, the ovaries and their neighbors](https://anatomystudio.org/?practical=ug-pelvic-relations)
+35. [The bones of the skull](https://anatomystudio.org/?practical=ug-skull)
+36. [The voice box](https://anatomystudio.org/?practical=ug-larynx-neck)
+37. [A map of the brain](https://anatomystudio.org/?practical=ug-brain-regions)
+38. [Nerves that leave the brain](https://anatomystudio.org/?practical=ug-head-nerves)
+39. [Inside the eye](https://anatomystudio.org/?practical=ug-eye)
+40. [The glands and their hormones](https://anatomystudio.org/?practical=ug-glands)
+41. [The fluid spaces of the brain](https://anatomystudio.org/?practical=ug-csf-pathways)
 
 Undergraduate scores, readings and unfinished quizzes are kept apart from the preclinical ones. The level is in English only and no instructor has reviewed it. It does not cover the skin, tissues under a microscope or embryology.
 

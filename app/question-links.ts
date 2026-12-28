@@ -24,6 +24,8 @@ export const reviewMap: Record<string, number[]> = {
   arteries: [1, 1, 3, 4, 5],
   veins: [1, 3, 5, 4, 4],
   lymph: [3, 1, 5, 4, 3],
+  breathing: [2, 1, 3, 4, 2],
+  mouth: [2, 1, 3, 4, 5],
   'lower-leg': [1, 4, 2, 5, 5],
   'belly-wall': [1, 4, 3, 2, 5],
   'head-nerves': [2, 4, 3, 5, 5],
@@ -171,6 +173,10 @@ export const connections: Record<string, string> = {
     'A pill is swallowed and a drug is injected into an arm vein. Which one passes through the liver before it reaches the heart?',
   'ug-lymph':
     'A thorn in the left foot becomes infected. Which nodes swell first, and which organ checks the germs that reach the blood?',
+  'ug-breathing':
+    'Someone with weak belly muscles breathes well at rest but cannot cough hard. Which part of breathing depends on those muscles?',
+  'ug-mouth':
+    'After a stroke, someone coughs every time they drink. Which parts of a swallow might be failing, and where is the water going?',
   'ug-arm-network':
     'Two people have a weak arm after an accident. One cannot lift the arm but has a firm grip. The other lifts it well but drops things. Where in the network would you look in each?',
   'ug-axillary-injury':

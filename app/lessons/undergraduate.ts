@@ -2,6 +2,7 @@ import { PRACTICALS, type Practical } from '../practicals.ts';
 import { bodyDirections } from './basics.ts';
 import { bellyMap, bodyRegions, bodySystems, cavities, planes } from './undergraduate-intro.ts';
 import { arteryTour, eyeTour, glandTour, jointTour, lymphTour, muscleTour, skeletonTour, veinTour } from './undergraduate-systems.ts';
+import { breathing, mouthTour } from './undergraduate-breath-mouth.ts';
 import { spoken } from './spoken.ts';
 import { armNetwork, bellyWall, brainRegions, digestiveTour, headNervesLab, lowerLeg, skull } from './undergraduate-new.ts';
 import { armPulses, axillaryInjury, footDrop, scapularWinging, thighCompartments, wristHand, type Words } from './undergraduate-limbs.ts';
@@ -10,7 +11,7 @@ import { armPulses, axillaryInjury, footDrop, scapularWinging, thighCompartments
 export const HOME: Record<string, string> = {
   'body-directions': 'foundations', 'ug-digestive-tour': 'abdomen', 'ug-skull': 'head-neck', 'ug-brain-regions': 'head-neck',
   'ug-body-systems': 'foundations', 'ug-body-regions': 'foundations', 'ug-planes': 'foundations', 'ug-cavities': 'foundations', 'ug-belly-map': 'foundations', 'ug-skeleton': 'foundations', 'ug-joints': 'foundations', 'ug-muscles': 'foundations',
-  'ug-arteries': 'thorax', 'ug-veins': 'thorax', 'ug-lymph': 'thorax', 'ug-eye': 'head-neck', 'ug-glands': 'head-neck',
+  'ug-arteries': 'thorax', 'ug-veins': 'thorax', 'ug-lymph': 'thorax', 'ug-breathing': 'thorax', 'ug-mouth': 'abdomen', 'ug-eye': 'head-neck', 'ug-glands': 'head-neck',
   'ug-arm-network': 'upper-limb', 'ug-lower-leg': 'lower-limb', 'ug-belly-wall': 'abdomen', 'ug-head-nerves': 'head-neck',
 };
 
@@ -539,6 +540,7 @@ export const UNDERGRADUATE: Practical[] = [
       },
     ],
   }),
+  breathing,
   reworded('cardiac-flow', {
     title: 'How blood moves through the heart',
     objectives: [
@@ -643,6 +645,7 @@ export const UNDERGRADUATE: Practical[] = [
   veinTour,
   lymphTour,
   bellyWall,
+  mouthTour,
   digestiveTour,
   reworded('pancreatic-relations', {
     title: 'The pancreas and its neighbors',

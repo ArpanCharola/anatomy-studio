@@ -268,7 +268,7 @@ export const glandTour = lab('ug-glands', {
       { text: 'The pituitary hangs under the brain. It is small, but its hormones direct growth, the thyroid, the adrenals, and the ovaries or testes.', labels: [[pituitary, 'Pituitary gland']] },
       { text: 'It takes its own orders from the brain just above it, the hypothalamus, which is hidden here.', labels: [[pituitary, 'Pituitary gland'], [stem[4], 'Brainstem']] },
     ), cue: 'Point between your eyes, then straight in toward the middle of your head. The pituitary is about there.' },
-    { title: 'Set the pace', short: 'Thyroid', only: [thyroid, trachea, voiceBox, 'FJ2440', ...fj(3161, 3164, 3167, 3170, 3172, 3158, 3160)], focusBounds: [[-0.06, 1.4, -0.04], [0.06, 1.53, 0.05]], highlight: [thyroid], angle: 20, ...spoken(
+    { title: 'Set the pace', short: 'Thyroid', only: [thyroid, trachea, voiceBox, 'FJ2769', ...fj(3161, 3164, 3167, 3170, 3172, 3158, 3160)], focusBounds: [[-0.06, 1.4, -0.04], [0.06, 1.53, 0.05]], highlight: [thyroid], angle: 20, ...spoken(
       { text: 'The thyroid wraps the front of the windpipe, just below the voice box. Its hormone sets how fast your cells use energy.', labels: [[thyroid, 'Thyroid gland'], [voiceBox, 'Voice box']] },
       { text: 'Too much, and you feel hot, restless and lose weight. Too little, and you feel cold, tired and slow.', labels: [[thyroid, 'Thyroid gland']] },
       { text: 'Usually four tiny parathyroid glands sit on its back surface. They raise calcium in the blood. This model does not show them.', labels: [[thyroid, 'Thyroid gland'], [trachea, 'Trachea']] },
@@ -290,7 +290,7 @@ export const glandTour = lab('ug-glands', {
     ), cue: 'Go from head to pelvis and name one hormone at each stop.' },
   ],
   questions: [
-    tap('Select the gland that sets how fast the body uses energy.', [thyroid], 'Thyroid gland', 'Thyroid hormone sets the pace at which cells use energy.', { only: [thyroid, trachea, voiceBox, 'FJ2440', ...fj(3161, 3164, 3167, 3170, 3172, 3158, 3160)], focusBounds: [[-0.06, 1.4, -0.04], [0.06, 1.53, 0.05]] }),
+    tap('Select the gland that sets how fast the body uses energy.', [thyroid], 'Thyroid gland', 'Thyroid hormone sets the pace at which cells use energy.', { only: [thyroid, trachea, voiceBox, 'FJ2769', ...fj(3161, 3164, 3167, 3170, 3172, 3158, 3160)], focusBounds: [[-0.06, 1.4, -0.04], [0.06, 1.53, 0.05]] }),
     choose('How does a hormone reach the cells it acts on?', ['Through a nerve', 'Through a duct to the skin', 'In the blood', 'Along a tendon'], 2, 'Endocrine glands release hormones into the blood, which carries them everywhere.', { only: allGlands }),
     tap('Select the two glands that release adrenaline.', adrenals, 'Adrenal gland', 'The adrenal glands cap the kidneys. Their core releases adrenaline.', { only: [...adrenals, ...kidneys, pancreas, ...spine.slice(17)], focusBounds: [[-0.1, 1.05, -0.05], [0.1, 1.2, 0.04]] }),
     choose('You have just eaten a bowl of rice. Which hormone rises to bring your blood sugar down?', ['Glucagon', 'Melatonin', 'Cortisol', 'Insulin'], 3, 'The pancreas releases insulin after a meal. Cells then take sugar out of the blood.', { only: [pancreas, duodenum, 'FJ2561', ...kidneys] }),
