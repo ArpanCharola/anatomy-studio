@@ -35,21 +35,9 @@
   .study.drill .drill-context { min-height: 44px; }
 }
 
-/* Keep focus visible without making a read-only prompt look like an input. */
+/* Moved here for screen readers after each step. A prompt is not a control, so it needs no ring. */
 .study .reader-scroll h2:focus-visible,
-.study.drill .drill-feedback:focus-visible {
-  position: relative;
-  outline: none;
-}
-.study .reader-scroll h2:focus-visible::before,
-.study.drill .drill-feedback:focus-visible::before {
-  content: '';
-  position: absolute;
-  inset: 3px auto 3px -11px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--ink);
-}
+.study.drill .drill-feedback:focus-visible { outline: none; }
 .study.drill .drill-reference { margin-bottom: 9px; }
 
 @media (max-width: 380px), (max-height: 550px) and (orientation: landscape) {

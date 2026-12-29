@@ -233,7 +233,11 @@ export function Library({
   }, [block?.id, lab?.id, filter]);
   // The recommended action sits after the whole lab list. Begin there, not dozens of Tabs away.
   useEffect(() => {
-    if (matchMedia('(pointer: coarse)').matches) return;
+    if (matchMedia('(pointer: coarse)').matches) {
+      // A lab link opens the lab itself on a phone. Start at its title, not at the back button.
+      if (small) title.current?.focus({ preventScroll: true });
+      return;
+    }
     const actions = document.querySelectorAll<HTMLElement>('.course-dialog :is(.course-start, .unit-actions) .primary');
     // On a short screen it can start below the fold. Leave focus on the heading there.
     [...actions].find((el) => {

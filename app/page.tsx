@@ -2045,6 +2045,7 @@ export default function Home() {
       <header className="app-header">
         <button
           className="brand"
+          aria-label="Anatomy Studio"
           onClick={() => {
             if (compareMode) exitCompare();
             else if (run) leaveStudy();
