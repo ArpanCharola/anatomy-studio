@@ -84,6 +84,21 @@ export function Library({
   const path = labsFor(level, maleOnly);
   const mixedKey = maleOnly ? 'mixed-male' : 'mixed';
   const allMissed = missedReviewSet(path, records);
+  // A course left open can cross a review deadline or a quiz expiry.
+  const [returnedAt, setReturnedAt] = useState(0);
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') setReturnedAt(Date.now());
+    };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    window.addEventListener('pageshow', refresh);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, []);
   const quizzes = useMemo(() => {
     const labs = labsFor(level, maleOnly);
     const missed = missedReviewSet(labs, records);
@@ -95,7 +110,7 @@ export function Library({
       course: beginner ? null : readQuiz(mixedSet(labs, savedRound(mixedKey))),
       missed: missed && readQuiz(missed),
     };
-  }, [beginner, level, maleOnly, mixedKey, records]);
+  }, [beginner, level, maleOnly, mixedKey, records, returnedAt]);
   const resume = (quiz: UnfinishedQuiz) => start(quiz.session, quiz.typed);
   const restart = (quiz: UnfinishedQuiz) => {
     withQuizLock(() => {
