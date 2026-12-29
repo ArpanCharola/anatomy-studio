@@ -554,6 +554,7 @@ for (const sex of ['female', 'male']) {
     cover('veins', 1, { yaw: -22, lower: 1.1 });
     cover('breathing', 3, { yaw: 40, lower: 1.06, upper: 1.47 });
     cover('mouth', 2, { yaw: 32 });
+    cover('stomach', 2, { yaw: 12, lower: 1.05, upper: 1.3 });
     cover('forearm', 2, { yaw: 12, lower: 0.74, upper: 1.19 });
     cover('lymph', 3, { yaw: 75, lower: 1.04, upper: 1.28 });
     render('arm-network', [...bp(3362, 3368, 3334, 3336, 3338, 3384, 3161, 3164, 3167, 3170, 3172, 3158, 3160), ...['brachial-plexus', 'axillary', 'musculocutaneous', 'radial', 'median', 'ulnar'].map((n) => `ZA:nerve-${n}-r`)],

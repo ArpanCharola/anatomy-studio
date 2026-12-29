@@ -106,6 +106,7 @@ const targets = new Map([
   ['External intercostal muscles', [/^External intercostal muscle$/i, 2]],
   ['Canine', [/secondary canine tooth$/, 4]],
   ['Tongue', [/^Tongue$/, 1]],
+  ['Greater omentum', [/^Greater omentum$/, 1]],
   ['Extensor digitorum', [/^Right extensor digitorum$/, 1]],
   ['Pronator quadratus', [/^Right pronator quadratus$/, 1]],
   ['Cecum', [/^Caecum$/, 1]],

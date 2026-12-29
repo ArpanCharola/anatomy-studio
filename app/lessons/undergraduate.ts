@@ -4,6 +4,7 @@ import { bellyMap, bodyRegions, bodySystems, cavities, planes } from './undergra
 import { arteryTour, eyeTour, glandTour, jointTour, lymphTour, muscleTour, skeletonTour, veinTour } from './undergraduate-systems.ts';
 import { breathing, mouthTour } from './undergraduate-breath-mouth.ts';
 import { forearm } from './undergraduate-forearm.ts';
+import { stomachTour } from './undergraduate-stomach.ts';
 import { spoken } from './spoken.ts';
 import { armNetwork, bellyWall, brainRegions, digestiveTour, headNervesLab, lowerLeg, skull } from './undergraduate-new.ts';
 import { armPulses, axillaryInjury, footDrop, scapularWinging, thighCompartments, wristHand, type Words } from './undergraduate-limbs.ts';
@@ -12,7 +13,7 @@ import { armPulses, axillaryInjury, footDrop, scapularWinging, thighCompartments
 export const HOME: Record<string, string> = {
   'body-directions': 'foundations', 'ug-digestive-tour': 'abdomen', 'ug-skull': 'head-neck', 'ug-brain-regions': 'head-neck',
   'ug-body-systems': 'foundations', 'ug-body-regions': 'foundations', 'ug-planes': 'foundations', 'ug-cavities': 'foundations', 'ug-belly-map': 'foundations', 'ug-skeleton': 'foundations', 'ug-joints': 'foundations', 'ug-muscles': 'foundations',
-  'ug-arteries': 'thorax', 'ug-veins': 'thorax', 'ug-lymph': 'thorax', 'ug-breathing': 'thorax', 'ug-mouth': 'abdomen', 'ug-eye': 'head-neck', 'ug-glands': 'head-neck',
+  'ug-arteries': 'thorax', 'ug-veins': 'thorax', 'ug-lymph': 'thorax', 'ug-breathing': 'thorax', 'ug-mouth': 'abdomen', 'ug-stomach': 'abdomen', 'ug-eye': 'head-neck', 'ug-glands': 'head-neck',
   'ug-arm-network': 'upper-limb', 'ug-forearm': 'upper-limb', 'ug-lower-leg': 'lower-limb', 'ug-belly-wall': 'abdomen', 'ug-head-nerves': 'head-neck',
 };
 
@@ -651,6 +652,7 @@ export const UNDERGRADUATE: Practical[] = [
   bellyWall,
   mouthTour,
   digestiveTour,
+  stomachTour,
   reworded('pancreatic-relations', {
     title: 'The pancreas and its neighbors',
     summary: 'Look behind the stomach, find the pancreas, and see why a small problem in the wrong spot can block two ducts at once.',
