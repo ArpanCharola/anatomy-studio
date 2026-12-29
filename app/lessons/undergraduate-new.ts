@@ -364,7 +364,9 @@ const tibialisAnterior = 'FJ1439', fibularisLongus = 'FJ1410', soleus = 'FJ1437'
 const gastrocnemius = fj(1394, 1397), legBones = fj(3387, 3366);
 const footBones = fj(3360, 3385, 3308, 3364, 3370, 3373, 3377, 3351, 3353, 3355, 3357, 3359, 3310, 3319, 3320, 3321, 3324, 3300, 3301, 3302, 3305, 3189, 3190, 3191, 3192, 3195);
 const upperLeg: Box = [[-0.135, 0.24, -0.07], [-0.035, 0.44, 0.03]];
-const lowerLegParts = [tibialisAnterior, fibularisLongus, 'FJ1409', 'FJ1406', ...gastrocnemius, soleus, achilles, ...legBones, ...footBones];
+// Fibularis brevis also turns the sole outward, and extensor digitorum longus also lifts the foot. Each is left out where it would be a second right answer.
+const fibularisBrevis = 'FJ1409', longToeExtensor = 'FJ1406';
+const lowerLegParts = [tibialisAnterior, fibularisLongus, fibularisBrevis, longToeExtensor, ...gastrocnemius, soleus, achilles, ...legBones, ...footBones];
 
 export const lowerLeg: Practical = {
   id: 'ug-lower-leg', blockId: 'ug-lower-leg',
@@ -433,9 +435,9 @@ export const lowerLeg: Practical = {
     },
   ],
   questions: [
-    { prompt: 'Select the muscle that keeps your toes from dragging when you walk.', only: lowerLegParts, focusBounds: upperLeg, correctIds: [tibialisAnterior], answer: 'Right tibialis anterior', angle: -20, explanation: 'Tibialis anterior, beside the shin, lifts the foot as the leg swings forward.' },
+    { prompt: 'Select the muscle that keeps your toes from dragging when you walk.', only: lowerLegParts.filter((id) => id !== longToeExtensor), focusBounds: upperLeg, correctIds: [tibialisAnterior], answer: 'Right tibialis anterior', angle: -20, explanation: 'Tibialis anterior, beside the shin, lifts the foot as the leg swings forward.' },
     { prompt: 'A tennis player feels a pop above the heel and can no longer rise onto the toes of that foot. What has torn?', only: lowerLegParts, options: ['Tibialis anterior', 'The ligaments of the outer ankle', 'Fibularis longus', 'The calcaneal tendon'], correctIndex: 3, answer: 'The calcaneal tendon', angle: 160, explanation: 'The calf muscles pull on the heel through this tendon. Without it, they cannot point the foot down with force.' },
-    { prompt: 'Select the muscle on the outer side of the leg that turns the sole outward.', only: lowerLegParts, focusBounds: upperLeg, correctIds: [fibularisLongus], answer: 'Right fibularis longus', angle: -80, explanation: 'Fibularis longus runs down the outer side and passes behind the ankle to reach the sole.' },
+    { prompt: 'Select the muscle on the outer side of the leg that turns the sole outward.', only: lowerLegParts.filter((id) => id !== fibularisBrevis), focusBounds: upperLeg, correctIds: [fibularisLongus], answer: 'Right fibularis longus', angle: -80, explanation: 'Fibularis longus runs down the outer side and passes behind the ankle to reach the sole.' },
     { prompt: 'Someone steps in a hole and the foot rolls inward. Which side of the ankle is usually sprained?', only: lowerLegParts, options: ['The outer side', 'The inner side', 'The front', 'Both sides equally'], correctIndex: 0, answer: 'The outer side', angle: -60, explanation: 'Rolling inward stretches the ligaments on the outer side of the ankle.' },
     { prompt: 'Select the bone that carries weight from the leg to the foot.', only: [...legBones, ...footBones], focusBounds: [[-0.105, 0.04, -0.05], [-0.045, 0.1, 0.02]], correctIds: [talus], answer: 'Right talus', angle: 15, explanation: 'The talus sits between the leg bones above and the heel bone below.' },
   ],

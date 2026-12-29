@@ -66,7 +66,7 @@ export const scapularWinging: Words = {
     'Match a weak push or a weak shrug to the nerve behind it.',
   ],
   notes: [
-    { ids: [scapula], name: 'Right scapula', facts: [['Joint', 'Its only bony joint with the rest of the skeleton is at the clavicle.']] },
+    { ids: [scapula], name: 'Right scapula', facts: [['Joints', 'Meets the clavicle and the humerus. It has no true joint with the ribs.']] },
     { ids: [serratus], name: 'Serratus anterior', facts: [['Attachment', 'From the upper ribs to the medial border of the scapula.'], ['Nerve', 'Long thoracic nerve.']] },
     { ids: [longThoracic], name: 'Long thoracic nerve', facts: [['Roots', 'Usually C5, C6 and C7.']] },
     { ids: [rhomboid], name: 'Rhomboid major', facts: [['Attachment', 'From the upper thoracic spine to the medial border of the scapula.'], ['Nerve', 'Dorsal scapular nerve.']] },

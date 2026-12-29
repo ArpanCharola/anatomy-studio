@@ -203,7 +203,7 @@ export const UNDERGRADUATE: Practical[] = [
         title: 'Find where a nerve leaves',
         short: 'Nerve exits',
         ...spoken(
-          { text: 'The central openings of the vertebrae line up to form the spinal canal. The canal protects the spinal cord.', labels: [['FJ3162', 'L3']] },
+          { text: 'The central openings of the vertebrae line up to form the spinal canal. The spinal cord runs through it down to about L1 or L2. Below that, the canal holds nerve roots.', labels: [['FJ3162', 'L3']] },
           { text: 'Beside L3, the gap between neighboring vertebrae is an intervertebral foramen. A spinal nerve passes through it. The nerves are not shown.', labels: [['FJ3162', 'L3']] },
         ),
         cue: 'Look at the gap beside the highlighted L3 vertebra from the side, then compare it with the large central canal.',

@@ -166,14 +166,14 @@ export const jointTour = lab('ug-joints', {
       { text: 'Another pivot sits in the forearm. The radius rolls over the ulna each time you turn your palm down.', labels: [[atlas, 'Atlas'], [axis, 'Axis']] },
     ), cue: 'Shake your head no, then nod yes. The no is mostly the atlas on the axis. The yes is the skull on the atlas.' },
     { title: 'Ride a saddle', short: 'Saddle', only: [...rightHand, ...fj(3349, 3391)], focusBounds: [[-0.32, 0.77, -0.02], [-0.21, 0.92, 0.07]], highlight: [thumb, trapezium], target: 'Base of the thumb', angle: -25, ...spoken(
-      { text: 'At the base of the thumb, two bones fit together like a rider on a saddle. The lower one is the trapezium.', labels: [[thumb, 'First metacarpal'], [trapezium, 'Trapezium']] },
+      { text: 'At the base of the thumb, two bones fit together like a rider on a saddle. The one in the wrist is the trapezium.', labels: [[thumb, 'First metacarpal'], [trapezium, 'Trapezium']] },
       { text: 'This joint lets the thumb cross the palm and meet each fingertip. The other fingers cannot do that.', labels: [[thumb, 'First metacarpal'], [trapezium, 'Trapezium']] },
-    ), cue: 'Touch your thumb to your little finger. Without this joint, you could not hold a pen.' },
+    ), cue: 'Touch your thumb to your little finger. That same movement lets you hold a pen.' },
     { title: 'Keep it from slipping', short: 'Knee', only: knee, focusBounds: kneeBox, highlight: menisci, target: 'Menisci', angle: 20, ...spoken(
       { text: 'The knee joins a rounded femur to a flat tibia. Two C-shaped pads, the menisci, deepen the surface and soften the load.', labels: [[menisci[0], 'Medial meniscus'], [menisci[1], 'Lateral meniscus']] },
       { text: 'Ligaments tie bone to bone. The collateral ligaments guard the sides of the knee.', labels: [[collaterals[0], 'Medial collateral ligament'], [collaterals[1], 'Lateral collateral ligament']], highlight: collaterals, angle: 0 },
       { text: 'Two cruciate ligaments cross inside. The anterior one, the ACL, keeps the tibia from sliding forward. A sudden stop or twist can tear it.', labels: [[cruciates[0], 'Anterior cruciate ligament']], highlight: cruciates, angle: 0 },
-    ), cue: 'Sit with your foot flat on the floor and feel for the narrow gap on each side of your kneecap. The menisci are at that level.' },
+    ), cue: 'Sit with your foot flat on the floor and feel for the soft gap on each side, just below your kneecap. The menisci are at about that level.' },
   ],
   questions: [
     choose('Which joint is a hinge?', ['Hip', 'Shoulder', 'Elbow', 'Atlas and axis'], 2, 'The elbow bends and straightens in one plane. The hip and shoulder are ball-and-socket joints, and the atlas turns on a pivot.', { only: rightArm, angle: 160 }),
