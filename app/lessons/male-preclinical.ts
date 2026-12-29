@@ -429,8 +429,10 @@ export const retroperitoneumAorta: Practical = {
 // 4. Thyroid, carotid sheath and anterior neck (CT-derived Male Thyroid + BodyParts3D Male)
 const thyroidGland = ['FIT:thyroid-male'];
 const neckAirway = bp(2541, 2808, 2769, 2789, 2772);
-const commonCarotids = bp(3483, 3564);
-const internalJugulars = bp(3485, 3585);
+const upperNeck = (vessel: string) => ['l', 'r'].map((side) => `ZA:neck-${vessel}-${side}`);
+const commonCarotids = [...bp(3483, 3564), ...upperNeck('common-carotid')];
+const carotidForks = ['FJ1682', 'FJ1682M', ...upperNeck('internal-carotid'), ...upperNeck('external-carotid')];
+const internalJugulars = [...bp(3485, 3585), ...upperNeck('internal-jugular')];
 const inferiorThyroids = bp(2209, 2210);
 const sternohyoids = bp(1574, 1596);
 const neckCore = [...thyroidGland, ...neckAirway];
@@ -476,11 +478,11 @@ export const thyroidNeck: Practical = {
     },
     {
       title: 'Map the carotid sheath laterally and medially',
-      text: 'In the lower neck, the carotid sheath contains the common carotid artery, the usually more lateral internal jugular vein and the vagus nerve posteriorly between them. This view shows short vessel segments and longer fitted vagus nerves. The sheath and carotid bifurcations are not shown.',
+      text: 'In the lower neck, the carotid sheath contains the common carotid artery, the usually more lateral internal jugular vein and the vagus nerve posteriorly between them. The common carotid divides near the upper border of the thyroid cartilage. The upper vessels come from a second reference and are fitted, and the sheath itself is not shown.',
       cue: 'Compare each highlighted vein with the nearby artery. Rotate to inspect the two vagus nerves. The surfaces are aligned from different references, so their exact spacing is approximate.',
       clinical:
         'The jugular vein can overlap the carotid artery. The degree of overlap varies with head position, so this model cannot predict the vessel relationship in a patient.',
-      only: [...neckCarotidSheath, ...neckSheathNerves],
+      only: [...neckCarotidSheath, ...carotidForks, ...neckSheathNerves],
       highlight: internalJugulars,
       focus: [...thyroidGland, ...commonCarotids, ...internalJugulars, ...bp(2808, 2769)],
       angle: 15,
@@ -532,7 +534,7 @@ export const thyroidNeck: Practical = {
       prompt:
         'Select either lateral venous vessel of the carotid sheath, positioned lateral to the common carotid artery and cannulated for central venous access.',
       only: neckCarotidSheath,
-      focus: internalJugulars,
+      focus: bp(3485, 3585),
       correctIds: internalJugulars,
       recallPrompt: 'Name the vein that runs lateral to the common carotid artery in each carotid sheath.',
       answer: 'Internal jugular vein',

@@ -4845,4 +4845,7 @@ export const terms: Record<string, string[]> = {
   'Left latissimus dorsi': ['Latíssimo do dorso esquerdo'],
   'Right latissimus dorsi': ['Latíssimo do dorso direito'],
   'Latissimus dorsi': ['Latíssimo do dorso'],
+  'Left external carotid artery': ['Artéria carótida externa esquerda', 'carótida externa esquerda'],
+  'Right external carotid artery': ['Artéria carótida externa direita', 'carótida externa direita'],
+  'External carotid artery': ['Artéria carótida externa', 'carótida externa'],
 };

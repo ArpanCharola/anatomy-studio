@@ -2022,6 +2022,13 @@ const CARDS: Record<string, MedicalCard> = {
     clinical:
       'Because cerebellar pathways double-decussate, lateral hemispheric lesions cause IPSILATERAL limb ataxia (intention tremor, dysmetria, dysdiadochokinesia), whereas midline vermis lesions (e.g., medulloblastoma, chronic alcoholism) cause truncal ataxia and wide-based gait.',
   },
+  'external carotid artery': {
+    summary:
+      'Branch of the common carotid artery that supplies the neck, face and scalp. It starts near the upper border of the thyroid cartilage.',
+    attachments:
+      'Gives off the superior thyroid, lingual, facial and occipital arteries, among others. It ends behind the neck of the mandible as the maxillary and superficial temporal arteries.',
+    function: 'Delivers blood to the thyroid gland, tongue, face, jaws and scalp.',
+  },
   'internal carotid artery': {
     summary:
       'Major anterior cerebral circulation artery arising at the carotid bifurcation (C4), ascending through the carotid canal and cavernous sinus to enter the subarachnoid space.',

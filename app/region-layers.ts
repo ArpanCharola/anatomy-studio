@@ -167,7 +167,7 @@ const NECK_LARYNX_PHARYNX =
   /\b(thyroid cartilage|cricoid cartilage|epiglottis|arytenoid cartilage|corniculate cartilage|cuneiform cartilage|cricothyroid|crico-arytenoid|oblique arytenoid|transverse arytenoid|thyro-arytenoid|vocalis|aryepiglotticus|thyrohyoid membrane|thyrohyoid ligament|hyo-epiglottic ligament|thyro-epiglottic ligament|pharyngeal constrictor|palatopharyngeus|salpingopharyngeus|stylopharyngeus|pharyngeal raphe)\b|^(trachea|esophagus)$/i;
 
 const NECK_CAROTID_VESSELS =
-  /\b((common|internal) carotid artery|internal jugular vein|thyrocervical trunk|costocervical trunk|(superficial|transverse|deep) cervical artery|vertebral artery)\b/i;
+  /\b((common|internal|external) carotid artery|internal jugular vein|thyrocervical trunk|costocervical trunk|(superficial|transverse|deep) cervical artery|vertebral artery)\b/i;
 
 const NECK_STRAP_SUPRAHYOID =
   /\b(omohyoid|sternohyoid|sternothyroid|thyrohyoid|digastric|stylohyoid|mylohyoid|geniohyoid|hyoid bone|inferior thyroid artery|submandibular gland|sublingual gland)\b/i;

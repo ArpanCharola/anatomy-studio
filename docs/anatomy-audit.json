@@ -1,22 +1,22 @@
 {
- "generated": "2026-12-28",
+ "generated": "2026-12-29",
  "models": {
   "male": {
    "file": "atlas.json",
    "source": "BodyParts3D",
-   "parts": 2461,
-   "triangles": 2681845,
+   "parts": 2469,
+   "triangles": 2691269,
    "sourceTriangles": 6885850,
    "provenance": {
     "native": 1993,
     "mirrored": 241,
-    "registered": 217,
+    "registered": 225,
     "approximate": 10
    },
    "provenanceTriangles": {
     "native": 1975620,
     "mirrored": 312648,
-    "registered": 321477,
+    "registered": 330901,
     "approximate": 72100
    },
    "systems": {
@@ -25,10 +25,10 @@
     "nervous": 268,
     "connective": 65,
     "muscular": 414,
-    "arterial": 639,
+    "arterial": 645,
     "cardiac": 24,
     "endocrine": 5,
-    "venous": 419,
+    "venous": 421,
     "digestive": 97,
     "respiratory": 146,
     "lymphatic": 20,
@@ -1022,8 +1022,8 @@
     }
    ],
    "geometry": {
-    "parts": 2461,
-    "closed": 2191,
+    "parts": 2469,
+    "closed": 2199,
     "open": 31,
     "nonManifold": 242,
     "inconsistentWinding": 0,

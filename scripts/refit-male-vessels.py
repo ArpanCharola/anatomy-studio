@@ -29,6 +29,8 @@ Grid, models, atlas, mesh = geo["Grid"], geo["models"], geo["atlas"], geo["mesh"
 FILE = "male-vessel-refits.bin"
 # file, positions, normals, indices, vertices, index count
 ORIGINAL = {
+    "FJ3483": ("body-14", 15680, 17144, 17876, 122, 492),
+    "FJ3564": ("body-14", 881696, 885896, 887996, 350, 2064),
     "FJ2103": ("body-7", 2396248, 2437300, 2457828, 3421, 19824),
     "FJ2145": ("body-7", 3157136, 3197840, 3218192, 3392, 19818),
     "FJ2121": ("body-7", 2766196, 2787772, 2798560, 1798, 10776),
@@ -257,7 +259,23 @@ def under_pectoralis(p):
     return settle(p, lambda q: smoothstep((q[:, 2] - 28) / 10), -1, 0.9, close=1.5)
 
 
+def behind_thyroid(side, x, z, low):
+    """Lean the open upper end of the common carotid back, out of the thyroid
+    lobe, to meet the upper part from import-zanatomy-neck.py. It starts above the
+    loop of the recurrent laryngeal nerve on the right."""
+
+    def job(part):
+        back = smoothstep((part.v[:, 1] - low) / (1450 - low))
+        out = smoothstep((part.v[:, 1] - 1430) / 20)
+        part.v = part.v + np.c_[side * x * out, 0 * out, z * back]
+        return part
+
+    return job
+
+
 JOBS = {
+    "FJ3483": behind_thyroid(1, 4.0, -7.0, 1414),
+    "FJ3564": behind_thyroid(-1, 6.0, -13.0, 1426),
     "FJ2103": on_surface(452, 862, margin=-1.5, snug=True),
     "FJ2145": on_surface(452, 862, margin=-1.5, snug=True),
     "FJ2121": on_surface(215, 420),

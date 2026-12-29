@@ -302,10 +302,12 @@ export const glandTour = lab('ug-glands', {
 });
 
 const arch = 'FJ3411', brachioceph = 'FJ3417', carotidL = 'FJ3483', carotidR = 'FJ3564', subL = 'FJ3479', subR = 'FJ3579', chestAorta = 'FJ1931', bellyAorta = 'FJ1932', aortaAll = ['FJ3413', arch, chestAorta, bellyAorta];
+const neck = (vessel: string) => ['r', 'l'].map((side) => `ZA:neck-${vessel}-${side}`);
+const neckCarotids = [...neck('common-carotid'), ...neck('internal-carotid'), ...neck('external-carotid')];
 const internalCarotid = ['FJ1682', 'FJ1682M'], vertebral = ['FJ1725', 'FJ1725M'];
 const armVessels = fj(3579, 2268, 2271, 2294, 2310), celiac = 'FJ3421', sma = fj(1928, 2011), ima = 'FJ3442', renal = fj(2038, 2046), iliacs = fj(3565, 3464);
 const legVessels = fj(3565, 3567, 2143, 2170, 2130, 2172, 2055);
-const headVessels = [carotidR, carotidL, ...internalCarotid, ...vertebral];
+const headVessels = [carotidR, carotidL, ...neckCarotids, ...internalCarotid, ...vertebral];
 const allArteries = [...new Set([...aortaAll, brachioceph, subL, ...headVessels, ...armVessels, celiac, ...sma, ima, ...renal, ...iliacs, ...legVessels, ...fj(2216, 2219, 2242, 2258, 3466, 2074, 2086, 2087, 2065)])];
 const chestBox: Box = [[-0.1, 1.22, -0.06], [0.1, 1.47, 0.09]];
 const bodyFrame = [...spine, ...hips, ...rightArm, ...leftArm, ...legs.filter((id) => !hips.includes(id))];
@@ -316,7 +318,7 @@ export const arteryTour = lab('ug-arteries', {
   objectives: ['Name the parts of the aorta in order.', 'Name the three branches of the aortic arch.', 'Explain why one artery changes its name along the way.'],
   notes: [
     { ids: [arch], name: 'Arch of the aorta', facts: [['Branches', 'Brachiocephalic, left common carotid and left subclavian.']] },
-    { ids: [carotidR, carotidL], name: 'Common carotid artery', facts: [['Supplies', 'The head and neck.'], ['Pulse', 'Beside the windpipe.']] },
+    { ids: [carotidR, carotidL, ...neck('common-carotid')], name: 'Common carotid artery', facts: [['Supplies', 'The head and neck.'], ['Pulse', 'Beside the windpipe.']] },
     { ids: ['FJ2271'], name: 'Brachial artery', facts: [['Use', 'Blood pressure is usually taken here.']] },
     { ids: ['FJ2143'], name: 'Femoral artery', facts: [['Pulse', 'At the groin.']] },
     { ids: renal, name: 'Renal artery', facts: [['Supplies', 'A kidney.']] },
@@ -334,7 +336,7 @@ export const arteryTour = lab('ug-arteries', {
       { text: 'The brachiocephalic trunk soon splits to serve the right side of the head and the right arm. There is only one, on the right.', labels: [[brachioceph, 'Brachiocephalic trunk'], [carotidR, 'Right common carotid']], highlight: [brachioceph, carotidR, subR] },
     ), cue: 'Count the branches from the patient’s right to left. Most people have these three, in this order.' },
     { title: 'Go up to the head', short: 'Head', only: [...aortaAll.slice(0, 2), brachioceph, ...headVessels, subL, subR, ...spine.slice(0, 10), ...stem], focusBounds: [[-0.09, 1.36, -0.08], [0.09, 1.64, 0.06]], highlight: headVessels, target: 'Arteries to the head', angle: 35, ...spoken(
-      { text: 'A common carotid artery runs up each side of the neck. It splits into one branch for the brain and one for the face and scalp.', labels: [[carotidL, 'Common carotid'], [internalCarotid[1], 'Internal carotid']] },
+      { text: 'A common carotid artery runs up each side of the neck. It splits into one branch for the brain and one for the face and scalp.', labels: [[neck('common-carotid')[1], 'Common carotid'], [internalCarotid[1], 'Internal carotid'], [neck('external-carotid')[1], 'External carotid']] },
       { text: 'Two vertebral arteries climb through holes in the neck bones and feed the back of the brain.', labels: [[vertebral[1], 'Vertebral artery']], highlight: vertebral },
     ), cue: 'Feel gently beside your windpipe for the carotid pulse. Press on one side only.' },
     { title: 'Go down the arm', short: 'Arm', only: [...aortaAll.slice(0, 2), brachioceph, ...armVessels, ...rightArm, ...rightHand], focusBounds: [[-0.32, 0.8, -0.07], [0.02, 1.46, 0.06]], highlight: armVessels, target: 'Arteries of the arm', angle: 0, ...spoken(
@@ -361,7 +363,7 @@ export const arteryTour = lab('ug-arteries', {
   sources: [openstax('Circulatory pathways', '20-5-circulatory-pathways')],
 });
 
-const svc = 'FJ3645', ivc = fj(3441, 3659), atrium = 'FJ2439', jugulars = fj(3585, 3485), brachiocephalicVeins = fj(3583, 3482), subclavianVeins = fj(3587, 3486);
+const svc = 'FJ3645', ivc = fj(3441, 3659), atrium = 'FJ2439', jugulars = [...fj(3585, 3485), ...neck('internal-jugular')], brachiocephalicVeins = fj(3583, 3482), subclavianVeins = fj(3587, 3486);
 const cephalic = 'FJ2272', basilic = 'FJ2270', cubital = 'FJ2287', axillaryVein = 'FJ2269', femoralVein = 'FJ2144', saphenous = 'FJ2145', poplitealVein = 'FJ2171', smallSaphenous = 'FJ2176', iliacVeins = fj(3566, 3465), externalIliac = 'FJ3568';
 const portal = 'FJ1853', splenic = 'FJ3641', smv = 'FJ3647', renalVeins = fj(3577, 3578, 3477);
 const allVeins = [svc, ...ivc, ...jugulars, ...brachiocephalicVeins, ...subclavianVeins, cephalic, basilic, cubital, axillaryVein, femoralVein, saphenous, poplitealVein, smallSaphenous, ...iliacVeins, externalIliac, ...renalVeins,
@@ -391,7 +393,7 @@ export const veinTour = lab('ug-veins', {
       { text: 'The veins from the lungs are the exception. They bring oxygen-rich blood to the left atrium.', labels: [[svc, 'Superior vena cava'], [atrium, 'Right atrium']] },
     ), cue: 'An artery is defined by direction, not by color. Which way does blood flow in a vein?' },
     { title: 'Drain the head', short: 'Neck', only: [svc, ...brachiocephalicVeins, ...jugulars, ...subclavianVeins, atrium, 'FJ2428', ...spine], focusBounds: [[-0.12, 1.3, -0.06], [0.12, 1.53, 0.06]], highlight: jugulars, target: 'Internal jugular veins', angle: 0, ...spoken(
-      { text: 'An internal jugular vein runs down each side of the neck and drains the brain. This model shows only its lower part.', labels: [[jugulars[0], 'Internal jugular'], [subclavianVeins[0], 'Subclavian']] },
+      { text: 'An internal jugular vein runs down each side of the neck and drains the brain.', labels: [[jugulars[0], 'Internal jugular'], [subclavianVeins[0], 'Subclavian']] },
       { text: 'It joins the subclavian vein from the arm to form a brachiocephalic vein. The two brachiocephalic veins form the superior vena cava.', labels: [[brachiocephalicVeins[1], 'Left brachiocephalic'], [svc, 'Superior vena cava']], highlight: [...brachiocephalicVeins, svc] },
     ), cue: 'Arteries have one brachiocephalic trunk. Count how many brachiocephalic veins there are.' },
     { title: 'Find the blood-test vein', short: 'Arm', only: [cephalic, basilic, cubital, axillaryVein, subclavianVeins[0], ...rightArm, ...rightHand], focusBounds: [[-0.32, 0.8, -0.07], [-0.04, 1.46, 0.06]], highlight: [cephalic, basilic, cubital], target: 'Superficial veins of the arm', angle: 0, ...spoken(

@@ -480,7 +480,7 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     for (const id of ['HRAF0453', 'HRAF0454', 'HRAF0465', 'HRAF0466']) assert.ok(ids.has(id));
   }
   if (!female) {
-    assert.equal(atlas.parts.length, 2413);
+    assert.equal(atlas.parts.length, 2421);
     for (const [system, pair] of [
       ['muscular',['FJ1438','FJ1438M','FJ1532','FJ1532M','FJ2740','FJ2742','FJ2743','FJ2745','FJ2746','FJ2747','FJ2752','FJ2754','FJ2755','FJ2757','FJ2758','FJ2759']],
       ['connective',['FJ1471','FJ1471M','FJ1560','FJ3396','FJ3397','FJ3398','ZA:abd-greater-omentum','ZA:abd-lesser-omentum','ZA:abd-mesocolon']],

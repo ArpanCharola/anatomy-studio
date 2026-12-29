@@ -27,9 +27,9 @@ IDs are meshes, not anatomical concepts: a muscle can have multiple heads and on
 | abdomen | female | 2 | 18 | 41 | 15 | 14 | 13 | 11 | 0 |
 | pelvis | male | 3 | 13 | 1 | 4 | 9 | 2 | 0 | 0 |
 | pelvis | female | 1 | 8 | 22 | 3 | 7 | 7 | 2 | 0 |
-| head-neck | male | 9 | 71 | 38 | 25 | 49 | 36 | 3 | 0 |
+| head-neck | male | 9 | 73 | 44 | 27 | 49 | 36 | 3 | 0 |
 | head-neck | female | 1 | 6 | 3 | 3 | 3 | 3 | 0 | 0 |
-| **All blocks (union)** | **male** | **50** | **315** | **313** | **108** | **217** | **135** | **10** | **6** |
+| **All blocks (union)** | **male** | **50** | **317** | **319** | **110** | **217** | **135** | **10** | **6** |
 | **All blocks (union)** | **female** | **7** | **62** | **126** | **32** | **44** | **42** | **14** | **0** |
 
 ### Optional unscored 3D practice
@@ -55,10 +55,10 @@ IDs are meshes, not anatomical concepts: a muscle can have multiple heads and on
 | **All blocks (union)** | **male** | **36** | **45** | **32** | **185** |
 | **All blocks (union)** | **female** | **8** | **8** | **7** | **37** |
 
-- male: 380 lab–mesh highlight occurrences, 315 distinct meshes; 65 occurrences repeat a mesh highlighted in another lab.
+- male: 382 lab–mesh highlight occurrences, 317 distinct meshes; 65 occurrences repeat a mesh highlighted in another lab.
 - female: 62 lab–mesh highlight occurrences, 62 distinct meshes; 0 occurrences repeat a mesh highlighted in another lab.
 
-- male: 292 distinct normalized highlighted display labels; 9 labels belong to multiple mesh IDs.
+- male: 292 distinct normalized highlighted display labels; 11 labels belong to multiple mesh IDs.
 - female: 62 distinct normalized highlighted display labels; 0 labels belong to multiple mesh IDs.
 
 - male: 104 spotter questions, 18 with multiple acceptable IDs; 18 single-ID questions have a source-name alias different from the displayed answer.
@@ -94,7 +94,7 @@ Applied labs: 23; 23 spotters and 92 multiple-choice questions.
 | male | larynx-neck | 1 | Cricoid cartilage | `FJ2769` | 1/1 |
 | male | cerebral-arteries | 1 | Anterior cerebral artery | `FJ1654`, `FJ1654M` | 2/2 |
 
-Curriculum and inventory SHA-256: `2a557fccecd5b0940b20714944cbaeccec14888d15add1cd2b92a0d2d1daa42a`.
+Curriculum and inventory SHA-256: `889f246ed6136ba7e58c0133b3f911be07f4e7183ce282b8d49bfe25f2e88b47`.
 <!-- coverage:end -->
 
 

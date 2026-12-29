@@ -3200,4 +3200,7 @@ export const reference: Record<string, string> = {
   "The three gluteal muscles are gluteus maximus, medius and minimus. Inspect them from behind to compare their depth.": "Os três músculos glúteos são o glúteo máximo, o médio e o mínimo. Observe-os por trás para comparar a profundidade de cada um.",
   "This view shows the triceps surae. The two heads of gastrocnemius overlie soleus.": "Esta vista mostra o tríceps sural. As duas cabeças do gastrocnêmio recobrem o sóleo.",
   "The rotator cuff includes supraspinatus, infraspinatus, teres minor and subscapularis. Rotate the shoulder to compare their positions.": "O manguito rotador inclui o supraespinal, o infraespinal, o redondo menor e o subescapular. Gire o ombro para comparar suas posições.",
+  "Branch of the common carotid artery that supplies the neck, face and scalp. It starts near the upper border of the thyroid cartilage.": "Ramo da artéria carótida comum que irriga o pescoço, a face e o couro cabeludo. Começa perto da borda superior da cartilagem tireóidea.",
+  "Gives off the superior thyroid, lingual, facial and occipital arteries, among others. It ends behind the neck of the mandible as the maxillary and superficial temporal arteries.": "Dá origem às artérias tireóidea superior, lingual, facial e occipital, entre outras. Termina atrás do colo da mandíbula, dividindo-se nas artérias maxilar e temporal superficial.",
+  "Delivers blood to the thyroid gland, tongue, face, jaws and scalp.": "Leva sangue à glândula tireoide, à língua, à face, aos maxilares e ao couro cabeludo.",
 };

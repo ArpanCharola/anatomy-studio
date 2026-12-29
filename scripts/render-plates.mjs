@@ -684,7 +684,9 @@ for (const sex of ['female', 'male']) {
       'thyroid-neck',
       [
         'FIT:thyroid-male',
-        ...bp(2541, 2808, 2769, 2789, 2772, 2209, 2210, 3483, 3564, 3485, 3585),
+        ...bp(2541, 2808, 2769, 2789, 2772, 2209, 2210, 3483, 3564, 3485, 3585, 1682),
+        'FJ1682M',
+        ...atlas.parts.filter((p) => p.id.startsWith('ZA:neck-')).map((p) => p.id),
       ],
       { yaw: 14, pitch: 8, roll: 0, lower: 1.41, upper: 1.63, fill: 0.86 },
       true,

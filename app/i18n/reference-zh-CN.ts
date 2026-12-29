@@ -3200,4 +3200,7 @@ export const reference: Record<string, string> = {
   "The three gluteal muscles are gluteus maximus, medius and minimus. Inspect them from behind to compare their depth.": "三块臀肌分别是臀大肌、臀中肌和臀小肌。从后方观察，比较它们的深浅位置。",
   "This view shows the triceps surae. The two heads of gastrocnemius overlie soleus.": "此视图显示小腿三头肌。腓肠肌的两个头覆盖在比目鱼肌浅面。",
   "The rotator cuff includes supraspinatus, infraspinatus, teres minor and subscapularis. Rotate the shoulder to compare their positions.": "肩袖由冈上肌、冈下肌、小圆肌和肩胛下肌组成。旋转肩部，比较它们的位置。",
+  "Branch of the common carotid artery that supplies the neck, face and scalp. It starts near the upper border of the thyroid cartilage.": "颈总动脉的分支，供应颈部、面部和头皮，起始于甲状软骨上缘附近。",
+  "Gives off the superior thyroid, lingual, facial and occipital arteries, among others. It ends behind the neck of the mandible as the maxillary and superficial temporal arteries.": "发出甲状腺上动脉、舌动脉、面动脉和枕动脉等分支，在下颌颈后方分为上颌动脉和颞浅动脉两终支。",
+  "Delivers blood to the thyroid gland, tongue, face, jaws and scalp.": "为甲状腺、舌、面部、颌部和头皮供血。",
 };
