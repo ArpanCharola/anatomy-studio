@@ -167,7 +167,7 @@ export const digestiveTour: Practical = {
       title: 'Save the water', short: 'Large intestine', only: lowerGut, highlight: colon, target: 'Large intestine', angle: 0,
       ...spoken(
         { text: 'What is left enters the large intestine. It goes up the right side, across, and down the left.', labels: [[ascending, 'Ascending colon'], [transverse, 'Transverse colon'], [descending, 'Descending colon']] },
-        { text: 'Water is taken back into the body, so the waste becomes solid. It waits in the rectum until you go to the bathroom.', labels: [[rectum, 'Rectum']], highlight: [rectum] },
+        { text: 'Water is taken back into the body, so the waste becomes solid. When it moves into the rectum, you feel the need to go to the bathroom.', labels: [[rectum, 'Rectum']], highlight: [rectum] },
         { text: 'Seen from behind, a thin tube hangs near the start of the large intestine. This is the appendix. If it becomes inflamed, that is appendicitis.', labels: [[appendix, 'Appendix'], [ascending, 'Ascending colon']], highlight: [appendix], angle: 180 },
       ),
       cue: 'Trace the frame on your own belly: up the right side, across, and down the left.',

@@ -37,7 +37,7 @@ export const breathing = lab('ug-breathing', {
     { title: 'Make room for air', short: 'Pressure', only: [...lungs, trachea, ...cage], focusBounds: chestBox, highlight: lungs, target: 'Lungs', angle: 0, ...spoken(
       { text: 'Air moves from high pressure to low. When the chest gets bigger, the pressure inside drops, and air flows in through the trachea.', labels: [[trachea, 'Trachea'], [lungs[1], 'Left lung']] },
       { text: 'The lungs have no muscle to pull themselves open. They follow the chest wall, held to it by a thin film of fluid.', labels: [[lungs[0], 'Right lung'], [lungs[1], 'Left lung']] },
-    ), cue: 'Put your hands on the sides of your ribs and breathe in. Your hands move apart before you feel the air.' },
+    ), cue: 'Put your hands on the sides of your ribs and breathe in. Your hands move apart as the air comes in.' },
     { title: 'Pull the floor down', short: 'Diaphragm', only: [diaphragm, ...phrenic, ...heart, ...spine], focusBounds: [[-0.14, 1.04, -0.1], [0.14, 1.5, 0.12]], highlight: [diaphragm], angle: 25, ...spoken(
       { text: 'The diaphragm does most of the work in quiet breathing. At rest, it is a dome that bulges up into the chest.', labels: [[diaphragm, 'Diaphragm']] },
       { text: 'When it contracts, the dome flattens and moves down. The chest gets taller, and the belly rises a little.', labels: [[diaphragm, 'Diaphragm']] },
@@ -128,7 +128,7 @@ export const mouthTour = lab('ug-mouth', {
     tap('Select a tooth made for gripping and tearing.', canines, 'Canine', 'Each canine has a single point. The four of them stand at the corners of the arches.', { only: teeth, angle: 35 }),
     choose('How many teeth does a full adult set have, wisdom teeth included?', ['20', '24', '28', '32'], 3, 'A full adult set has 32. This model shows 28, because it has no wisdom teeth.', { only: teeth }),
     tap('Select the muscle that shapes food into a ball and pushes it back.', [tongue], 'Tongue', 'The tongue is skeletal muscle, so you can control it.', { only: [tongue, ...lowerTeeth, mandible], focusBounds: jawBox, angle: 30 }),
-    choose('What does the enzyme in saliva start to break down?', ['Fat', 'Starch', 'Protein', 'Vitamins'], 1, 'Salivary amylase breaks starch into sugars. Protein has to wait for the stomach.', { only: [...glands, tongue, ...lowerTeeth], angle: 60 }),
+    choose('What does amylase, an enzyme in saliva, start to break down?', ['Fat', 'Starch', 'Protein', 'Vitamins'], 1, 'Salivary amylase breaks starch into sugars. Protein has to wait for the stomach.', { only: [...glands, tongue, ...lowerTeeth], angle: 60 }),
     choose('What helps keep food out of the airway during a swallow?', ['The epiglottis covers the opening', 'The trachea closes at the bottom', 'The esophagus moves in front', 'The tongue blocks the nose'], 0, 'The voice box rises, and the epiglottis folds back over its opening.', { only: [tongue, epiglottis, ...larynx, trachea, esophagus], focusBounds: [[-0.04, 1.44, -0.03], [0.04, 1.58, 0.065]], angle: 75 }),
   ],
   sources: [openstax('The mouth, pharynx and esophagus', '23-3-the-mouth-pharynx-and-esophagus')],

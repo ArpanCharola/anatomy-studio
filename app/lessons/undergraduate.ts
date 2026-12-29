@@ -839,7 +839,7 @@ export const UNDERGRADUATE: Practical[] = [
       },
       {
         prompt: 'Select the funnel that all the larger cups empty into, just before the ureter.',
-        explanation: 'This is the renal pelvis. It narrows at the UPJ and becomes the ureter.',
+        explanation: 'This is the renal pelvis. It narrows at the ureteropelvic junction (UPJ) and becomes the ureter.',
       },
       {
         prompt: 'The funnel and all the cups in the right kidney are swollen, but the ureter below looks normal. Where is the blockage?',

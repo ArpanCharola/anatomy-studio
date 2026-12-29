@@ -58,7 +58,7 @@ export const stomachTour = lab('ug-stomach', {
       { text: 'At the way out, a thick ring of muscle opens a little at a time. This is the pyloric sphincter.', labels: [[pylorus, 'Pyloric sphincter'], [duodenum, 'Duodenum']] },
       { text: 'Only a few milliliters pass with each squeeze, so the intestine has time to work. A meal takes about two to four hours to leave.', labels: [[pylorus, 'Pyloric sphincter'], [duodenum, 'Duodenum']] },
       { text: 'The way in is guarded by the lower esophageal sphincter. If it lets acid leak back up, you feel heartburn.', labels: [[cardia, 'Lower esophageal sphincter'], [esophagus, 'Esophagus']], highlight: [esophagus] },
-    ), cue: 'Heartburn has nothing to do with the heart. It is felt there because the esophagus runs just behind it.' },
+    ), cue: 'Heartburn does not come from the heart. You feel it there because the esophagus runs just behind it. A heart attack can feel similar, so new or crushing chest pain is an emergency.' },
     { title: 'Blood and nerves', short: 'Supply', only: [stomach, spleen, ...celiac, ...arteries, ...vagus, ...spine], focusBounds: close, highlight: arteries, target: 'Arteries of the stomach', angle: 0, ...spoken(
       { text: 'Arteries run along both curves of the stomach. They all come, directly or not, from one short trunk of the aorta, the celiac trunk.', labels: [['FJ3499', 'Left gastric artery'], ['FJ3596', 'Right gastroepiploic artery']] },
       { text: 'The vagus nerves tell the stomach to churn and to make acid. The sight or smell of food is enough to start them.', labels: [['ZA:vagus-r', 'Vagus nerve']], highlight: vagus },

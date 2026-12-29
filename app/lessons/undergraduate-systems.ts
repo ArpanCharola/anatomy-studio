@@ -217,7 +217,7 @@ export const eyeTour = lab('ug-eye', {
       { text: 'With the outer coat removed, you can see the iris, the colored ring. The hole in its center is the pupil.', labels: [[iris, 'Iris']] },
       { text: 'In bright light, the iris narrows the pupil. In the dark, it opens wide.', labels: [[iris, 'Iris']] },
       { text: 'From behind, you can see the lens. A ring of muscle around the lens changes its shape so that you can focus on near things.', labels: [[lens, 'Lens'], [ciliary, 'Ciliary body']], highlight: [lens], angle: 145 },
-    ), cue: 'Cover one eye for ten seconds, then uncover it in front of a mirror. Watch the pupil shrink.' },
+    ), cue: 'Close both eyes for ten seconds, then open them in front of a bright mirror. Watch the pupils shrink.' },
     { title: 'Catch the image', short: 'Retina', only: [retina, lens, iris, optic], focusBounds: eyeball, highlight: [retina], angle: 120, ...spoken(
       { text: 'Light crosses the clear gel in the middle and lands on the retina, a thin layer lining the back of the eye.', labels: [[retina, 'Retina']] },
       { text: 'Cells in the retina turn light into nerve signals. Rods work in dim light. Cones need brighter light and see color.', labels: [[retina, 'Retina']] },
@@ -287,7 +287,7 @@ export const glandTour = lab('ug-glands', {
     ), cue: 'Between meals, a partner hormone, glucagon, raises blood sugar again. Which gland makes it?' },
     { title: 'See the whole set', short: 'All glands', only: allGlands, highlight: glands, target: 'Endocrine glands', angle: 0, ...spoken(
       { text: 'Testes make testosterone, and ovaries make estrogen and progesterone. These hormones shape the body at puberty.', labels: [[testes[0], 'Testis'], [pancreas, 'Pancreas']] },
-      { text: 'Deep in the brain, the pineal gland releases melatonin at night, which helps set your sleep.', labels: [[thyroid, 'Thyroid gland'], [adrenals[0], 'Adrenal gland'], [testes[0], 'Testis']] },
+      { text: 'Deep in the brain, the pineal gland releases melatonin at night, which helps set your sleep. Here it is hidden behind the brainstem.', labels: [[thyroid, 'Thyroid gland'], [adrenals[0], 'Adrenal gland'], [testes[0], 'Testis']] },
       { text: 'Glands are far apart, yet they work as one system, because the blood carries their messages everywhere.', labels: [[thyroid, 'Thyroid gland'], [pancreas, 'Pancreas'], [testes[0], 'Testis']] },
     ), cue: 'Go from head to pelvis and name one hormone at each stop.' },
   ],
@@ -332,7 +332,7 @@ export const arteryTour = lab('ug-arteries', {
       { text: 'Arteries carry blood away from the heart. The largest, the aorta, rises from the left ventricle, curves over and runs down in front of the spine.', labels: [[arch, 'Arch of the aorta'], ['FJ2428', 'Heart']] },
       { text: 'Three branches leave the top of the arch: the brachiocephalic trunk, the left common carotid and the left subclavian.', labels: [[brachioceph, 'Brachiocephalic trunk'], [carotidL, 'Left common carotid'], [subL, 'Left subclavian']], highlight: [brachioceph, carotidL, subL] },
       { text: 'The brachiocephalic trunk soon splits to serve the right side of the head and the right arm. There is only one, on the right.', labels: [[brachioceph, 'Brachiocephalic trunk'], [carotidR, 'Right common carotid']], highlight: [brachioceph, carotidR, subR] },
-    ), cue: 'Count the branches from the patient’s right to left. The order is always the same three in the usual pattern.' },
+    ), cue: 'Count the branches from the patient’s right to left. Most people have these three, in this order.' },
     { title: 'Go up to the head', short: 'Head', only: [...aortaAll.slice(0, 2), brachioceph, ...headVessels, subL, subR, ...spine.slice(0, 10), ...stem], focusBounds: [[-0.09, 1.36, -0.08], [0.09, 1.64, 0.06]], highlight: headVessels, target: 'Arteries to the head', angle: 35, ...spoken(
       { text: 'A common carotid artery runs up each side of the neck. It splits into one branch for the brain and one for the face and scalp.', labels: [[carotidL, 'Common carotid'], [internalCarotid[1], 'Internal carotid']] },
       { text: 'Two vertebral arteries climb through holes in the neck bones and feed the back of the brain.', labels: [[vertebral[1], 'Vertebral artery']], highlight: vertebral },
@@ -348,7 +348,7 @@ export const arteryTour = lab('ug-arteries', {
     ), cue: 'Paired organs, such as the kidneys, get a pair of arteries. The gut gets single ones from the front.' },
     { title: 'Reach the foot', short: 'Leg', only: [bellyAorta, ...legVessels, ...hips, ...legs.filter((id) => !hips.includes(id))], focusBounds: [[-0.17, 0.02, -0.08], [0.05, 1.05, 0.08]], highlight: legVessels, target: 'Arteries of the leg', angle: 0, ...spoken(
       { text: 'The names change again on the way down: external iliac in the pelvis, femoral in the thigh, and popliteal behind the knee.', labels: [['FJ3567', 'External iliac'], ['FJ2143', 'Femoral']] },
-      { text: 'Below the knee, tibial arteries run in front and behind. You can feel the last pulse on top of the foot.', labels: [['FJ2170', 'Popliteal'], ['FJ2172', 'Posterior tibial']], highlight: fj(2170, 2172, 2130, 2055), angle: 180 },
+      { text: 'Below the knee, tibial arteries run in front and behind. You can feel a pulse behind the inner ankle and another on top of the foot.', labels: [['FJ2170', 'Popliteal'], ['FJ2172', 'Posterior tibial']], highlight: fj(2170, 2172, 2130, 2055), angle: 180 },
     ), cue: 'A cold foot with no pulse is an emergency. Trace back up and name every vessel that could be blocked.' },
   ],
   questions: [
