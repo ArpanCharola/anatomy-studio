@@ -179,6 +179,7 @@
 
 /* Naming questions */
 .recall-form {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 10px;
 }

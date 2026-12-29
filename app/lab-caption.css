@@ -144,7 +144,7 @@
 .caption-choices { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 .caption-choices button { min-height: 36px; padding: 0 13px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 14px; }
 .caption-choices button:hover { border-color: var(--ink); }
-.lab-caption .recall-form { grid-template-columns: minmax(0, 1fr); margin-top: 9px; }
+.lab-caption .recall-form { margin-top: 9px; }
 
 .anatomy-labels .lab-label {
   position: absolute;
