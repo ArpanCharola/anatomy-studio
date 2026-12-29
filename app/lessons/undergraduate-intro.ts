@@ -59,7 +59,7 @@ export const bodySystems = lab('ug-body-systems', {
         { text: 'The skeletal system supports the body and protects soft organs. The muscular system pulls on the bones to move them.', labels: [['FJ1464', 'Muscular system'], ['FJ3200', 'Skeletal system']], highlight: muscles },
         { text: 'The pale outline is the skin. With hair, nails and glands, it forms the integumentary system, which covers and protects everything else.', labels: [['FJ3200', 'Skeletal system'], ['FJ1464', 'Muscular system']] },
       ),
-      cue: 'Pinch the skin on your forearm, then bend your elbow. You just used three systems.',
+      cue: 'Pinch the skin on your forearm, then bend your elbow. You just used at least three systems.',
     },
     {
       title: 'Keep it under control', short: 'Control', only: control, highlight: [...brain, ...nerves], target: 'Nervous system', angle: 0,
@@ -75,7 +75,7 @@ export const bodySystems = lab('ug-body-systems', {
         { text: 'The cardiovascular system is the heart, blood and vessels. It carries oxygen and food to every part and picks up waste.', labels: [['FJ2428', 'Heart'], ['FJ1932', 'Artery']] },
         { text: 'The lymphatic system returns extra fluid to the blood and helps fight infection. The spleen, thymus and lymph nodes belong to it.', labels: [[spleen, 'Spleen'], [thymus[1], 'Thymus'], ['ZA:abd-lymph-inguinal-r', 'Lymph nodes']], highlight: [spleen, ...thymus, ...nodes] },
       ),
-      cue: 'Feel under your jaw for small, soft lumps. Those are lymph nodes. They can swell when you are sick.',
+      cue: 'Lymph nodes lie under your jaw. They are usually too small and soft to notice, but they can swell when you are sick.',
     },
     {
       title: 'Take in and get rid', short: 'Exchange', only: exchange, highlight: [trachea, ...lungs], target: 'Respiratory system', angle: 0,
@@ -310,7 +310,7 @@ export const cavities = lab('ug-cavities', {
     {
       title: 'Two layers that slide', short: 'Linings', only: [...spine, ...lungs, pericardium], highlight: lungs, target: 'Lungs in their pleura', angle: 0,
       ...spoken(
-        { text: 'A thin double lining wraps the lungs, heart and many belly organs. It is called a serous membrane.', labels: [[lungs[0], 'Right lung'], [pericardium, 'Pericardium']] },
+        { text: 'A thin double lining wraps the lungs, heart and many belly organs. It is called a serous membrane.', labels: [[lungs[0], 'Right lung'], [pericardium, 'Heart in its sac']] },
         { text: 'The visceral layer clings to the organ. The parietal layer lines the wall. They are one sheet, folded back on itself.', labels: [[lungs[0], 'Visceral pleura (on the lung)'], ['@0.135,1.33,0.03', 'Parietal pleura (chest wall)']] },
         { text: 'A little fluid between them lets the organ move without rubbing. If the pleura is inflamed, each breath can hurt.', labels: [[lungs[0], 'Visceral pleura (on the lung)'], ['@0.135,1.33,0.03', 'Parietal pleura (chest wall)']] },
       ),
@@ -384,7 +384,7 @@ export const bellyMap = lab('ug-belly-map', {
       title: 'Look in the lower two', short: 'Lower', only: [...spine, ...hips, ...colon, rectum, appendix, bladder], focusBounds: bellyBox, highlight: [appendix, 'FJ2566'], target: 'Start of the large intestine', angle: 0, sheets: cross,
       ...spoken(
         { text: 'The small intestine is hidden here. The right lower quadrant holds the start of the large intestine and the appendix.', labels: [['FJ2566', 'Ascending colon'], [appendix, 'Appendix']] },
-        { text: 'The left lower quadrant holds the last bends of the colon, called the sigmoid colon, on the way to the rectum.', labels: [['FJ2567', 'Sigmoid colon']], highlight: ['FJ2567'] },
+        { text: 'The left lower quadrant holds the last bends of the colon, called the sigmoid colon, on the way to the rectum.', labels: [['@0.055,0.937,0.042', 'Sigmoid colon']], highlight: ['FJ2567'] },
       ),
       cue: 'Find the front corner of your right hip bone. The appendix usually lies between it and your navel.',
     },

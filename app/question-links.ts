@@ -154,7 +154,7 @@ export const connections: Record<string, string> = {
   'ug-body-regions':
     'A report describes a bruise in the right femoral region and a cut in the left antebrachial region. Point to each on your own body.',
   'ug-planes':
-    'You could slice an apple with a stem in three directions. Which cut leaves two matching halves with half a stem each?',
+    'You cut one apple in half from the stem down, and another straight across. Which cut leaves two matching halves? Which plane of your own body does the same?',
   'ug-cavities':
     'A needle passes through the chest wall to drain fluid from around the lung. Which layer does it cross, and which layer must it not touch?',
   'ug-belly-map':

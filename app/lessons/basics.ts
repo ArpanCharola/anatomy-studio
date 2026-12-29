@@ -135,7 +135,7 @@ export const bodyDirections: Practical = {
       short: 'Turning',
       ...spoken(
         { text: 'Lifting a limb away from the body is abduction. The deltoid does it when you raise your arm to the side.', labels: [['FJ1467', 'Deltoid']] },
-        { text: 'Bringing it back is adduction. It helps to think of adding the arm back to the body.', labels: [['FJ1467', 'Deltoid']] },
+        { text: 'Bringing it back is adduction. It helps to think of adding the arm back to the body.', labels: [['FJ3368', 'Arm bone (humerus)']], highlight: bp(3368) },
         { text: 'A limb can also turn in place. Turning in toward the middle is medial rotation, and turning out is lateral rotation.', labels: [['FJ3368', 'Arm bone (humerus)']], highlight: bp(3368) },
       ),
       cue: 'Raise your own arm out to the side, then lower it. Next, bend your elbow and swing your hand across your belly. That turns the arm inward.',
