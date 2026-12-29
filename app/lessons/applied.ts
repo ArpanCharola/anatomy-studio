@@ -44,7 +44,7 @@ const cases: Case[] = [
         "ZA:cns-cord-posterior-horns",
         "Posterior horn of spinal cord",
         "Which gray projections receive incoming pain and temperature signals?",
-        "Primary sensory fibers enter dorsally and synapse in the posterior horn before second-order neurons cross.",
+        "Primary pain and temperature fibers enter dorsally and synapse in the posterior horn before second-order neurons cross.",
       ],
       [
         "ZA:cns-cauda-equina",

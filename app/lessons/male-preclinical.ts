@@ -1631,7 +1631,7 @@ export const backMusclesSpinalCord: Practical = {
   steps: [
     {
       title: 'Separate extrinsic back muscles by nerve supply',
-      text: 'Superficial extrinsic back muscles move the pectoral girdle and upper limb, so they receive CN XI or ventral rami of spinal nerves despite lying on the dorsum of the trunk. The highlighted right trapezius elevates, retracts and rotates the scapula under control of the highlighted spinal accessory nerve (CN XI). Deep to it, rhomboid major, rhomboid minor and levator scapulae receive the dorsal scapular nerve (C5); latissimus dorsi (omitted from this mesh set) receives the thoracodorsal nerve (C6-C8).',
+      text: 'Superficial extrinsic back muscles move the pectoral girdle and upper limb, so they receive CN XI or ventral rami of spinal nerves despite lying on the dorsum of the trunk. The highlighted right trapezius elevates, retracts and rotates the scapula under control of the highlighted spinal accessory nerve (CN XI). Deep to it, rhomboid major, rhomboid minor and levator scapulae receive the dorsal scapular nerve (C5); latissimus dorsi (not shown here) receives the thoracodorsal nerve (C6-C8).',
       cue: 'Trace the highlighted descending, transverse and ascending parts of trapezius from the occiput and spine to the scapula alongside CN XI.',
       clinical:
         'Injury to CN XI in the posterior cervical triangle (such as during lymph node biopsy or radical neck dissection) causes shoulder droop, weak shoulder shrug and inability to abduct the arm fully above 90 degrees.',
