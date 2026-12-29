@@ -2,7 +2,7 @@ import { fold } from './i18n/language';
 import { useCourseText } from './i18n/useCourseText';
 import { useLanguage } from './i18n/LanguageProvider';
 import './library.css';
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import type { Practical } from './practicals';
 import {
   Check,
@@ -70,7 +70,8 @@ export function Library({
   start: (s: Session, typed?: boolean) => void;
   practice: (s: Session, state: DrillState) => void;
   onClose: () => void;
-  onRestore?: (records: RecordsByLesson) => Promise<void>;
+  onRestore?: (records: RecordsByLesson, approved: RecordsByLesson | undefined,
+    signal: AbortSignal) => Promise<RecordsByLesson | null>;
   isTemporary: () => boolean;
   onQuizConflict: () => void;
   readProgress: () => Promise<RecordsByLesson>;
@@ -152,6 +153,22 @@ export function Library({
   const back = useRef<HTMLButtonElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const [review, setReview] = useState<{
+    parsed: RecordsByLesson; skipped: number; pending: RecordsByLesson;
+  } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const operation = useRef<AbortController | null>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const courseBar = useRef<HTMLDivElement>(null);
+  const returning = useRef(false);
+  useLayoutEffect(() => () => operation.current?.abort(), []);
+  useLayoutEffect(() => {
+    if (review) cancel.current?.focus();
+    else if (returning.current) {
+      courseBar.current?.querySelector<HTMLButtonElement>('.course-menu > .tool-trigger')?.focus({ preventScroll: true });
+    }
+    returning.current = !!review;
+  }, [review]);
   const completed = path.filter((u) => records[u.id]?.score != null);
   // A due review shows at either level, or switching would hide it.
   const due = everyLab.filter((u) => isDueForReview(records[u.id]));
@@ -271,12 +288,30 @@ export function Library({
     setBackupNote(message);
     window.setTimeout(() => setBackupNote((curr) => (curr === message ? '' : curr)), 3000);
   };
-  const exportProgress = async () => {
+  // A backup queued behind a replacement would contain the replacement itself.
+  const runOperation = async (action: (signal: AbortSignal) => Promise<void>) => {
+    if (operation.current) return;
+    const request = new AbortController();
+    operation.current = request;
+    setBusy(true);
+    setBackupNote('');
+    try {
+      await action(request.signal);
+    } finally {
+      if (operation.current === request) {
+        operation.current = null;
+        setBusy(false);
+      }
+    }
+  };
+  const exportProgress = () => runOperation(async signal => {
+    const records = await readProgress();
+    if (signal.aborted) return;
     const payload = {
       app: 'Anatomy-Studio',
       version: 1,
       exportedAt: new Date().toISOString(),
-      records: await readProgress(),
+      records,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -286,35 +321,79 @@ export function Library({
     link.click();
     URL.revokeObjectURL(url);
     showBackupNote(t('Backup downloaded'));
+  });
+  const dismissRestore = () => {
+    operation.current?.abort();
+    operation.current = null;
+    setBusy(false);
+    setReview(null);
+    setBackupNote('');
   };
-  const importProgress = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !onRestore) return;
-    if (file.size > 512 * 1024) {
-      showBackupNote(t('Backup file exceeds 512 KB'));
-      return;
-    }
+  const restore = (file?: File) => runOperation(async signal => {
+    if (!onRestore || (!file && !review)) return;
     try {
-      const raw = JSON.parse(await file.text());
-      const parsed = parseProgressBackup(raw);
-      if (!parsed) throw new Error('Invalid');
-      await onRestore(parsed);
+      let parsed = review?.parsed;
+      let skipped = review?.skipped ?? 0;
+      if (file) {
+        const raw = JSON.parse(await file.text());
+        parsed = parseProgressBackup(raw) ?? undefined;
+        if (!parsed) throw new Error('Invalid');
+        skipped = Object.keys(raw.records ?? raw).length - Object.keys(parsed).length;
+      }
+      if (!parsed || signal.aborted) return;
+      const pending = await onRestore(parsed, review?.pending, signal);
+      if (signal.aborted) return;
+      if (pending !== null) {
+        if (!review) setReview({ parsed, skipped, pending });
+        else {
+          setReview(null);
+          showBackupNote(t('Restore not confirmed. Keep the original file.') + ' ' + t('Start again'));
+        }
+        return;
+      }
+      setReview(null);
       if (isTemporary()) {
         showBackupNote(t('Restore not confirmed. Keep the original file.'));
         return;
       }
       const count = Object.keys(parsed).length;
-      const skipped = Object.keys(raw.records ?? raw).length - count;
       showBackupNote(t(count === 1 ? 'Restored 1 record' : 'Restored {n} records', { n: count })
         + (skipped ? ', ' + t('skipped {n}', { n: skipped }) : ''));
     } catch {
-      showBackupNote(t('Invalid backup file'));
+      if (!signal.aborted) {
+        setReview(null);
+        showBackupNote(t(review ? 'Restore not confirmed. Keep the original file.' : 'Invalid backup file'));
+      }
     }
+  });
+  const closeCourse = () => {
+    dismissRestore();
+    onClose();
   };
+  const importProgress = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 512 * 1024) return showBackupNote(t('Backup file exceeds 512 KB'));
+    void restore(file);
+  };
+  if (review) return (
+    <Modal label={t('Replace saved quiz results?')} kind="course-dialog restore-review" onClose={dismissRestore}>
+      <section>
+        <h2>{t('Replace saved quiz results?')}</h2>
+        <p id="restore-explanation">{t('This backup would change or remove quiz results saved on this device. You can download your current progress before replacing them.')}</p>
+        <div role="status">{backupNote}</div>
+        <footer>
+          <button className="primary" ref={cancel} aria-describedby="restore-explanation" onClick={dismissRestore}>{t('Cancel')}</button>
+          <button className="outline" disabled={busy} onClick={exportProgress}><Download /> {t('Back up progress')}</button>
+          <button className="outline" disabled={busy} onClick={e => { if (e.detail < 2) void restore(); }}>{t('Replace results')}</button>
+        </footer>
+      </section>
+    </Modal>
+  );
   return (
-    <Modal label={t('Gross anatomy course')} kind="course-dialog" onClose={onClose}>
-      <div className={`course-bar ${small ? 'detail-open' : ''}`}>
+    <Modal label={t('Gross anatomy course')} kind="course-dialog" onClose={closeCourse}>
+      <div ref={courseBar} data-notice={!!backupNote || undefined} className={`course-bar ${small ? 'detail-open' : ''}`}>
         <button className="back-to-course" ref={back} onClick={() => {
           setSmall(false);
           requestAnimationFrame(() => {
@@ -332,11 +411,11 @@ export function Library({
           {backupNote || (completed.length > 0 && t('{n} of {total} labs tested', { n: completed.length, total: path.length }))}
         </span>
         <ToolMenu className="course-menu" label={t('More options')} trigger={<Ellipsis aria-hidden="true" />}>
-          <button onClick={exportProgress} title={t('Download study progress as JSON')}>
+          <button disabled={busy} onClick={exportProgress} title={t('Download study progress as JSON')}>
             <Download /> {t('Back up progress')}
           </button>
           {onRestore && (
-            <button onClick={() => fileInput.current?.click()}
+            <button disabled={busy} onClick={() => fileInput.current?.click()}
               title={t('Restore matching labs from JSON and keep other local progress')}>
               <Upload /> {t('Restore')}
             </button>
@@ -348,7 +427,7 @@ export function Library({
         </ToolMenu>
         {/* The menu closes before the file picker answers, so the input stays outside it. */}
         <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={importProgress} />
-        <Close onClick={onClose} />
+        <Close onClick={closeCourse} />
       </div>
       {isTemporary() && <strong className="progress-warning" role="alert">{t('Progress may only last in this tab. Download a backup before leaving.')}</strong>}
       <div className={`curriculum ${small ? 'detail-open' : ''}`}>

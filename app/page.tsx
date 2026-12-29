@@ -1,3 +1,4 @@
+import { planRestore } from './progress-restore';
 import { leaveNames, takeNames } from './name-reload';
 import DetailShell from './DetailShell';
 import { DetailActions } from './DetailActions';
@@ -2691,7 +2692,16 @@ export default function Home() {
             level={locale === 'en' ? level : 'preclinical'}
             onTrack={setTrack}
             onLevel={chooseLevel}
-            onRestore={(parsed) => saveProgress((latest) => ({ ...latest, ...parsed }))}
+            onRestore={async (parsed, approved, signal) => {
+              let pending: RecordsByLesson | null = null;
+              await saveProgress(latest => {
+                if (signal.aborted) return latest;
+                const plan = planRestore(latest, parsed, approved);
+                pending = plan.pending;
+                return plan.next;
+              });
+              return pending;
+            }}
             onQuizConflict={quizConflict}
             readProgress={progressStore.forExport}
             isTemporary={progressStore.isTemporary}

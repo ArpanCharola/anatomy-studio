@@ -1,3 +1,4 @@
+import { planRestore, restoreProgress } from '../app/progress-restore.ts';
 import assert from 'node:assert/strict';
 import { chapterFor, chapters, chaptersFor, everyLab, labsFor, orderedLabs, parseProgressBackup, reviewIndex, resumePoint } from '../app/curriculum.ts';
 import { PRACTICALS } from '../app/practicals.ts';
@@ -98,6 +99,33 @@ for (const [old, kept] of [
     kept ? { [firstLab.id]: kept, ...current } : current,
     JSON.stringify(old),
   );
+// A quiz opened but never answered can export only lastStudy.
+const graded = { ...saved[firstLab.id], lastStudy: 10, lastTest: 9, nextReview: 30 };
+for (const value of [{ lastStudy: 2 }, { lastStudy: 2, total: count + 1, score: count + 1 }]) {
+  const parsed = parseProgressBackup({ [firstLab.id]: value });
+  assert.deepEqual(restoreProgress({ [firstLab.id]: graded }, parsed)[firstLab.id], graded);
+}
+assert.deepEqual(restoreProgress(saved, { [firstLab.id]: { lastStudy: 20 } })[firstLab.id],
+  { ...saved[firstLab.id], lastStudy: 20 });
+assert.deepEqual(restoreProgress(saved, { [firstLab.id]: { step: 0 } }), { [firstLab.id]: { step: 0 } });
+
+// Review the whole import before replacing a grade, even a zero. Cancel leaves both rows alone.
+const device = { [firstLab.id]: { ...graded, score: 0, misses: [0, 1, 2, 3, 4] } };
+const incoming = parseProgressBackup({ [firstLab.id]: { step: 0 }, ...current });
+const review = planRestore(device, incoming);
+assert.equal(review.next, device);
+assert.deepEqual(review.pending, device);
+assert.notEqual(review.pending[firstLab.id].misses, device[firstLab.id].misses);
+assert.deepEqual(planRestore(device, incoming, review.pending), { next: incoming, pending: null });
+
+// A reading-only difference is harmless at first, but a changed snapshot invalidates prior approval.
+const changed = { [firstLab.id]: { ...device[firstLab.id], lastStudy: 11 } };
+assert.equal(planRestore(device, changed).pending, null);
+const stale = planRestore(changed, incoming, review.pending);
+assert.equal(stale.next, changed);
+assert.deepEqual(stale.pending, changed);
+assert.deepEqual(planRestore({}, incoming, review.pending), { next: {}, pending: {} });
+
 const links = new Set();
 let sections = 0,
   reviews = 0,
