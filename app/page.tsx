@@ -55,6 +55,7 @@ import {
   type Offset,
 } from './dissection';
 import { registerAtlasTools } from './agent-tools';
+import { editBookmark } from './pin-store';
 import {
   type Atlas,
   type CameraCommand,
@@ -1377,14 +1378,11 @@ export default function Home() {
     setHidden((h) => Array.from(new Set([...h, ...chosen.elements])));
     clear();
   };
-  const bookmark = () => {
-    if (!chosen) return;
-    const list = pinned
-      ? pins[sex].filter((c) => c !== pinnedEntry?.saved)
-      : [chosen, ...pins[sex]];
-    const next = { ...pins, [sex]: list };
-    setPins(next);
-    writeLocal('pins', next);
+  const bookmark = async () => {
+    if (!chosen || !catalog) return;
+    const result = await editBookmark(catalog, sex, pins[sex], chosen, pinnedEntry?.saved);
+    if (result) setPins(result.pins);
+    if (!result?.ok) setNotice('Try again.');
   };
   const setLink = (next: Session | null, practice: DrillState | null = null, recall = false) => {
     const url = new URL(location.href);

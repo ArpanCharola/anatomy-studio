@@ -1,6 +1,7 @@
 // Exercise the study state machine without a browser or persistent profile.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { editBookmark } from '../app/pin-store.ts';
 import { UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
 import { PRACTICALS } from '../app/practicals.ts';
 import { assembleMaleJoints } from '../app/male-joints.ts';
@@ -403,6 +404,39 @@ try {
     assert.equal((await denied.forExport())[basic].step, 4);
     assert.equal(data.get(scoped), prior);
     data.delete(scoped);
+
+    // A second tab added bookmarks on both bodies after this tab opened.
+    const key = 'atlas.studio.pins';
+    const [target, kept, peer, extra, other] = ['A', 'B', 'C', 'D', 'E'].map(id => ({ id, name: id, elements: [id] }));
+    const atlas = { parts: [], concepts: [target, kept, peer, extra] };
+    const shown = [target, kept], female = [other];
+    const latest = { male: [peer, target, kept], female };
+    data.set(key, JSON.stringify(latest));
+    const remove = () => editBookmark(atlas, 'male', shown, target, target);
+    assert.equal(await remove(), undefined, 'Do not bypass a denied bookmark lock');
+    assert.equal(data.get(key), JSON.stringify(latest));
+    locks.request = async (name, _options, grant) => {
+      assert.equal(name, key);
+      return grant();
+    };
+    assert.deepEqual(await remove(), { ok: true, pins: { male: [peer, kept], female } }, 'Remove the original row after a peer adds one');
+    const confirmed = { male: [extra, peer, kept], female };
+    assert.deepEqual(await editBookmark(atlas, 'male', shown, extra), { ok: true, pins: confirmed }, 'Do not restore a deleted row');
+    assert.deepEqual(shown, [target, kept], 'Do not mutate the old view');
+    assert.equal(data.get(key), JSON.stringify(confirmed));
+
+    // One of two identical entries disappeared. The remaining one may belong to another action.
+    const duplicates = [peer, kept, { ...peer }];
+    const conflict = await editBookmark(atlas, 'male', duplicates, peer, peer);
+    assert.deepEqual(conflict, { ok: false, pins: confirmed }, 'Refresh ambiguous duplicates without removing one');
+    assert.equal(data.get(key), JSON.stringify(confirmed));
+    const storage = globalThis.localStorage;
+    for (const silent of [false, true]) {
+      mockStorage({ ...storage, setItem() { if (!silent) throw new Error('Storage full'); } });
+      assert.equal(await editBookmark(atlas, 'male', confirmed.male, target), undefined, 'Unconfirmed bookmark write');
+      assert.equal(data.get(key), JSON.stringify(confirmed));
+    }
+    mockStorage(storage);
   } finally {
     if (nav) Object.defineProperty(globalThis, 'navigator', nav);
     else delete globalThis.navigator;
