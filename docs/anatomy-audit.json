@@ -5,7 +5,7 @@
    "file": "atlas.json",
    "source": "BodyParts3D",
    "parts": 2469,
-   "triangles": 2691269,
+   "triangles": 2697437,
    "sourceTriangles": 6885850,
    "provenance": {
     "native": 1993,
@@ -16,7 +16,7 @@
    "provenanceTriangles": {
     "native": 1975620,
     "mirrored": 312648,
-    "registered": 330901,
+    "registered": 337069,
     "approximate": 72100
    },
    "systems": {

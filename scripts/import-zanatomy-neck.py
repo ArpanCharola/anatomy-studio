@@ -9,8 +9,10 @@ uv run scripts/import-zanatomy-neck.py /tmp/neck.npz
 The BodyParts3D common carotids and jugulars stop halfway up the neck, and its
 internal carotids start under the skull. Z-Anatomy has whole vessels. Each donor
 bone and cartilage of the neck is fitted to ours, and a smooth field carries
-those moves to the vessels. Their ends then meet ours, and small shifts clear
-the neighbors. Lengths in millimeters, x to his left, y up, z forward.
+those moves to the vessels. The donor gives the widths, the height of the fork
+and the way through the skull. In between, each vessel takes the smoothest
+course that joins our cut ends and clears its neighbors, and the cut ends of our
+own vessels bend with it. Lengths in millimeters, x to his left, y up, z forward.
 """
 
 import gzip
@@ -28,8 +30,10 @@ from scipy.spatial import cKDTree
 here = Path(__file__).parent
 geo = runpy.run_path(str(here / "build-male-geometry.py"))
 mesh, Grid, models, atlas = geo["mesh"], geo["Grid"], geo["models"], geo["atlas"]
+shoulder = runpy.run_path(str(here / "refit-male-shoulder.py"), run_name="shapes")
 source = np.load(sys.argv[1])
 FILE = "zanatomy-neck-male.bin"
+OWN_FILE = "male-neck-refits.bin"
 SIDES = 12
 bones = {
     "Mandible": 3289, "Occipital bone": 3309, "Sphenoid bone": 3394, "Hyoid bone": 2772,
@@ -99,147 +103,258 @@ def even(line, radius, step=1.0):
     return np.stack([np.interp(t, s, x) for x in line.T], 1), np.interp(t, s, radius)
 
 
-def end(key, top, depth=(1.0, 7.0)):
-    """Center, direction and radius of one of our vessels near its open end."""
-    m = mesh(key)
-    q = np.asarray(trimesh.sample.sample_surface(m, 40000, seed=0)[0])
-    y = q[:, 1].max() - q[:, 1] if top else q[:, 1] - q[:, 1].min()
-    cut = [q[(y > lo) & (y < lo + 1.5)] for lo in np.arange(*depth, 1.0)]
-    c = np.array([x.mean(0) for x in cut])
-    r = np.median([np.median(np.linalg.norm((x - x.mean(0))[:, [0, 2]], axis=1)) for x in cut])
-    return c, r
-
-
 def ease(x):
     x = np.clip(x, 0, 1)
     return x * x * (3 - 2 * x)
 
 
-def pull(line, target, reach, first=True):
-    """Bring one end of a line to a point and fade the shift along the line."""
-    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
-    s = s if first else s[-1] - s
-    return line + (1 - ease(s / reach))[:, None] * (target - line[0 if first else -1])
-
-
-def shifted(line, first, last):
-    """Move a line so both ends arrive, sharing the change along its length."""
-    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
-    w = (s / s[-1])[:, None]
-    return line + (1 - w) * (first - line[0]) + w * (last - line[-1])
-
-
 def at_height(line, y):
-    return np.array([np.interp(y, line[:, 1], line[:, k]) for k in range(3)])
+    return np.stack([np.interp(y, line[:, 1], line[:, k]) for k in range(3)], -1)
 
 
-FIRM = ("skeletal", "respiratory", "digestive")
+# Our own vessels, read from their original files, so every run starts equal.
+# file, positions, normals, indices, vertices, index count
+OURS = {
+    "FJ3483": ("body-14", 15680, 17144, 17876, 122, 492),
+    "FJ3564": ("body-14", 881696, 885896, 887996, 350, 2064),
+    "FJ1682M": ("body-5", 2391176, 2393852, 2395192, 223, 1266),
+    "FJ1682": ("body-5", 2382200, 2384840, 2386160, 220, 1254),
+    "FJ3485": ("body-14", 32672, 34520, 35444, 154, 816),
+    "FJ3585": ("body-14", 1128208, 1130044, 1130964, 153, 678),
+}
 
 
-def surroundings(lo, hi, systems):
-    """Signed distance to the parts of some systems, positive outside them."""
+class Own(shoulder["Part"]):
+    """One of our vessels with its middle line, one point per millimeter of height."""
+
+    def __init__(self, key):
+        shoulder["ORIGINAL"][key] = OURS[key]
+        super().__init__(key)
+        q = np.asarray(trimesh.sample.sample_surface(self.mesh(), 80000, seed=0)[0])
+        lo, hi = np.ceil(q[:, 1].min() + 1.5), np.floor(q[:, 1].max() - 1.5)
+        y = np.arange(lo, hi + 1)
+        c = []
+        for h in y:
+            near = q[abs(q[:, 1] - h) < 1.5]
+            c.append(near.mean(0) if len(near) else [np.nan] * 3)
+        c = np.array(c)
+        c[:, 1] = y
+        for k in (0, 2):
+            c[:, k] = nd.gaussian_filter1d(c[:, k], 2, mode="nearest")
+        self.line = c
+
+    def width(self, y, share=0.5):
+        """Radius across the vessel at one height, by quantile of its surface."""
+        q = np.asarray(trimesh.sample.sample_surface(self.mesh(), 80000, seed=0)[0])
+        q = q[abs(q[:, 1] - y) < 1.5]
+        t = at_height(self.line, y + 2) - at_height(self.line, y - 2)
+        t /= np.linalg.norm(t)
+        d = q - at_height(self.line, y)
+        return np.quantile(np.linalg.norm(d - (d @ t)[:, None] * t, axis=1), share)
+
+    def follow(self, new):
+        """Carry the vessel to a new middle line and keep its thickness."""
+        y = self.line[:, 1]
+        target = at_height(new, y)
+        gone = np.linalg.norm(target - self.line, axis=1)
+        a, b = shoulder["frames"](self.line), shoulder["frames"](target)
+        h = self.v[:, 1].clip(y[0], y[-1])
+
+        def on(table):
+            return np.stack([np.interp(h, y, x) for x in table.T], 1)
+
+        ta, tb = on(a), on(b)
+        ta /= np.linalg.norm(ta, axis=1)[:, None]
+        tb /= np.linalg.norm(tb, axis=1)[:, None]
+        v = on(target) + shoulder["turn"](ta, tb, self.v - on(self.line))
+        keep = np.interp(h, y, gone) < 0.02
+        self.v = np.where(keep[:, None], self.v, v)
+
+
+def around(lo, hi, wanted):
     grid = Grid(lo, hi, 0.5)
     for p in atlas["parts"]:
         x, y = np.array(p["bounds"]) * 1000
-        if p["system"] in systems and (x < hi).all() and (y > lo).all():
+        if wanted(p) and (x < hi).all() and (y > lo).all():
             grid.add(mesh(p["id"]))
+    return grid
+
+
+def beyond_muscle(lo, hi, side):
+    """Sternocleidomastoid and platysma with everything on their outer side, so
+    the way out of the muscle always leads inward."""
+    names = ("sternocleidomastoid", "platysma")
+    grid = around(lo, hi, lambda p: any(n in p["name"].lower() for n in names))
+    nx, ny, nz = grid.shape
+    x = grid.lo[0] + (np.arange(nx) + 0.5) * grid.step
+    z = grid.lo[2] + (np.arange(nz) + 0.5) * grid.step
+    X, Z = np.meshgrid(x, z, indexing="ij")
+    # Look outward from the spine side of the airway, one degree at a time.
+    R, A = np.hypot(X, Z + 12), np.degrees(np.arctan2(Z + 12, side * X))
+    a = np.round(A).astype(int) + 180
+    for j in range(ny):
+        hit = grid.blocked[:, j] > 0
+        first = np.full(362, np.inf)
+        np.minimum.at(first, a[hit], R[hit])
+        first = nd.minimum_filter1d(first, 3)
+        # Behind the muscle there is only fat and skin, so carry its depth on.
+        known = np.flatnonzero(np.isfinite(first))
+        if len(known):
+            first = np.interp(np.arange(362), known, first[known])
+        grid.blocked[:, j] = R >= first[a]
     return grid.finish(True)
 
 
-def through(line, stops, side):
-    """Bend a line toward a few points on the left side, given as height, x and z.
-    The change between them is smooth, and the ends stay."""
-    from scipy.interpolate import PchipInterpolator
-
-    stops = np.array(stops, float)
-    y = line[:, 1]
-    at = np.array([at_height(line, h) for h in stops[:, 0]])
-    want = np.c_[side * stops[:, 1], stops[:, 0], stops[:, 2]]
-    order = np.r_[y[0], stops[:, 0], y[-1]]
-    d = np.vstack([np.zeros(3), want - at, np.zeros(3)])
-    out = line.copy()
-    for k in (0, 2):
-        out[:, k] += PchipInterpolator(order, d[:, k])(y.clip(order[0], order[-1]))
-    return out
+def cloud(keys):
+    """Points on thin nerves and ducts that the vessels must clear."""
+    out = []
+    for file in ("thorax-fit.json", "male-thorax-nerves.json"):
+        book = json.loads((geo["root"] / "app" / file).read_text())
+        raw = geo["read_chunk"](models / Path(book["chunk"]["url"]).name)
+        for p in book["parts"]:
+            if p["id"] in keys:
+                v = np.frombuffer(raw, "<f4", p["vertexCount"] * 3, p["positions"])
+                out.append(v.reshape(-1, 3) * 1000.0)
+    return cKDTree(np.vstack(out))
 
 
-def settle(q, radii, fork, firm, rounds=400):
-    """Keep artery, branch and vein off bone, cartilage and airway and hold them
-    apart, with the smallest smooth shift from their course. The ends stay."""
-    base = [x.copy() for x in q]
-    u = [np.zeros_like(x) for x in q]
+def solve(lines, radii, grips, fork, side, fields, thin, rounds=2500):
+    """Smoothest courses that keep clear of the neighbors. Heights stay fixed.
+    Bending is solved implicitly, so a push spreads along the whole vessel."""
+    q = [x.copy() for x in lines]
+    stiff = []
+    for x, grip in zip(lines, grips):
+        n = len(x)
+        d = np.zeros((n - 2, n))
+        i = np.arange(n - 2)
+        d[i, i], d[i, i + 1], d[i, i + 2] = 1, -2, 1
+        stiff.append(np.linalg.inv(np.eye(n) + STIFF * d.T @ d + np.diag(grip)))
     for _ in range(rounds):
-        for i, line in enumerate(base):
-            v = u[i]
-            v[1:-1] += 0.5 * ((v[:-2] + v[2:]) / 2 - v[1:-1])
-            at = line + v
-            g = firm.gradient(at)
-            g[:, 1] = 0
-            g /= np.linalg.norm(g, axis=1)[:, None] + 1e-9
-            v += 0.4 * np.clip(radii[i] + 0.3 - firm.sample(at), 0, 1)[:, None] * g
-            for j in range(len(q)):
+        for i, line in enumerate(q):
+            force = np.zeros_like(line)
+            for f, (grid, weight, margin, most) in enumerate(fields):
+                if f == 2:  # Outer muscles, by vessel.
+                    weight, margin = MUSCLE[i]
+                g = grid.gradient(line)
+                g[:, 1] = 0
+                g /= np.linalg.norm(g, axis=1)[:, None] + 1e-9
+                force += weight * np.clip(radii[i] + margin - grid.sample(line), 0, most)[:, None] * g
+            d, k = thin.query(line)
+            away = line - thin.data[k]
+            away[:, 1] = 0
+            away /= np.linalg.norm(away, axis=1)[:, None] + 1e-9
+            force += 12.0 * np.clip(radii[i] + 0.9 - d, 0, 2)[:, None] * away
+            for j, other in enumerate(q):
                 if i == j:
                     continue
-                other = base[j] + u[j]
-                d, k = cKDTree(other).query(at)
-                need = radii[i] + radii[j][k] + 0.3 - d
-                if {i, j} == {0, 1}:
-                    # The two carotids leave one trunk, so they part gradually.
-                    need *= ease((np.linalg.norm(at - fork, axis=1) - 8) / 12) * (at[:, 1] > fork[1])
-                away = at - other[k]
+                d, k = cKDTree(other).query(line)
+                need = radii[i] + radii[j][k] + 0.4 - d
+                away = line - other[k]
                 away[:, 1] = 0
+                if {i, j} == {0, 1}:
+                    need *= ease((line[:, 1] - fork - 3) / 14)
+                elif 2 in (i, j) and i != j:
+                    # The vein keeps to the outer side of the artery in the neck.
+                    away[:, 0] += side * (2 if i == 2 else -2) * (1 - ease((line[:, 1] - 1505) / 20))
                 away /= np.linalg.norm(away, axis=1)[:, None] + 1e-9
-                v += 0.3 * np.clip(need, 0, 1)[:, None] * away
-            v[0] = v[-1] = 0
-    return [x + v for x, v in zip(base, u)]
+                force += 1.5 * np.clip(need, 0, 2)[:, None] * away
+            hold = grips[i][:, None] * lines[i]
+            for k in (0, 2):
+                line[:, k] = stiff[i] @ (line[:, k] + force[:, k] + hold[:, k])
+        start = at_height(q[0], q[1][0, 1])
+        shift = start - q[1][0]
+        q[1] += shift * (1 - ease(np.arange(len(q[1])) / 12))[:, None]
+    return q
 
 
 def neck(side):
     s, word = (1, "Left") if side == "l" else (-1, "Right")
-    lower = {"l": ("FJ3483", "FJ3485", "FJ1682M"), "r": ("FJ3564", "FJ3585", "FJ1682")}[side]
-    (ca, ra), (cj, rj) = end(lower[0], True, (2, 6)), end(lower[1], True, (2, 6))
-    ci, ri = end(lower[2], False, (1.5, 6))
+    keys = {"l": ("FJ3483", "FJ1682M", "FJ3485"), "r": ("FJ3564", "FJ1682", "FJ3585")}[side]
+    trunk, inner, stub = (Own(k) for k in keys)
     common, r1 = tube(word + " common carotid artery")
-    inner, r2 = tube("Internal carotid artery." + side)
+    donor_in, r2 = tube("Internal carotid artery." + side)
     outer, r3 = tube("External carotid artery." + side)
     vein, r4 = tube("Internal jugular vein." + side)
     vein, r4 = vein[::-1], r4[::-1]
-    # The common and internal carotid form one line from cut end to cut end.
-    fork = inner[0].copy()
-    low, high = common[:, 1] > ca[-1][1], inner[:, 1] < ci[-1][1]
-    line, size = np.vstack([common[low], inner[high][1:]]), np.r_[r1[low], r2[high][1:]]
-    line, size = even(shifted(line, ca[-1], ci[-1]), size)
-    top = int(np.argmax(vein[:, 1] > 1571))  # Mouth of the jugular foramen.
-    up = (vein[:, 1] > cj[-1][1]) & (np.arange(len(vein)) <= top)
-    vein = vein[up]
-    vein, r4 = even(vein + (1 - ease((vein[:, 1] - cj[-1][1]) / 45))[:, None] * (cj[-1] - vein[0]), r4[up])
-    # Artery behind the thyroid lobe, vein on its outer side.
-    # The artery passes the outer side of the thyroid lobe and in front of the
-    # phrenic nerve. The right lobe is larger and reaches higher.
-    course = {
-        "l": ([(1457, 26.5, 0.5), (1467, 31.7, 1), (1478, 32.5, -1), (1487, 30.5, -4), (1495, 28.8, -4.5), (1505, 31, 0.5)],
-              [(1463, 28.8, 14.5), (1474, 35, 5), (1486, 37.6, -9), (1497, 36.5, -10.5), (1505, 35, -9), (1516, 33.5, -10.5), (1530, 31.5, -13)]),
-        "r": ([(1457, 26.5, 0.5), (1467, 31.5, 1.5), (1480, 33.8, -2), (1494, 32, -5), (1505, 32.5, 0)],
-              [(1463, 28.3, 14.5), (1474, 35.5, 5), (1486, 39, -7.5), (1497, 38.5, -9.5), (1505, 37.5, -9.5), (1516, 35, -11), (1530, 32, -13)]),
-    }[side]  # fmt: skip
-    line, vein = through(line, course[0], s), through(vein, course[1], s)
-    fork = at_height(line, fork[1])
-    # Our internal carotid runs forward of the donor, close behind the jaw. The
-    # external carotid starts in front of it and passes to its outer side.
-    outer = outer + fork - outer[0]
-    outer = through(outer, [(1508, 27.8, 5), (1516, 29, 10), (1530, 30.5, 11), (1540, 33.5, 9), (1550, 35.5, 5.5),
-                            (outer[-1, 1] - 0.5, 36.5, 3)], s)
-    outer, r3 = even(outer[:-1], r3[:-1])
-    # Widths meet those of our cut ends.
-    t = np.linspace(0, len(line) - 1, len(line))
-    size = size + (ra - size[0]) * (1 - ease(t / 20)) + (ri - size[-1]) * (1 - ease((t[-1] - t) / 12))
-    r4 = r4 + (rj - r4[0]) * (1 - ease(np.arange(len(r4)) / 20))
-    q, radii = [line, outer, vein], [size, r3, r4]
-    lo = np.vstack(q).min(0) - 14
-    hi = np.vstack(q).max(0) + 14
-    q = settle(q, radii, fork, surroundings(lo, hi, FIRM))
-    split = int(np.argmin(np.linalg.norm(q[0] - at_height(q[0], fork[1]), axis=1)))
-    return q, radii, split
+    fork = donor_in[0, 1]
+
+    # First guess: our own middle lines, joined straight, as one vessel each.
+    def joined(*pieces):
+        pts = np.vstack(pieces)
+        y = np.arange(pts[0, 1], pts[-1, 1] + 1)
+        return at_height(pts, y)
+
+    artery = joined(trunk.line[trunk.line[:, 1] < 1435], [[s * 30, 1480, -2]], inner.line[(inner.line[:, 1] > 1530) & (inner.line[:, 1] < 1562)])
+    y = artery[:, 1]
+    own_low, own_high = trunk.line[-1, 1], inner.line[0, 1]
+    wide_low, wide_high = trunk.width(own_low - 3), inner.width(own_high + 3)
+    donor_r = np.interp(y, np.r_[common[:, 1], donor_in[1:, 1]], np.r_[r1, r2[1:]])
+    size = wide_low + (donor_r - wide_low) * ease((y - own_low) / 20)
+    size += (wide_high - size) * ease((y - own_high + 14) / 16)
+    turn = vein[:, 1] < 1550
+    course = joined(stub.line[stub.line[:, 1] < 1440], [[s * 36, 1485, -6]], vein[turn & (vein[:, 1] > 1532)])
+    yv = course[:, 1]
+    top = stub.line[-1, 1]
+    wide_vein = stub.width(top - 3)
+    size_v = np.interp(yv, vein[turn][:, 1], r4[turn])
+    size_v = wide_vein + (size_v - wide_vein) * ease((yv - top) / 25)
+    yo = np.arange(np.ceil(fork) - 4, np.floor(outer[-1, 1]) + 1)
+    branch = np.c_[s * np.interp(yo, [fork, 1530, 1564], [30, 31, 36.5]), yo, np.interp(yo, [fork, 1512, 1530, 1564], [-2, 7, 10, 3])]
+    size_o = np.interp(yo, outer[:, 1], r3) * (0.75 + 0.25 * ease((yo - fork + 4) / 6))
+
+    # Free in the neck, held toward our own course below and above.
+    def grip(h, low, high, firm=8.0):
+        return firm * np.maximum(1 - ease((h - low[0]) / (low[1] - low[0])), ease((h - high[0]) / (high[1] - high[0]))) ** 2
+
+    grips = [
+        grip(y, *LIMITS[side][0]),
+        0.02 * ease((yo - 1545) / 10),
+        grip(yv, *LIMITS[side][1]),
+    ]
+    q, radii = [artery, branch, course], [size, size_o, size_v]
+    lo, hi = np.vstack(q).min(0) - 16, np.vstack(q).max(0) + 16
+    fields = [
+        (around(lo, hi, lambda p: p["system"] in ("skeletal", "respiratory", "digestive")).finish(True), 3.0, 0.3, 2),
+        (around(lo, hi, lambda p: p["system"] == "endocrine").finish(True), 1.0, 0.0, 2),
+        (beyond_muscle(lo, hi, s), 0, 0, 3),
+        (around(lo, hi, lambda p: p["system"] == "muscular" and "platysma" not in p["name"] and "leidomastoid" not in p["name"]).finish(True), 0.05, -1.0, 2),
+    ]
+    thin = cloud({"FIT:thoracic-duct", *(f"FIT:{n}-{side}" for n in ("phrenic", "recurrent-laryngeal"))})
+    q = solve(q, radii, grips, fork, s, fields, thin)
+    # Above the neck the vein follows the donor through the jugular foramen. The
+    # last few millimeters reach our sigmoid sinus.
+    rest = vein[np.argmax(~turn):]
+    end = rest[-1] + (np.array(SINUS[side]) - rest[-1])
+    tail = np.vstack([rest, (rest[-1] + end) / 2, end])
+    tail_r = np.r_[np.maximum(r4[np.argmax(~turn):], 1.3), 1.5, 1.7]
+    q = [np.c_[nd.gaussian_filter1d(x[:, 0], 2, mode="nearest"), x[:, 1], nd.gaussian_filter1d(x[:, 2], 2, mode="nearest")] for x in q]
+    # Our own vessels keep their exact place below these heights.
+    for line, own, (low, _) in ((q[0], trunk, LIMITS[side][0]), (q[2], stub, LIMITS[side][1])):
+        w = ease((line[:, 1] - low[0]) / 8)[:, None]
+        w[line[:, 1] > low[0] + 8] = 1
+        line[:] = at_height(own.line, line[:, 1]) * (1 - w) + line * w
+    # The branch leaves the trunk along its own direction.
+    w = (1 - ease((q[1][:, 1] - fork + 4) / 14))[:, None]
+    q[1] = w * at_height(q[0], q[1][:, 1]) + (1 - w) * q[1]
+    for k in (0, 2):
+        q[1][:, k] = nd.gaussian_filter1d(q[1][:, k], 2, mode="nearest")
+    trunk.follow(q[0])
+    inner.follow(np.vstack([q[0], inner.line[inner.line[:, 1] > q[0][-1, 1]]]))
+    stub.follow(q[2])
+    seen = {n: g for n, g in zip(('bone', 'gland', 'outer', 'muscle'), (f[0] for f in fields))}
+    return dict(fields=seen, thin=thin, own=dict(zip(keys, (trunk, inner, stub))), lines=q, radii=radii, fork=fork,
+                caps=(own_low, own_high, top), tail=(tail, tail_r))
+
+
+STIFF = 3000  # Resistance to bending
+# Push out of the outer muscles and overlap allowed: carotid, external carotid, vein.
+MUSCLE = ((0.3, -2.5), (0.6, -1.5), (0.3, -3.0))
+# Heights over which our own vessels start and stop bending: artery, then vein.
+LIMITS = {
+    "l": (((1402, 1432), (1522, 1552)), ((1424, 1446), (1528, 1546))),
+    "r": (((1420, 1440), (1522, 1552)), ((1426, 1446), (1528, 1546))),
+}
+SINUS = {"l": (44.2, 1575.8, -36.0), "r": (-45.6, 1575.6, -35.9)}
 
 
 def publish(entries, joined):
@@ -295,23 +410,84 @@ def publish(entries, joined):
     print(FILE, len(data), "bytes,", len(packed), "gzipped,", sum(len(e[3].faces) for e in entries), "triangles")
 
 
+def ship_own(parts):
+    """Our own six vessels go to a file of their own, under their own license."""
+    path = models / "atlas.json"
+    book = json.loads(path.read_text())
+    url = "/models/" + OWN_FILE
+    index = next((i for i, c in enumerate(book["chunks"]) if c["url"] == url), len(book["chunks"]))
+    data = bytearray()
+
+    def append(array):
+        data.extend(bytes(-len(data) % 4))
+        data.extend(array.tobytes())
+        return len(data) - array.nbytes
+
+    for key, part in parts.items():
+        v, n, f, moved = part.pack(True)
+        p = next(p for p in book["parts"] if p["id"] == key)
+        p |= {"chunk": index, "positions": append(v), "normals": append(n), "indices": append(f)}
+        p["bounds"] = [v.min(0).astype(float).tolist(), v.max(0).astype(float).tolist()]
+        far = np.linalg.norm(part.v - part.start, axis=1)
+        old = trimesh.Trimesh(part.start, part.mesh().faces, process=False).volume
+        print(f"{p['name']}: {moved.sum()} of {len(moved)} points moved, up to {far.max():.1f} mm, volume x{part.mesh().volume / old:.3f}")
+    packed = gzip.compress(bytes(data), mtime=0)
+    (models / (OWN_FILE + ".gz")).write_bytes(packed)
+    chunk = {"url": url, "bytes": len(data), "gzip": url + ".gz", "gzipBytes": len(packed)}
+    book["chunks"][index : index + 1] = [chunk]
+    path.write_text(json.dumps(book, ensure_ascii=False, separators=(",", ":")))
+    print(OWN_FILE, len(data), "bytes,", len(packed), "gzipped")
+
+
+def sleeve(line, radius, y, wide, narrow, up):
+    """At a cut end the new tube is a hair wider and covers the old rim. Past
+    it, the tube narrows and ends inside our vessel."""
+    h = (line[:, 1] - y) * (1 if up else -1)  # Positive on the new side.
+    cover = 1 - ease((h - 1) / 14)
+    r = radius + (np.maximum(wide, radius) - radius) * cover
+    return np.where(h < -2, r + (narrow - r) * ease((-2 - h) / 5), r)
+
+
 if __name__ == "__main__":
-    entries, joined = [], {}
     mates = {"l": ("FJ3483", "FJ1682M", "FJ3485"), "r": ("FJ3564", "FJ1682", "FJ3585")}
+    done = {side: neck(side) for side in "lr"}
+    ship_own({k: p for n in done.values() for k, p in n["own"].items()})
+    entries, joined = [], {}
     for side, word in (("l", "Left"), ("r", "Right")):
-        (line, outer, vein), (size, r3, r4), split = neck(side)
+        n = done[side]
+        (artery, branch, vein), (size, r3, r4) = n["lines"], n["radii"]
+        low, high, top = n["caps"]
+        trunk, inner, stub = n["own"].values()
+        fork = n["fork"]
+        rim = {k: Own(k).width(h, 0.97) + 0.1 for k, h in zip(mates[side], (low - 1, high + 1, top - 1))}
+        size = sleeve(artery, size, low, rim[mates[side][0]], 0.75 * size[0], True)
+        size = sleeve(artery, size, high, rim[mates[side][1]], 0.7 * size[-1], False)
+        r4 = sleeve(vein, r4, top, rim[mates[side][2]], 0.75 * r4[0], True)
+        y = artery[:, 1]
+        # The two carotid pieces overlap at the fork, one inside the other.
+        lower, upper = (y >= low - 8) & (y <= fork + 5), (y >= fork - 5) & (y <= high + 8)
+        size_low = size[lower] * (1 - 0.35 * ease((y[lower] - fork - 1) / 4))
+        size_up = size[upper] * (1 - 0.35 * ease((fork - 1 - y[upper]) / 4))
+        tail, tail_r = n["tail"]
+        keep = vein[:, 1] >= top - 8
+        whole = np.vstack([vein[keep], tail[tail[:, 1] > vein[-1, 1] + 2]])
+        wide = np.r_[r4[keep], tail_r[tail[:, 1] > vein[-1, 1] + 2]]
         pieces = (
-            ("common-carotid", "common carotid artery", "arterial", line[: split + 2], size[: split + 2], mates[side][0]),
-            ("internal-carotid", "internal carotid artery", "arterial", line[split:], size[split:], mates[side][1]),
-            ("external-carotid", "external carotid artery", "arterial", outer, r3, None),
-            ("internal-jugular", "internal jugular vein", "venous", vein, r4, mates[side][2]),
+            ("common-carotid", "common carotid artery", "arterial", artery[lower], size_low, mates[side][0]),
+            ("internal-carotid", "internal carotid artery", "arterial", artery[upper], size_up, mates[side][1]),
+            ("external-carotid", "external carotid artery", "arterial", branch, r3, None),
+            ("internal-jugular", "internal jugular vein", "venous", whole, wide, mates[side][2]),
         )
         for slug, name, system, path, radius, mate in pieces:
             key = f"ZA:neck-{slug}-{side}"
-            path, radius = even(path, radius, 1.5)
-            entries.append((key, f"{word} {name}", system, geo["tube"](path, radius, SIDES)))
+            if system == "venous":  # Round off where the solved and donor courses meet.
+                path, radius = even(path, radius, 0.5)
+                smooth = np.stack([nd.gaussian_filter1d(x, 3, mode="nearest") for x in path.T], 1)
+                path = path + (smooth - path) * ease((path[:, 1] - path[0, 1] - 12) / 8)[:, None]
+            path, radius = even(path, radius, 1.2)
+            entries.append((key, f"{word} {name}", system, geo["tube"](path, radius, 14)))
             if mate:
                 joined[key] = mate
-            s = np.linalg.norm(np.diff(path, axis=0), axis=1).sum()
-            print(f"{word} {name}: {s:.0f} mm long, radius {radius[0]:.1f} to {radius[-1]:.1f}")
+            length = np.linalg.norm(np.diff(path, axis=0), axis=1).sum()
+            print(f"{word} {name}: {length:.0f} mm long, radius {radius.min():.1f} to {radius.max():.1f}")
     publish(entries, joined)
