@@ -316,7 +316,7 @@ export const terms: Record<string, string[]> = {
   'Bronchial artery': ['Artère bronchique'],
   'Bronchial branch of arch of aorta': ['Rameau bronchique de l’arc de l’aorte'],
   'Bronchus': ['Bronche'],
-  'Buccal mucosa': ['Muqueuse buccale'],
+  'Buccal mucosa': ['Muqueuse de la joue'],
   'C 1 segment of cervical spinal cord': ['Segment C1 de la moelle spinale cervicale', 'segment C1 de la moelle épinière cervicale'],
   'C 2 segment of cervical spinal cord': ['Segment C2 de la moelle spinale cervicale', 'segment C2 de la moelle épinière cervicale'],
   'C 3 segment of cervical spinal cord': ['Segment C3 de la moelle spinale cervicale', 'segment C3 de la moelle épinière cervicale'],
