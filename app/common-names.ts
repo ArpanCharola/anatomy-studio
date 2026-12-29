@@ -266,7 +266,7 @@ const everydayNames: Record<string, string> = {
   'glute max': 'gluteus maximus', 'glute med': 'gluteus medius',
   'pee tube': 'urethra', 'birth canal': 'vagina', balls: 'testis', nuts: 'testis',
   pinky: 'little finger', 'pinky finger': 'little finger', pinkie: 'little finger',
-  'pointer finger': 'index finger', pointer: 'index finger', 'pinky toe': 'little toe',
+  'pointer finger': 'index finger', pointer: 'index finger', forefinger: 'index finger', 'pinky toe': 'little toe',
   'great toe': 'big toe', hallux: 'big toe',
   'tear duct': 'nasolacrimal duct', 'tear ducts': 'nasolacrimal duct',
   'tear gland': 'lacrimal gland', 'tear glands': 'lacrimal gland',

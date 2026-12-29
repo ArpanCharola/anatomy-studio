@@ -90,6 +90,7 @@ const everydayQueries = [
   ['delts', 'Deltoid', null], ['traps', 'Trapezius', null], ['deltoid', 'Deltoid', null], ['trapezius', 'Trapezius', null],
   ['rotator cuff', 'Rotator cuff', null], ['peroneals', 'Fibularis longus', 'Left peroneus longus'], ['back', 'Vertebral column'], ['tailbone', null, 'Coccyx'],
   ['pinky', 'Left little finger', 'Left little finger phalanges'], ['thumbs', 'Left thumb', 'Left thumb phalanges'],
+  ['forefinger', 'Left index finger', 'Left index finger phalanges'], ['right forefinger', 'Right index finger', 'Right index finger phalanges'],
   ['right elbow', 'Right humerus'], ['left hand', 'Left hand', 'Left metacarpal 1'], ['forearm bones', 'Radius', 'Left radius'],
   ['ankle', 'Talus', 'Left talus'], ['big toe', 'Left big toe', 'Left great toe phalanges'], ['legs', 'Femur', 'Left femur'],
   ['bum', 'Gluteal muscles'], ['back of thigh', 'Hamstrings'], ['shin muscle', 'Tibialis anterior', 'Left tibialis anterior'],
