@@ -37,7 +37,7 @@ export function useLabelPractice(lesson: Practical | undefined, show: (task: Nam
     setPicked('');
   };
   const label = useMemo((): Label | undefined => task && {
-    id: task.ids[0],
+    id: task.at ?? task.ids[0],
     name: '',
     target: done,
     slot: done
@@ -50,7 +50,7 @@ export function useLabelPractice(lesson: Practical | undefined, show: (task: Nam
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [task, done, typing, picked, t]);
   return {
-    prompt: t(lesson?.id === 'ug-rotator-cuff' ? 'Name the muscle.' : 'Name the highlighted structure.'),
+    prompt: task?.prompt ? course(task.prompt) : t(lesson?.id === 'ug-rotator-cuff' ? 'Name the muscle.' : 'Name the highlighted structure.'),
     tasks,
     task,
     at,
@@ -65,7 +65,7 @@ export function useLabelPractice(lesson: Practical | undefined, show: (task: Nam
     type: (on: boolean) => { setTyping(on); setPicked(''); setMissed(false); },
     stop: () => { setAt(null); setTyping(false); },
     // A tap on the model places the picked name.
-    tap: (id: string) => { if (picked && task) (task.ids.includes(id) ? check(picked) : setMissed(true)); },
+    tap: (id: string) => { if (picked && task) (task.at || task.ids.includes(id) ? check(picked) : setMissed(true)); },
   };
 }
 
@@ -139,9 +139,12 @@ export function LabelPractice({ practice, title, ready, quiz, back, onLibrary, o
         ? last
           ? <button key="quiz" className="primary" onClick={quiz}>{t('Start the quiz')}</button>
           : <button key="next" className="primary caption-arrow" aria-label={t('Next')} onClick={() => practice.open((at ?? 0) + 1)}><ArrowRight /></button>
-        : <button key="type" className="name-mode" disabled={!ready} onClick={() => practice.type(!typing)}>
-            {typing ? <Tag aria-hidden="true" /> : <Keyboard aria-hidden="true" />}{typing ? t('Use the names') : t('Type it')}
-          </button>}
+        : <>
+            <button key="type" className="name-mode" disabled={!ready} onClick={() => practice.type(!typing)}>
+              {typing ? <Tag aria-hidden="true" /> : <Keyboard aria-hidden="true" />}{typing ? t('Use the names') : t('Type it')}
+            </button>
+            <button key="skip" className="name-mode" disabled={!ready} onClick={() => (last ? quiz() : practice.open((at ?? 0) + 1))}>{t('Skip')}</button>
+          </>}
     >
       <div className={`caption-text${missed && !done ? ' is-missed' : ''}`}>
         <span aria-live="polite">

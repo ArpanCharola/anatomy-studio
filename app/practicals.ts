@@ -74,7 +74,15 @@ export type PracticalQuestion = {
 };
 
 /** A name to place or type on the model. `step` is the lab step that shows it. */
-export type NameTask = { ids: string[]; name: string; aliases?: string[]; step: number; hint: string; fact: string };
+export type NameTask = {
+  ids: string[]; name: string; aliases?: string[]; step: number; hint: string; fact: string;
+  // A question about a plane or a direction, in place of a part's own name.
+  prompt?: string;
+  sheets?: Sheet[];
+  // An "@x,y,z" point for the name when it belongs to a sheet, not a part.
+  at?: string;
+  angle?: number;
+};
 
 export type Practical = {
   blockId?: string;

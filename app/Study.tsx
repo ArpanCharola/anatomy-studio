@@ -82,6 +82,7 @@ export function Study({
   pickDrill,
   transition,
   answer,
+  skip,
   onClose,
   onLibrary,
   maleOnly,
@@ -114,6 +115,7 @@ export function Study({
   pickDrill: (id: string) => void;
   transition: (s: Session, typed?: boolean) => void;
   answer: (index: number) => void;
+  skip: () => void;
   onClose: () => void;
   onLibrary: (target?: string) => void;
   maleOnly: boolean;
@@ -186,6 +188,7 @@ export function Study({
     [phase, attempts.length, lesson],
   );
   const missed = order.filter((_, i) => !attempts[i]?.ok);
+  const skipped = attempts.filter((a) => a.skipped).length;
 
   const partMap = useMemo(() => {
     const map = new Map<string, Part>();
@@ -472,7 +475,7 @@ export function Study({
         </LabCaption>
       );
     }
-    const marks = order.map((_, i): Mark => (attempts[i] ? (attempts[i].ok ? 'correct' : 'incorrect') : i === index ? 'now' : 'todo'));
+    const marks = order.map((_, i): Mark => (attempts[i] ? (attempts[i].ok ? 'correct' : attempts[i].skipped ? 'skipped' : 'incorrect') : i === index ? 'now' : 'todo'));
     if (isResult) return (
       <LabCaption
         {...shared}
@@ -488,7 +491,7 @@ export function Study({
         }
       >
         <h2 ref={questionHeading} tabIndex={-1}>{t('{n} of {total} correct', { n: count - missed.length, total: count })}</h2>
-        {missed.length > 0 && <p className="caption-hint">{t('Open a missed question to see why, then retry.')}</p>}
+        {missed.length > 0 && <p className="caption-hint">{skipped > 0 && t('{n} skipped', { n: skipped }) + '. '}{t('Open a missed question to see why, then retry.')}</p>}
         {missed.length > 0 ? (
           <div className="caption-choices">
             {missed.map((n) => (
@@ -512,9 +515,12 @@ export function Study({
             ? <button className="primary" disabled={!ready} onClick={goNext}>{t('See results')}</button>
             : <button className="primary caption-arrow" disabled={!ready} aria-label={t('Next')} onClick={goNext}><ArrowRight /></button>
         ) : (
-          <button key="show" className="outline" disabled={!ready} onClick={() => (confirm ? answer(-1) : setConfirm(true))}>
-            {confirm ? t('Show answer and count as missed') : t('Show answer')}
-          </button>
+          <>
+            {!confirm && <button key="skip" className="name-mode" disabled={!ready} onClick={skip}>{t('Skip')}</button>}
+            <button key="show" className="name-mode" disabled={!ready} onClick={() => (confirm ? answer(-1) : setConfirm(true))}>
+              {confirm ? t('Show answer and count as missed') : t('Show answer')}
+            </button>
+          </>
         )}
       >
         {response ? (
@@ -659,7 +665,7 @@ export function Study({
               <i
                 key={i}
                 className={
-                  isLearn ? (i <= index ? 'done' : '') : attempts[i] ? (attempts[i].ok ? 'correct' : 'incorrect') : index === i ? 'current' : ''
+                  isLearn ? (i <= index ? 'done' : '') : attempts[i] ? (attempts[i].ok ? 'correct' : attempts[i].skipped ? 'skipped' : 'incorrect') : index === i ? 'current' : ''
                 }
               />
             ),
@@ -877,7 +883,7 @@ export function Study({
           <>
             <p className="score-note">
               {missed.length
-                ? t('Open a missed question to see why, then retry.')
+                ? (skipped > 0 ? t('{n} skipped', { n: skipped }) + '. ' : '') + t('Open a missed question to see why, then retry.')
                 : run.retry
                   ? t('You answered every missed question correctly.')
                   : t('You answered every question correctly.')}
@@ -894,7 +900,7 @@ export function Study({
                   <ChevronDown />
                 </summary>
                 <strong>{questionText(lesson.questions[n])}</strong>
-                {!attempts[i].ok && <p>{attempts[i].option === -1 ? t('You asked for the answer.') : `${t('Your answer')} · ${submitted(attempts[i])}`}</p>}
+                {!attempts[i].ok && <p>{attempts[i].skipped ? t('Skipped') : attempts[i].option === -1 ? t('You asked for the answer.') : `${t('Your answer')} · ${submitted(attempts[i])}`}</p>}
                 <p>{explanationText(lesson.questions[n].explanation)}</p>
                 {(lesson.modules?.[n] ?? lesson).steps.length > 0 && (
                   <button
@@ -1074,9 +1080,12 @@ export function Study({
             <ArrowRight />
           </button>
         ) : (
-          <button className="outline show-answer" disabled={!ready} onClick={() => (confirm ? answer(-1) : setConfirm(true))}>
-            {confirm ? t('Show answer and count as missed') : t('Show answer')}
-          </button>
+          <div className="actions-row">
+            <button className="outline show-answer" disabled={!ready} onClick={() => (confirm ? answer(-1) : setConfirm(true))}>
+              {confirm ? t('Show answer and count as missed') : t('Show answer')}
+            </button>
+            {!confirm && <button className="outline" disabled={!ready} onClick={skip}>{t('Skip')}</button>}
+          </div>
         )}
       </footer>
     </aside>

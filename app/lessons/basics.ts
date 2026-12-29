@@ -61,10 +61,11 @@ export const bodyDirections: Practical = {
     { ids: bp(3368), name: 'Humerus', facts: [['Joints', 'Its head fits the shoulder socket. Its distal end meets both forearm bones.']] },
   ],
   names: [
-    { ids: bp(3368), name: 'Humerus', aliases: ['Right humerus', 'Upper arm bone'], step: 3, hint: 'Look proximal to the elbow for the single bone of the arm.', fact: 'The humerus meets the radius and ulna at the elbow.' },
-    { ids: bp(3349), name: 'Radius', aliases: ['Right radius'], step: 3, hint: 'Follow the thumb side of the forearm toward the elbow.', fact: 'In anatomical position the radius lies lateral to the ulna.' },
-    { ids: bp(3391), name: 'Ulna', aliases: ['Right ulna'], step: 3, hint: 'Follow the little finger side of the forearm toward the elbow.', fact: 'The proximal end of the ulna forms the point of the elbow.' },
-    { ids: deltoid, name: 'Deltoid', aliases: ['Right deltoid'], step: 6, hint: 'Look for the muscle that caps the shoulder.', fact: 'The middle fibers of the deltoid raise the arm away from the trunk.' },
+    { ids: spine, name: 'Sagittal plane', aliases: ['Sagittal', 'Midsagittal plane', 'Midsagittal', 'Median plane'], step: 4, prompt: 'Which plane is this?', at: '@0,1.5,0.16', sheets: [[[0, 0.8, -0.16], [0, 1.76, 0.16]]], angle: 35, hint: 'This sheet runs from front to back. What does it separate?', fact: 'A sagittal plane separates right from left.' },
+    { ids: spine, name: 'Coronal plane', aliases: ['Coronal', 'Frontal plane', 'Frontal'], step: 4, prompt: 'Which plane is this?', at: '@0.2,1.5,-0.005', sheets: [[[-0.2, 0.8, -0.005], [0.2, 1.76, -0.005]]], angle: 22, hint: 'This sheet runs from side to side. What does it separate?', fact: 'A coronal plane separates front from back.' },
+    { ids: spine, name: 'Transverse plane', aliases: ['Transverse', 'Horizontal plane', 'Axial plane', 'Axial'], step: 4, prompt: 'Which plane is this?', at: '@0.2,1.2,0.16', sheets: [[[-0.2, 1.2, -0.16], [0.2, 1.2, 0.16]]], angle: 25, hint: 'This sheet goes straight across. What does it separate?', fact: 'A transverse plane separates upper from lower.' },
+    { ids: bp(3349), name: 'Lateral', step: 3, prompt: 'Compared with the ulna, where is the radius?', hint: 'The radius is on the thumb side, farther from the middle of the body.', fact: 'The radius is lateral to the ulna. The ulna is medial.' },
+    { ids: bp(3368), name: 'Proximal', step: 3, prompt: 'Compared with the hand, where is the humerus?', hint: 'The humerus is closer to the trunk.', fact: 'The humerus is proximal to the hand. The hand is distal.' },
   ],
   steps: [
     {
@@ -179,7 +180,8 @@ export const bodyDirections: Practical = {
       correctIndex: 1,
       answer: 'Sagittal',
       explanation: 'It is sagittal. That cut runs from front to back and separates right from left.',
-      angle: 80,
+      sheets: [[[0, 1.02, -0.16], [0, 1.78, 0.16]]],
+      angle: 50,
     },
     {
       prompt: 'You lift one arm straight out to the side. What is that movement called?',

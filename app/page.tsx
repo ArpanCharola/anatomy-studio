@@ -613,7 +613,10 @@ export default function Home() {
   };
   // Practice keeps the reading cursor in place, even when the target uses another step.
   function learningScene(active: Session, reset: number, task?: NameTask): SceneState {
-    if (task) return { ...lessonScene({ ...active, index: task.step - 1 }, reset), selected: task.ids };
+    if (task) {
+      const base = lessonScene({ ...active, index: task.step - 1 }, reset);
+      return { ...base, selected: task.at ? [] : task.ids, sheets: task.sheets, angle: task.angle ?? base.angle };
+    }
     const base = lessonScene(active, reset);
     const caption = active.lesson.steps[active.index].beats?.[beat];
     return caption ? { ...base, selected: caption.highlight ?? base.selected, angle: caption.angle ?? base.angle, sheets: caption.sheets ?? base.sheets } : base;
@@ -1632,6 +1635,13 @@ export default function Home() {
       setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
     });
   };
+  // A skipped question stays unanswered. It earns nothing and comes back for review.
+  const skipQuestion = () => {
+    if (!run || !ready || !valid || run.phase !== 'quiz' || run.attempts[run.index]) return;
+    const attempts = [...run.attempts, { ok: false, label: 'Skipped', option: -1, skipped: true }];
+    const last = run.index === run.order.length - 1;
+    transition({ ...run, attempts, phase: last ? 'results' : 'quiz', index: last ? run.index : run.index + 1 });
+  };
   const gradeRecall = (typed: string) => {
     if (!run || !ready || !valid || run.phase !== 'quiz' || run.attempts[run.index]) return;
     const trimmed = typed.trim();
@@ -2414,6 +2424,7 @@ export default function Home() {
             pickDrill={selectPart}
             transition={(next, typed) => transition(next, true, null, typed)}
             answer={grade}
+            skip={skipQuestion}
             ready={ready && valid}
             onClose={leaveStudy}
             maleOnly={maleOnly}
@@ -2508,7 +2519,8 @@ export default function Home() {
         </Suspense>
       )}
       <div className="stage-bottom" ref={dock}>
-        {wipOpen && !run && !overlay && (
+        {/* A first visit starts with one line, how to move the body. This notice follows it. */}
+        {wipOpen && !run && !overlay && !hints && (
           <div className="explore-hint wip-notice float" role="note">
             <span className="wip-dot" aria-hidden="true" />
             <span>

@@ -32,10 +32,11 @@ import {
 // Every tile must identify exactly one target, including through typed-answer synonyms.
 for (const lab of UNDERGRADUATE) {
   assert(lab.steps.every((step) => step.beats?.length), lab.id + ' missing captions');
-  assert.equal(lab.names?.length, 4, lab.id + ' practice bank');
+  assert([4, 5].includes(lab.names?.length), lab.id + ' practice bank');
   const targets = new Set();
   for (const task of lab.names) {
-    for (const id of task.ids) {
+    // Planes share the same bones, so the sheet's own point identifies them.
+    for (const id of task.at ? [task.at] : task.ids) {
       assert(!targets.has(id), lab.id + ' duplicate practice target ' + id);
       targets.add(id);
     }

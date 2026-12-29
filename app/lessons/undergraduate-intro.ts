@@ -199,10 +199,10 @@ export const planes = lab('ug-planes', {
     { ids: [kidneys[0]], name: 'Right kidney', facts: [['Position', 'Usually a little lower than the left.']] },
   ],
   names: [
-    { ids: ['FJ2428'], name: 'Heart', step: 4, hint: 'Find the pump that sits mostly left of the midline.', fact: 'The heart is not symmetrical, inside or out.' },
-    { ids: liver, name: 'Liver', step: 4, hint: 'Find the largest organ of the belly, mostly on the patient’s right.', fact: 'The liver has no matching partner on the left.' },
-    { ids: [spleen], name: 'Spleen', step: 4, hint: 'Find the organ on the far left, behind the stomach.', fact: 'The spleen has no matching partner on the right.' },
-    { ids: [kidneys[1]], name: 'Left kidney', aliases: ['Kidney'], step: 4, hint: 'Find the bean-shaped organ behind the stomach on the left.', fact: 'The kidneys are a pair, though not at quite the same height.' },
+    { ids: spine, name: 'Midsagittal plane', aliases: ['Midsagittal', 'Median plane', 'Median'], step: 1, prompt: 'Which plane is this?', at: '@0,1.5,0.18', sheets: [midline], hint: 'It passes exactly through the middle and leaves matching halves.', fact: 'The midsagittal, or median, plane leaves two matching halves.' },
+    { ids: spine, name: 'Parasagittal plane', aliases: ['Parasagittal'], step: 1, prompt: 'Which plane is this?', at: '@-0.09,1.5,0.18', sheets: [[[-0.09, 0, -0.18], [-0.09, 1.76, 0.18]]], hint: 'It separates right from left, but it lies to one side of the middle.', fact: 'A parasagittal plane lies beside the middle, so its two parts do not match.' },
+    { ids: spine, name: 'Coronal plane', aliases: ['Coronal', 'Frontal plane', 'Frontal'], step: 2, prompt: 'Which plane is this?', at: '@0.3,1.5,-0.01', sheets: [coronal], hint: 'It runs from side to side, like a hair band.', fact: 'A coronal plane separates front from back.' },
+    { ids: spine, name: 'Transverse plane', aliases: ['Transverse', 'Horizontal plane', 'Axial plane', 'Axial'], step: 3, prompt: 'Which plane is this?', at: '@0.3,1.15,0.15', sheets: [transverse], hint: 'It goes straight across, like a belt.', fact: 'A transverse plane separates upper from lower. CT scans often use it.' },
   ],
   steps: [
     {
@@ -249,11 +249,11 @@ export const planes = lab('ug-planes', {
     },
   ],
   questions: [
-    choose('A cut separates the body into two mirror-image halves. Which plane is it?', ['Transverse', 'Coronal', 'Midsagittal', 'Parasagittal'], 2, 'Only the midsagittal plane passes exactly through the middle and leaves matching halves.', { only: planeBody, angle: 30 }),
+    choose('A cut separates the body into two mirror-image halves. Which plane is it?', ['Transverse', 'Coronal', 'Midsagittal', 'Parasagittal'], 2, 'Only the midsagittal plane passes exactly through the middle and leaves matching halves.', { only: planeBody, angle: 30, sheets: [midline] }),
     choose('What does this sheet separate?', ['Front from back', 'Upper from lower', 'Right from left', 'Inside from outside'], 0, 'The sheet runs from side to side. It is a coronal plane, so it separates front from back.', { only: planeBody, angle: 60, sheets: [coronal] }),
     tap('Select the large organ that lies mostly on the patient’s right.', liver, 'Liver', 'The liver fills the upper right of the belly. It has no partner on the left.', { only: [...trunkOrgans, ...spine], focus: [...liver, stomach, spleen] }),
     tap('Select the organ on the far left that has no partner on the right.', [spleen], 'Spleen', 'The spleen sits under the left ribs. The kidneys and lungs come in pairs, but the spleen does not.', { only: [...lungs, spleen, ...kidneys, ...spine], focus: [spleen, ...kidneys], angle: 130 }),
-    choose('In one CT slice, a blood vessel looks like a small circle. What does that tell you?', ['The vessel is a ball', 'The vessel is blocked', 'The slice missed the vessel', 'The slice cut across the vessel'], 3, 'A tube cut straight across looks round. Cut along its length, it would look like a stripe.', { only: [...aorta, ...spine, ...kidneys], angle: 35 }),
+    choose('In one CT slice, a blood vessel looks like a small circle. What does that tell you?', ['The vessel is a ball', 'The vessel is blocked', 'The slice missed the vessel', 'The slice cut across the vessel'], 3, 'A tube cut straight across looks round. Cut along its length, it would look like a stripe.', { only: [...aorta, ...spine, ...kidneys], angle: 35, sheets: [[[-0.14, 1.12, -0.12], [0.14, 1.12, 0.12]]] }),
   ],
   sources: [openstax('Anatomical terminology', '1-6-anatomical-terminology'), openstax('Medical imaging', '1-7-medical-imaging')],
 });

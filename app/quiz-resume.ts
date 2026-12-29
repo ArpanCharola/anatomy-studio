@@ -144,10 +144,11 @@ export function readQuiz(lesson: LessonSet, now = Date.now()): UnfinishedQuiz | 
   for (const [i, a] of attempts.entries()) {
     if (!object(a) || typeof a.ok !== 'boolean' || typeof a.label !== 'string' || a.label.length > 500) return null;
     if (a.typed !== undefined && typeof a.typed !== 'boolean') return null;
+    if (a.skipped !== undefined && (a.skipped !== true || a.ok || a.option !== -1)) return null;
     const choices = lesson.questions[order[i]].options?.length ?? 0;
     if (a.typed && (a.option !== undefined || choices)) return null;
     if (a.option !== undefined && a.option !== -1 && !whole(a.option, choices - 1)) return null;
-    answers.push({ ok: a.ok, label: a.label, option: a.option as number | undefined, ...(a.typed === true ? { typed: true } : {}) });
+    answers.push({ ok: a.ok, label: a.label, option: a.option as number | undefined, ...(a.typed === true ? { typed: true } : {}), ...(a.skipped === true ? { skipped: true } : {}) });
   }
   return {
     at: v.at as number,

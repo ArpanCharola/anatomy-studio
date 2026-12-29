@@ -12,7 +12,7 @@ export const captioned = (lesson?: LessonSet) => !!lesson?.steps.length && lesso
 
 /** One stretch of the lab. `filled` runs from 0 to 1. */
 export type Stretch = { name: string; filled: number; now: boolean; go: () => void; peek: (on: boolean) => void };
-export type Mark = 'now' | 'todo' | 'correct' | 'incorrect';
+export type Mark = 'now' | 'todo' | 'correct' | 'incorrect' | 'skipped';
 
 function reserveHeight(bar: HTMLElement, studio: HTMLElement) {
   const height = bar.offsetHeight + 'px';
@@ -60,14 +60,14 @@ export function LabCaption({ label, title, path, marks, place, note, more, back,
   useLayoutEffect(() => {
     const bar = shelf.current;
     const studio = bar?.closest<HTMLElement>('.studio');
-    if ((!reading && !practice) || !bar || !studio) return;
+    if (!bar || !studio) return;
     // React content changes are measured before paint, including the initial frame.
     reserveHeight(bar, studio);
   });
   useLayoutEffect(() => {
     const bar = shelf.current;
     const studio = bar?.closest<HTMLElement>('.studio');
-    if ((!reading && !practice) || !bar || !studio) return;
+    if (!bar || !studio) return;
     // Font and viewport changes can resize the shelf outside a React commit.
     // Never resize the observed aperture inside the browser's observer delivery.
     let frame = 0;
@@ -81,7 +81,7 @@ export function LabCaption({ label, title, path, marks, place, note, more, back,
       observer.disconnect();
       studio.style.removeProperty('--reading-height');
     };
-  }, [reading, practice]);
+  }, []);
   const facts = note?.facts.map(([term, value]) => (
     <div key={term}><dt>{course(term)}</dt><dd>{course(value)}</dd></div>
   ));
@@ -115,7 +115,7 @@ export function LabCaption({ label, title, path, marks, place, note, more, back,
           <dl>{facts}</dl>
         </div>
       )}
-      <aside ref={shelf} tabIndex={-1} data-reading={reading || undefined} data-practice={practice || undefined} className="lab-caption float" aria-label={label} dir="ltr" lang={locale}>
+      <aside ref={shelf} tabIndex={-1} data-reading={reading || undefined} data-practice={practice || undefined} data-quiz={(!reading && !practice) || undefined} className="lab-caption float" aria-label={label} dir="ltr" lang={locale}>
         {back}
         <div className="caption-body">
           {children}

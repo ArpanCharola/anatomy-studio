@@ -36,6 +36,8 @@ export function layoutLessonLabels(
   offsets?: ReadonlyMap<string, Point>,
 ): Position[] {
   if (!items.length) return [];
+  // A wide canvas has room to hold the names clear of the body.
+  const reach = bounds.right - bounds.left > 760 ? 40 : 22;
   const mid = items.reduce((sum, p) => sum + p.x, 0) / items.length;
   const boxes = [...obstacles];
   const placed: Position[] = [];
@@ -54,7 +56,7 @@ export function layoutLessonLabels(
       const right = left + w, bottom = top + h;
       const box = { left, top, right, bottom };
       const dx = Math.max(0, left - x, x - right), dy = Math.max(0, top - y, y - bottom);
-      let cost = bias + Math.abs(Math.hypot(dx, dy) - 22) + Math.abs(t - top) + Math.abs(l - left);
+      let cost = bias + Math.abs(Math.hypot(dx, dy) - reach) + Math.abs(t - top) + Math.abs(l - left);
       // Keep the previous attachment through small changes of preferred side.
       // A collision still outweighs the cost of changing sides.
       if (previous) cost += Math.min(72, Math.hypot(left - x - previous.x, top - y - previous.y));
@@ -104,9 +106,9 @@ export function layoutLessonLabels(
     }
     for (const sign of [-1, 1]) {
       for (const shift of [0, -1, 1, -2, 2]) {
-        tryBox(x + (sign < 0 ? -w - 22 : 22), y - h / 2 + shift * (h + 8),
+        tryBox(x + (sign < 0 ? -w - reach : reach), y - h / 2 + shift * (h + 8),
           Math.abs(shift) * 8 + (sign * (x - mid) < 0 ? 28 : 0));
-        tryBox(x - w / 2 + shift * w / 3, y + (sign < 0 ? -h - 22 : 22), 18 + Math.abs(shift) * 4);
+        tryBox(x - w / 2 + shift * w / 3, y + (sign < 0 ? -h - reach : reach), 18 + Math.abs(shift) * 4);
       }
     }
     // Slide around a toolbar or a preceding label instead of switching sides.
@@ -114,14 +116,14 @@ export function layoutLessonLabels(
       for (const l of [b.left - w - 7, b.right + 7]) {
         const offset = Math.abs(l + w / 2 - x);
         if (offset < w / 2) {
-          tryBox(l, y - h - 22, 18 + offset / 10);
-          tryBox(l, y + 22, 19 + offset / 10);
+          tryBox(l, y - h - reach, 18 + offset / 10);
+          tryBox(l, y + reach, 19 + offset / 10);
         }
       }
       for (const t of [b.top - h - 7, b.bottom + 7]) {
         const offset = Math.abs(t + h / 2 - y);
-        tryBox(x - w - 22, t, 28 + offset);
-        tryBox(x + 22, t, 28 + offset);
+        tryBox(x - w - reach, t, 28 + offset);
+        tryBox(x + reach, t, 28 + offset);
       }
     }
     boxes.push(best);

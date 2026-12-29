@@ -204,9 +204,12 @@ export function LandmarkPractice({
             )}
           </>
         ) : (
-          <button className="outline" disabled={!ready} onClick={() => change({ ...state, result: 'shown' })}>
-            {t('Show answer')}
-          </button>
+          <div className="actions-row">
+            <button className="outline show-answer" disabled={!ready} onClick={() => change({ ...state, result: 'shown' })}>
+              {t('Show answer')}
+            </button>
+            <button className="outline" disabled={!ready} onClick={() => change(next ? { item: next } : null)}>{t('Skip')}</button>
+          </div>
         )}
       </footer>
     </aside>

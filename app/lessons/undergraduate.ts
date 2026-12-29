@@ -131,6 +131,8 @@ export const UNDERGRADUATE: Practical[] = [
       },
       {
         prompt: 'You make a flat, horizontal cut through the sternal angle. About which level of the spine do you reach at the back?',
+        sheets: [[[-0.14, 1.362, -0.12], [0.14, 1.362, 0.12]]],
+        angle: 50,
         explanation: 'The sternal angle lines up with the disc between T4 and T5. That imaginary line separates the upper mediastinum from the lower.',
       },
       {
