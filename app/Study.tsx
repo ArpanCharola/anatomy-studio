@@ -29,7 +29,7 @@ import { displayName } from './discovery';
 import { medicalCard } from './medical-notes';
 import type { Practical, PartNote } from './practicals';
 import { captioned, LabCaption, type Mark, type Stretch } from './LabCaption';
-import { chapterFor, labNumber, labsFor, levelOf, ordinal, reviewIndex } from './curriculum';
+import { chapterFor, labsFor, levelOf, reviewIndex } from './curriculum';
 import { Close } from './controls';
 import { readQuiz } from './quiz-resume';
 import { buildInaccuracyUrl } from './report-issue';
@@ -718,7 +718,7 @@ export function Study({
                 ? isResult
                   ? course(lessonTitle(lesson))
                   : course(referenced.region)
-                : !lesson.steps.length ? course(lessonTitle(lesson)) : t('Lab') + ' ' + labNumber(lesson.id) + ' · ' + course(lesson.title)}
+                : course(lesson.steps.length ? lesson.title : lessonTitle(lesson))}
             </span>
           </div>
           {earlier && (
@@ -868,7 +868,7 @@ export function Study({
                 {block && (
                   <button className="lab-context" onClick={() => onLibrary(block.id)}>
                     <BookOpen />
-                    {t('Read block')} {ordinal(block.index)} · {course(block.title)}
+                    {t('Read block')}: {course(block.title)}
                     <ChevronRight />
                   </button>
                 )}

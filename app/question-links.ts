@@ -26,6 +26,7 @@ export const reviewMap: Record<string, number[]> = {
   lymph: [3, 1, 5, 4, 3],
   breathing: [2, 1, 3, 4, 2],
   mouth: [2, 1, 3, 4, 5],
+  forearm: [4, 1, 5, 3, 4],
   'lower-leg': [1, 4, 2, 5, 5],
   'belly-wall': [1, 4, 3, 2, 5],
   'head-nerves': [2, 4, 3, 5, 5],
@@ -177,6 +178,8 @@ export const connections: Record<string, string> = {
     'Someone with weak belly muscles breathes well at rest but cannot cough hard. Which part of breathing depends on those muscles?',
   'ug-mouth':
     'After a stroke, someone coughs every time they drink. Which parts of a swallow might be failing, and where is the water going?',
+  'ug-forearm':
+    'A nerve injury leaves someone with a hand that hangs down at the wrist. Which side of the forearm has lost its nerve, and why is the grip weak too?',
   'ug-arm-network':
     'Two people have a weak arm after an accident. One cannot lift the arm but has a firm grip. The other lifts it well but drops things. Where in the network would you look in each?',
   'ug-axillary-injury':

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chapterFor, chapters, chaptersFor, everyLab, labNumber, labsFor, orderedLabs, parseProgressBackup, reviewIndex, resumePoint } from '../app/curriculum.ts';
+import { chapterFor, chapters, chaptersFor, everyLab, labsFor, orderedLabs, parseProgressBackup, reviewIndex, resumePoint } from '../app/curriculum.ts';
 import { PRACTICALS } from '../app/practicals.ts';
 import { HOME, sharedLab, UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
 import { UNDERGRADUATE_READINGS } from '../app/lessons/undergraduate-readings.ts';
@@ -31,7 +31,6 @@ for (const block of beginner) {
   }
 }
 assert.equal(everyLab.length, allIds.length + route.length);
-for (const labs of [route, orderedLabs]) labs.forEach((l, i) => assert.equal(Number(labNumber(l.id)), i + 1));
 // Rewording must not change what a lab shows or which answer is right.
 const limbs = new Set(['scapular-winging', 'axillary-injury', 'arm-pulses', 'wrist-hand', 'thigh-compartments', 'foot-drop'].map((id) => 'ug-' + id));
 assert.equal(route.filter((l) => limbs.has(l.id)).length, limbs.size);

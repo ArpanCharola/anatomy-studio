@@ -3,7 +3,7 @@
 // previews need a page they can read. Run by npm run build.
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { chaptersFor, labNumber } from '../app/curriculum.ts';
+import { chaptersFor } from '../app/curriculum.ts';
 import { connections } from '../app/question-links.ts';
 
 const dist = new URL('../dist/', import.meta.url), site = 'https://anatomystudio.org/';
@@ -131,7 +131,7 @@ ${blocks.map((b) => `  <section>
     <h2>${html(b.title)}</h2>
     <p>${html(b.summary)}</p>
     <ul>
-${b.labs.map((l) => `      <li><a href="${pages[l.id] ? `${pages[l.id].slug}/` : `${up}?practical=${l.id}`}">Lab ${labNumber(l.id)}. ${html(l.title)}</a>. ${html(l.summary)}</li>`).join('\n')}
+${b.labs.map((l) => `      <li><a href="${pages[l.id] ? `${pages[l.id].slug}/` : `${up}?practical=${l.id}`}">${html(l.title)}</a>. ${html(l.summary)}</li>`).join('\n')}
     </ul>
   </section>`).join('\n')}`,
 }));

@@ -16,7 +16,6 @@ export const chapters = BLOCKS.map((block, index) => ({
   labs: block.lessons.map((id) => lookup.get(id)).filter((l): l is Practical => !!l),
 }));
 export const orderedLabs = chapters.flatMap((b) => b.labs);
-export const ordinal = (index: number) => String(index + 1).padStart(2, '0');
 
 // The undergraduate level is a shorter route in the same regional order, with
 // its own labs and readings. It opens with the vocabulary lab.
@@ -37,7 +36,6 @@ export const levelOf = (id: string): Level => (UNDERGRADUATE.some((l) => l.id ==
 // The undergraduate route needs both models, so the male filter applies to the preclinical level only.
 export const labsFor = (level: Level, maleOnly: boolean) =>
   chaptersFor(level).flatMap((b) => b.labs).filter((l) => level === 'undergraduate' || !maleOnly || l.sex === 'male');
-export const labNumber = (id: string) => ordinal(labsFor(levelOf(id), false).findIndex((l) => l.id === id));
 
 export function resumePoint(records: RecordsByLesson, maleOnly = false) {
   for (const block of chapters) {

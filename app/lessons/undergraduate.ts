@@ -3,6 +3,7 @@ import { bodyDirections } from './basics.ts';
 import { bellyMap, bodyRegions, bodySystems, cavities, planes } from './undergraduate-intro.ts';
 import { arteryTour, eyeTour, glandTour, jointTour, lymphTour, muscleTour, skeletonTour, veinTour } from './undergraduate-systems.ts';
 import { breathing, mouthTour } from './undergraduate-breath-mouth.ts';
+import { forearm } from './undergraduate-forearm.ts';
 import { spoken } from './spoken.ts';
 import { armNetwork, bellyWall, brainRegions, digestiveTour, headNervesLab, lowerLeg, skull } from './undergraduate-new.ts';
 import { armPulses, axillaryInjury, footDrop, scapularWinging, thighCompartments, wristHand, type Words } from './undergraduate-limbs.ts';
@@ -12,7 +13,7 @@ export const HOME: Record<string, string> = {
   'body-directions': 'foundations', 'ug-digestive-tour': 'abdomen', 'ug-skull': 'head-neck', 'ug-brain-regions': 'head-neck',
   'ug-body-systems': 'foundations', 'ug-body-regions': 'foundations', 'ug-planes': 'foundations', 'ug-cavities': 'foundations', 'ug-belly-map': 'foundations', 'ug-skeleton': 'foundations', 'ug-joints': 'foundations', 'ug-muscles': 'foundations',
   'ug-arteries': 'thorax', 'ug-veins': 'thorax', 'ug-lymph': 'thorax', 'ug-breathing': 'thorax', 'ug-mouth': 'abdomen', 'ug-eye': 'head-neck', 'ug-glands': 'head-neck',
-  'ug-arm-network': 'upper-limb', 'ug-lower-leg': 'lower-limb', 'ug-belly-wall': 'abdomen', 'ug-head-nerves': 'head-neck',
+  'ug-arm-network': 'upper-limb', 'ug-forearm': 'upper-limb', 'ug-lower-leg': 'lower-limb', 'ug-belly-wall': 'abdomen', 'ug-head-nerves': 'head-neck',
 };
 
 // The undergraduate labs. Most show the same structures and ask for the same
@@ -344,6 +345,7 @@ export const UNDERGRADUATE: Practical[] = [
   armNetwork,
   reworded('axillary-injury', axillaryInjury),
   reworded('arm-pulses', armPulses),
+  forearm,
   reworded('wrist-hand', wristHand),
   reworded('hip-thigh', {
     title: 'How the hip keeps you steady',
