@@ -239,7 +239,8 @@ export const posteriorMediastinum: Practical = {
     {
       prompt:
         'Select the great vein that pierces the central tendon of the diaphragm at the T8 vertebral level alongside the right phrenic nerve.',
-      only: mediastinalAll,
+      // The vein is two parts. The lower one is hidden so it cannot be tapped and marked wrong.
+      only: mediastinalAll.filter((id) => id !== 'FJ3659'),
       focus: bp(3441),
       correctIds: bp(3441),
       answer: 'Inferior vena cava',
