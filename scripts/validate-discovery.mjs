@@ -305,6 +305,9 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   assert.deepEqual(searchBySource(atlas, 'collarbone', 'all', saved), [saved[1]]);
   assert.deepEqual(searchBySource(atlas, 'right kidney', 'all', saved), []);
   assert.deepEqual(searchBySource(atlas, '', 'all', saved), saved);
+  // "ear" is inside "heart", but it does not start a word there.
+  assert.deepEqual(searchBySource(atlas, 'hea', 'all', saved), [saved[0]]);
+  assert.deepEqual(searchBySource(atlas, 'ear', 'all', saved), []);
   if (female) assert.deepEqual(searchBySource(atlas, 'collarbone', 'native', saved), []);
   if (!female) {
     const full = prepareAtlas(withGuides(raw));

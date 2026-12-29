@@ -395,7 +395,15 @@ export function Library({
           <div className="course-search-status" role="status" aria-live="polite">
             {needle && matchCount > 0 && t(matchCount === 1 ? '1 lab shown' : '{n} labs shown', { n: matchCount })}
           </div>
-          <div className="syllabus" ref={list}>
+          {/* One Tab stop for the whole list. The arrow keys move through it. */}
+          <div className="syllabus" ref={list} onKeyDown={(event) => {
+            const rows = [...event.currentTarget.querySelectorAll<HTMLElement>('.block-link, .lab-link')];
+            const at = rows.indexOf(event.target as HTMLElement);
+            const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: rows.length - 1 }[event.key];
+            if (at < 0 || to === undefined) return;
+            event.preventDefault();
+            rows[Math.max(0, Math.min(rows.length - 1, to))].focus();
+          }}>
           {allMissed && (
             <div className="launch-row">
             <button className="mixed-launch" onClick={() => quizzes.missed ? resume(quizzes.missed) : start(begin(allMissed, 'quiz'))}>
@@ -414,6 +422,7 @@ export function Library({
                 <button
                   className="block-link"
                   aria-current={block?.id === b.id && !lab ? 'page' : undefined}
+                  tabIndex={block?.id === b.id && !lab ? 0 : -1}
                   onClick={() => {
                     setFilter('all');
                     setQuery('');
@@ -447,6 +456,7 @@ export function Library({
                         key={u.id}
                         className="lab-link"
                         aria-current={lab?.id === u.id ? 'page' : undefined}
+                        tabIndex={lab?.id === u.id ? 0 : -1}
                         onClick={() => choose(u.id)}
                       >
                         <img alt="" src={thumbnail(u.id)} loading="lazy" width={43} height={43} />
@@ -522,6 +532,46 @@ export function Library({
         </aside>
         {block && lead && paneLab && paneAction ? (
           <section className="unit" aria-label={t('Lesson overview')}>
+            {/* First in the pane, so the next action is a Tab away. It floats at the bottom. */}
+            <div className="unit-actions glass-bar">
+                {lab && !labQuiz && status.score != null ? (
+                  <span>{t('Last {last} of {total} · Best {best} of {total}', { last: status.score, best: status.best ?? status.score, total: lab.questions.length })}</span>
+                ) : !lab && <strong>{course(paneLab.title)}</strong>}
+                <div>
+                  {labQuiz && (
+                    <button className="outline" onClick={() => restart(labQuiz)}>
+                      {t('Start over')}
+                    </button>
+                  )}
+                  {lab && !labQuiz && status.score == null && !!status.step && !status.read && (
+                    <button title={t('Restart lab')} aria-label={t('Restart lab')} className="outline" onClick={() => start(begin(lab))}>
+                      <RotateCcw />
+                    </button>
+                  )}
+                  {lab && (labQuiz || status.score != null || status.read) && (
+                    <button className="outline" onClick={() => start(begin(lab, 'learn', status.read ? 0 : status.step))}>
+                      {labQuiz && !status.read ? t('Open lab') : t('Revisit lab')}
+                    </button>
+                  )}
+                  {lab && !labQuiz && status.score == null && !status.read && (
+                    <button className="outline" onClick={() => start(begin(lab, 'quiz'))}>
+                      {t('Skip to quiz')}
+                    </button>
+                  )}
+                  {lab && !labQuiz && status.score != null && !!status.misses?.length && (
+                    <button
+                      className="outline"
+                      title={t('All questions in a new order. You name the highlighted structures.')}
+                      onClick={() => start(beginRecall(lab, status))}
+                    >
+                      {t('Retake quiz')}
+                    </button>
+                  )}
+                  <button className="primary" onClick={paneAction.run}>
+                    {paneAction.label}
+                  </button>
+                </div>
+            </div>
             <div ref={scroll} className="unit-scroll">
               {lab ? (
                 <>
@@ -618,45 +668,6 @@ export function Library({
                   )}
                 </article>
               )}
-            </div>
-            <div className="unit-actions glass-bar">
-                {lab && !labQuiz && status.score != null ? (
-                  <span>{t('Last {last} of {total} · Best {best} of {total}', { last: status.score, best: status.best ?? status.score, total: lab.questions.length })}</span>
-                ) : !lab && <strong>{course(paneLab.title)}</strong>}
-                <div>
-                  {labQuiz && (
-                    <button className="outline" onClick={() => restart(labQuiz)}>
-                      {t('Start over')}
-                    </button>
-                  )}
-                  {lab && !labQuiz && status.score == null && !!status.step && !status.read && (
-                    <button title={t('Restart lab')} aria-label={t('Restart lab')} className="outline" onClick={() => start(begin(lab))}>
-                      <RotateCcw />
-                    </button>
-                  )}
-                  {lab && (labQuiz || status.score != null || status.read) && (
-                    <button className="outline" onClick={() => start(begin(lab, 'learn', status.read ? 0 : status.step))}>
-                      {labQuiz && !status.read ? t('Open lab') : t('Revisit lab')}
-                    </button>
-                  )}
-                  {lab && !labQuiz && status.score == null && !status.read && (
-                    <button className="outline" onClick={() => start(begin(lab, 'quiz'))}>
-                      {t('Skip to quiz')}
-                    </button>
-                  )}
-                  {lab && !labQuiz && status.score != null && !!status.misses?.length && (
-                    <button
-                      className="outline"
-                      title={t('All questions in a new order. You name the highlighted structures.')}
-                      onClick={() => start(beginRecall(lab, status))}
-                    >
-                      {t('Retake quiz')}
-                    </button>
-                  )}
-                  <button className="primary" onClick={paneAction.run}>
-                    {paneAction.label}
-                  </button>
-                </div>
             </div>
           </section>
         ) : (

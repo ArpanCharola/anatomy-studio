@@ -885,6 +885,10 @@ function searchIndex(atlas: Atlas, terms?: Translations): Entry[] {
 
 export type SearchSource = 'all' | 'native' | 'registered' | 'approximate' | 'diagrams';
 
+// "ear" should find an ear, not a heart. Chinese names have no spaces between words.
+const startsWord = (name: string, term: string) =>
+  /\p{Script=Han}/u.test(term) ? name.includes(term) : (' ' + name).includes(' ' + term);
+
 export function searchBySource(atlas: Atlas, query: string, source: SearchSource, saved?: Concept[], terms?: Translations) {
   if (saved && query.trim()) {
     // A saved selection can be a single member of a larger atlas concept.
@@ -894,8 +898,8 @@ export function searchBySource(atlas: Atlas, query: string, source: SearchSource
     const side = sideQuery(term);
     const numbered = /^(?:(?:left |right )?rib |l ?)\d+$/.test(side?.text ?? term);
     saved = saved.filter(c => hits.has(c.id) || (!numbered && !!term && side !== null && (
-      normalize(displayName(c.name)).includes(side?.text ?? term) ||
-      terms?.[displayName(c.name)]?.some(name => normalize(name).includes(side?.text ?? term)) ||
+      startsWord(normalize(displayName(c.name)), side?.text ?? term) ||
+      terms?.[displayName(c.name)]?.some(name => startsWord(normalize(name), side?.text ?? term)) ||
       c.elements.some(id => normalize(id) === term)
     )));
   }

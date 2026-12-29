@@ -475,6 +475,13 @@
   .course-dialog { height: 100dvh; }
   .unit-scroll { padding-top: 14px; }
 }
+/* A phone on its side has no room for a fixed top and bottom. Scroll the whole list. */
+@media (max-height: 430px) {
+  .course-nav { overflow-y: auto; overscroll-behavior: contain; }
+  .syllabus { flex: none; overflow: visible; padding-bottom: 16px; }
+  .course-nav .course-start,
+  .course-nav::after { display: none; }
+}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .course-dialog { background: var(--soft); }
   .glass-bar { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
