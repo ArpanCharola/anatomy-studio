@@ -1,6 +1,6 @@
 # Anatomy Studio
 
-A free, open-source 3D human anatomy atlas and preclinical gross anatomy course for the browser. Pull apart anatomical systems, follow a cross section alongside CT, and quiz yourself on the structures you see.
+A free, open-source 3D anatomy atlas and course that runs in your browser. Pull the body apart, follow a cross section alongside CT, and quiz yourself on what you see. No account needed.
 
 **[Open the atlas](https://anatomystudio.org/)** · [Start the course](https://anatomystudio.org/?course=1) · [Compare the models](https://anatomystudio.org/?compare=1)
 
@@ -8,11 +8,11 @@ https://github.com/user-attachments/assets/763b56ea-34c4-497a-a9cd-21bf177cc98d
 
 [Try the exploded view](https://anatomystudio.org/?body=male&layout=explode)
 
-## Study in nine languages
+## Study in your language
 
 [English](https://anatomystudio.org/?lang=en) · [Español](https://anatomystudio.org/?lang=es) · [Português (Brasil)](https://anatomystudio.org/?lang=pt-BR) · [Français](https://anatomystudio.org/?lang=fr) · [简体中文](https://anatomystudio.org/?lang=zh-CN) · [Deutsch](https://anatomystudio.org/?lang=de) · [Italiano](https://anatomystudio.org/?lang=it) · [Русский](https://anatomystudio.org/?lang=ru) · [Українська](https://anatomystudio.org/?lang=uk)
 
-Every edition covers the viewer, structure search, reference notes, preclinical lessons and quizzes. The undergraduate level is in English only. [@yakiiivcom](https://github.com/yakiiivcom) contributed the German, Italian, Russian and Ukrainian translations. To fix a phrase in one of these, edit a spreadsheet and follow the [translation guide](docs/translating.md). Use the language menu to switch while looking at a structure or working through a quiz. Your view and study progress stay in place. [Language guide](docs/languages.md)
+Every edition covers the viewer, search, reference notes, preclinical lessons and quizzes. [@yakiiivcom](https://github.com/yakiiivcom) contributed the German, Italian, Russian and Ukrainian translations. To fix a phrase in one of these, edit a spreadsheet and follow the [translation guide](docs/translating.md). Use the language menu to switch while looking at a structure or working through a quiz. Your view and study progress stay in place. [Language guide](docs/languages.md)
 
 [![The French atlas with the language menu open](docs/media/language-menu.jpg)](https://anatomystudio.org/?lang=fr)
 
@@ -20,13 +20,13 @@ Every edition covers the viewer, structure search, reference notes, preclinical 
 
 - **Dissect in 3D.** Explore the [male](https://anatomystudio.org/?body=male) and [female](https://anatomystudio.org/?body=female) reference models. Separate entire systems, isolate a structure, or move it to see what lies behind it. Search also accepts everyday terms such as “kneecap.”
 - **Follow a cross section.** Move a cut through the model in any of the three anatomical planes. The male trunk pairs with axial CT. The female head and trunk pair with CT and photographs of one donated body, with draft labels. [Viewer guide](docs/viewer-guide.md)
-- **Practice recall.** In English, Course has two levels. **Undergraduate** has 41 short labs and 205 questions for people new to anatomy, with names to place on the model. **Preclinical** has 57 labs and 285 questions, with guided dissection, naming quizzes and spaced review. It opens with the 50 labs that use the male model. Choose **All labs** to include the other seven. The other languages offer Preclinical only. No instructor has reviewed either level yet. [Course map](docs/course-map.md)
+- **Practice recall.** Course has two levels. **Undergraduate** is for people new to anatomy: short labs, with names to place on the model. **Preclinical** goes deeper, with guided dissection, naming quizzes and spaced review. Undergraduate is in English for now. No instructor has reviewed either level yet. [Course map](docs/course-map.md)
 
 [![A Spanish naming quiz shows a highlighted structure in the chest and an answer field](docs/media/spanish-naming-quiz.jpg)](https://anatomystudio.org/?lang=es&practical=thoracic-map&quiz=recall)
 
 [Naming quiz](https://anatomystudio.org/?practical=bronchial-tree&quiz=recall) · [Landmark practice](https://anatomystudio.org/?practical=bronchial-tree&practice=block)
 
-Study progress is saved in your browser. Unfinished quizzes can resume on the same site and are stored separately from progress backups. To move completed progress from the [GitHub Pages fallback](https://anaba5is.github.io/anatomy-studio/), open Course there and choose **Back up progress** and **Download**. Then choose **Restore** in Course on anatomystudio.org.
+Study progress is saved in your browser. Unfinished quizzes can resume on the same site and are stored separately from progress backups. To move completed progress from the [GitHub Pages fallback](https://anaba5is.github.io/anatomy-studio/), open Course there, then **More options → Back up progress**. In Course on anatomystudio.org, choose **More options → Restore**.
 
 ## Contribute
 

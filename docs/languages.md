@@ -19,7 +19,7 @@ Open an edition below. For local use, add the same query parameter to the develo
 | [Українська](https://anatomystudio.org/?lang=uk) | серце | ліва нирка | Курс → Фільтр → Усі практикуми |
 
 1. Search in the selected language or English. In Spanish, try **corazon** without its accent. Isolate the heart, then change the language and check the same view. The smaller English name helps match the original source.
-2. In **Course**, include both models to see 57 labs. Try a naming question in the selected language, then another in English. If the prompt asks for a side, use the patient’s side.
+2. In **Course**, include both models to see every lab. Try a naming question in the selected language, then another in English. If the prompt asks for a side, use the patient’s side.
 3. Deliberately miss one question. Open its 3D review and check that the explanation matches the highlighted anatomy. Return to the quiz, complete it and retry the missed question.
 4. In the female CT skeleton, find **L6**. The labels describe the specimen. Check that they distinguish this instance from the usual lumbar count.
 
