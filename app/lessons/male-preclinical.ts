@@ -1385,12 +1385,9 @@ export const cranialNervesBrainstem: Practical = {
     ),
   ],
   sources: [
-    reference(
-      'Michigan Medicine · Cranial nerves and skull base',
-      michigan + 'sequence-7-neuroanatomy/cranial-nerves/cranial-nerves-written-learning-objectives',
-    ),
+    reference('OpenStax · Cranial nerves', openstax + '13-4-the-peripheral-nervous-system'),
     reference('NCBI Bookshelf · Foramen magnum and accessory nerve', 'https://www.ncbi.nlm.nih.gov/books/NBK526041/'),
-    reference('Texas Tech · Cranial nerve summary table', texas + 'anatomytables/cranial_nerves.html'),
+    reference('Texas Tech · Cranial nerve summary table', texas + 'nervous_system/scalp_tables.html'),
     reference('NCBI Bookshelf · Neuroanatomy of the cranial nerves', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK534828/'),
   ],
 };

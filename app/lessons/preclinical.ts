@@ -445,10 +445,7 @@ export const cerebralArteries: Practical = {
     ),
   ],
   sources: [
-    reference(
-      'UTHealth Houston · Blood supply of the brain',
-      'https://nba.uth.tmc.edu/neuroanatomy/L1/Lab01p05_index.html',
-    ),
+    reference('Texas Tech · Arteries of the brain', 'https://anatomy.ttuhscep.edu/nervous_system/scalp_tables.html'),
     reference('OpenStax · Circulation and the central nervous system', openstax + '13-3-circulation-and-the-central-nervous-system'),
     reference('NCBI Bookshelf · Circle of Willis anatomy', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK534861/'),
   ],

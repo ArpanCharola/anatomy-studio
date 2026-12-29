@@ -139,7 +139,7 @@ const cases: Case[] = [
     block: "upper-limb",
     title: "Scapular winging and shoulder elevation",
     aim: "Differentiate loss of scapular fixation from loss of shoulder abduction by tracing the responsible nerves.",
-    source: 0,
+    source: 1,
     stations: [
       [
         "FJ3384",
@@ -969,6 +969,18 @@ function detail(key: string, ids: string[]) {
   return { only: ids.filter((id) => !peel.includes(id)), focus: [key], angle, focusBounds };
 }
 
+// Labs that the sources of their course block do not cover.
+const texas = "https://anatomy.ttuhscep.edu/";
+const ownSources: Record<string, Practical["sources"]> = {
+  "azygos-collaterals": [
+    { title: "Texas Tech · Posterior mediastinum", url: texas + "cardiovascular_system/post_med_ans.html" },
+  ],
+  "ankle-load": [
+    { title: "Texas Tech · Lower limb muscle actions", url: texas + "anatomytables/muscles_lowerlimb.html" },
+    { title: "Texas Tech · Leg compartments and ankle", url: texas + "musculoskeletal_system/leg_ans.html" },
+  ],
+};
+
 // One location question followed by four comparisons. Use the same small
 // set for all five stations so learners can build a stable spatial map.
 export const applied: Practical[] = cases.map(
@@ -978,7 +990,7 @@ export const applied: Practical[] = cases.map(
     if (id === "mediastinal-nerve-routes")
       only.push("FJ2539", "FJ2450", "FJ3579", "FJ3411", "FJ2541");
     if (id === "foot-drop") only.push("FJ3387");
-    const sources = [region.sources[source]];
+    const sources = ownSources[id] ? [...ownSources[id]] : [region.sources[source]];
     if (id === "mediastinal-nerve-routes") {
       sources.push({ title: "NCBI Bookshelf · Vagus nerve", url: "https://www.ncbi.nlm.nih.gov/sites/books/NBK537171/" });
     }
