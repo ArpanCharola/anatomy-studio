@@ -156,7 +156,7 @@ export const forearmElbow: Practical = {
   sources: [
     reference('Texas Tech · Arm, cubital fossa and forearm', texas + 'musculoskeletal_system/forearm_ans.html'),
     reference('OpenStax · Appendicular muscles of the upper limb', openstax + '11-5-muscles-of-the-pectoral-girdle-and-upper-limbs'),
-    reference('NCBI Bookshelf · Anatomy of the cubital fossa', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK459348/'),
+    reference('NCBI Bookshelf · Anatomy of the cubital fossa', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK459250/'),
   ],
 };
 
@@ -422,7 +422,7 @@ export const retroperitoneumAorta: Practical = {
       michigan + 'sequence-5-gastrointestinal/duodenum-pancreas-and-abdominal-aorta/s10-learning-objectives',
     ),
     reference('Texas Tech · Arterial territories of the abdomen', texas + 'anatomytables/arteries_abdomen.html'),
-    reference('NCBI Bookshelf · Anatomy of the abdominal aorta', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK534242/'),
+    reference('NCBI Bookshelf · Anatomy of the abdominal aorta', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK525964/'),
   ],
 };
 
@@ -1388,7 +1388,7 @@ export const cranialNervesBrainstem: Practical = {
     reference('OpenStax · Cranial nerves', openstax + '13-4-the-peripheral-nervous-system'),
     reference('NCBI Bookshelf · Foramen magnum and accessory nerve', 'https://www.ncbi.nlm.nih.gov/books/NBK526041/'),
     reference('Texas Tech · Cranial nerve summary table', texas + 'nervous_system/scalp_tables.html'),
-    reference('NCBI Bookshelf · Neuroanatomy of the cranial nerves', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK534828/'),
+    reference('NCBI Bookshelf · Neuroanatomy of the cranial nerves', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK470353/'),
   ],
 };
 

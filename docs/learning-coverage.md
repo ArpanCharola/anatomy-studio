@@ -94,7 +94,7 @@ Applied labs: 23; 23 spotters and 92 multiple-choice questions.
 | male | larynx-neck | 1 | Cricoid cartilage | `FJ2769` | 1/1 |
 | male | cerebral-arteries | 1 | Anterior cerebral artery | `FJ1654`, `FJ1654M` | 2/2 |
 
-Curriculum and inventory SHA-256: `15e161b519c36fbde1fb299f42bc19af59047bff52a5996cda0899a134abe298`.
+Curriculum and inventory SHA-256: `2a557fccecd5b0940b20714944cbaeccec14888d15add1cd2b92a0d2d1daa42a`.
 <!-- coverage:end -->
 
 
