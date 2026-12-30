@@ -87,6 +87,17 @@ The radius is turned back by about 60 degrees (61 left, 58 right) around the lin
 
 No bone surfaces cross. `register-female-skeleton.py --forearms` replays this step.
 
+### Forearm and hand muscles
+
+Added on December 30, 2026. The 58 meshes are the male model's own surfaces, bent to her bones by [import-female-forearms.py](../scripts/import-female-forearms.py).
+
+- Each arm, hand and finger bone is matched section by section along its length. The space between the bones carries the muscles.
+- One smooth field, about a centimeter wide, then moves neighbors together until they clear bone and skin. Fiber relief is much finer than that, so it stays.
+- Every muscle keeps at least 0.8 mm under the skin. Attachments sit no deeper in bone than on him.
+- Palmaris longus is left out. Her photographs show no separate tendon for it at the wrist.
+- Extensor digitorum, extensor carpi radialis, anconeus and the thumb pad are slimmer than on him, because her skin and bones leave less room.
+- Position and size are approximate. No anatomist has reviewed them.
+
 ### Limbs and chest
 
 The CT field cuts through the right elbow. The composite uses the donor's left humerus, radius and ulna reflected and fitted on the right. The inspector identifies this substitution. [Forearm symmetry research](https://pmc.ncbi.nlm.nih.gov/articles/PMC8494372/) describes both the use and the limitations of contralateral templates. The left elbow was fitted again to separate intersecting surfaces. All ten phalangeal chains follow the open hand pose. Each digit still has a single grouped surface, so its joint angles are estimates. Tests check shoulder, elbow, wrist, knuckle and fingertip landmarks, skin containment, winding and nonadjacent triangle crossings.

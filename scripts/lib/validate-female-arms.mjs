@@ -33,6 +33,20 @@ export function validateFemaleArms(parts, xyz, buffers, close, population) {
       assert.ok(nearest < 0.008, phalanx + ' no longer reaches its digit');
     }
 
+    // Forearm and hand muscles from the male model still reach the bones they move.
+    const muscle = name => 'FIT:fbp-' + name + '-' + side[0].toLowerCase();
+    for (const [name, ...bones] of [
+      ['pronator-teres', 'HUMERUS', 'RADIUS'], ['flexor-carpi-radialis', 'HUMERUS', 'METACARPAL_2'],
+      ['flexor-carpi-ulnaris', 'HUMERUS', 'ULNA', 'PISIFORM'], ['fds', 'HUMERUS', 'PHALANGE_HAND_3'], ['fdp', 'ULNA', 'PHALANGE_HAND_3'],
+      ['fpl', 'RADIUS', 'PHALANGE_HAND_1'], ['pronator-quadratus', 'ULNA', 'RADIUS'], ['brachioradialis', 'HUMERUS', 'RADIUS'],
+      ['ecrl', 'HUMERUS', 'METACARPAL_2'], ['ecrb', 'HUMERUS', 'METACARPAL_3'], ['extensor-digitorum', 'HUMERUS', 'PHALANGE_HAND_3'],
+      ['edm', 'HUMERUS', 'PHALANGE_HAND_5'], ['ecu', 'HUMERUS', 'METACARPAL_5'], ['anconeus', 'HUMERUS', 'ULNA'],
+      ['supinator', 'ULNA', 'RADIUS'], ['apl', 'RADIUS', 'METACARPAL_1'], ['epb', 'RADIUS', 'PHALANGE_HAND_1'],
+      ['epl', 'ULNA', 'PHALANGE_HAND_1'], ['extensor-indicis', 'ULNA', 'PHALANGE_HAND_2'], ['apb', 'SCAPHOID', 'METACARPAL_1'],
+      ['opponens-pollicis', 'TRAPEZIUM', 'METACARPAL_1'], ['adductor-pollicis', 'METACARPAL_3', 'PHALANGE_HAND_1'],
+      ['adm', 'PISIFORM', 'PHALANGE_HAND_5'], ['odm', 'HAMATE', 'METACARPAL_5'], ['dorsal-interossei', 'METACARPAL_2', 'METACARPAL_5'],
+      ['palmar-interossei', 'METACARPAL_4']]) for (const bone of bones) close(muscle(name), id(bone), 4);
+
     // Sweep superiorly and test individual triangles where bounds intersect.
     // Exclude the unchanged girdle and faces that share a vertex.
     const triangles = [];

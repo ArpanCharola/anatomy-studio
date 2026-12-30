@@ -502,6 +502,8 @@ export const messages = {
   'Forearm bones · Position corrected': '前臂骨 · 位置已校正',
   'Position corrected, shape unchanged. The radius was turned back about 60 degrees to match the wrist in the donor’s CT. The ulna moved with it by about 3 degrees. The humerus, hand and skin did not move.': '位置已校正，形状未改变。桡骨回转约 60 度，以符合捐献者 CT 中的腕部。尺骨随之移动约 3 度。肱骨、手和皮肤均未移动。',
   'Position corrected, shape unchanged. The radius was turned back about 60 degrees to match the wrist in the donor’s CT. The ulna moved with it by about 3 degrees. The humerus, hand and skin did not move. These are the donor’s left bones, reflected, because the scan cuts off part of the right elbow.': '位置已校正，形状未改变。桡骨回转约 60 度，以符合捐献者 CT 中的腕部。尺骨随之移动约 3 度。肱骨、手和皮肤均未移动。由于扫描缺少部分右肘，此处使用捐献者左侧骨骼的镜像。',
+  'Forearm and hand · Adapted from the male model': '前臂和手 · 改编自男性模型',
+  'Shape and fiber detail come from the male model, fitted to this body’s own arm and hand bones. Position and size are approximate.': '形状和纤维细节来自男性模型，并贴合此人体自身的臂骨和手骨。位置和大小为近似值。',
   'Abdominal layers': '腹部分层',
   'Upper limb layers': '上肢分层',
   'Lower limb layers': '下肢分层',

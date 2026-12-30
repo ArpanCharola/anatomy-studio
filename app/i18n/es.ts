@@ -502,6 +502,8 @@ export const messages = {
   'Forearm bones · Position corrected': 'Huesos del antebrazo · Posición corregida',
   'Position corrected, shape unchanged. The radius was turned back about 60 degrees to match the wrist in the donor’s CT. The ulna moved with it by about 3 degrees. The humerus, hand and skin did not move.': 'Posición corregida, forma sin cambios. El radio se giró unos 60 grados para coincidir con la muñeca en la TC de la donante. El cúbito lo acompañó unos 3 grados. El húmero, la mano y la piel no se movieron.',
   'Position corrected, shape unchanged. The radius was turned back about 60 degrees to match the wrist in the donor’s CT. The ulna moved with it by about 3 degrees. The humerus, hand and skin did not move. These are the donor’s left bones, reflected, because the scan cuts off part of the right elbow.': 'Posición corregida, forma sin cambios. El radio se giró unos 60 grados para coincidir con la muñeca en la TC de la donante. El cúbito lo acompañó unos 3 grados. El húmero, la mano y la piel no se movieron. Son los huesos izquierdos de la donante, reflejados, porque el escáner corta parte del codo derecho.',
+  'Forearm and hand · Adapted from the male model': 'Antebrazo y mano · Adaptado del modelo masculino',
+  'Shape and fiber detail come from the male model, fitted to this body’s own arm and hand bones. Position and size are approximate.': 'La forma y el detalle de las fibras provienen del modelo masculino, ajustados a los huesos del brazo y la mano de este cuerpo. La posición y el tamaño son aproximados.',
   'Abdominal layers': 'Capas del abdomen',
   'Upper limb layers': 'Capas del miembro superior',
   'Lower limb layers': 'Capas del miembro inferior',

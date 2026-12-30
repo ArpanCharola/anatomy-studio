@@ -17,7 +17,7 @@ import { familiar, groupDescription } from './common-names';
 import { modelBoneNote } from './bone-notes';
 import { checkSources, clinicalChecks, comparisonFor, isComparison, type Guide, guideNotes, isGuide } from './guides';
 import { medicalCard } from './medical-notes';
-import {
+import { isFemaleForearm,
   type Atlas,
   type Concept,
   type SceneState,
@@ -338,6 +338,7 @@ export function Details({
         return 'Human Reference Atlas mouth and BoneHub CT';
       if (p.fittedSource?.startsWith('BoneHub VHF · mirrored left')) return p.fittedSource;
       if (p.id.startsWith('BH:COSTAL_')) return 'Female rib and sternum landmarks · BoneHub + HRA';
+      if (atlas.sex === 'female' && isFemaleForearm(p.id)) return 'BodyParts3D · Male';
       if (p.id === 'FIT:diaphragm') return 'Female organ boundaries · HRA + CT Lite';
       if (p.id === 'FIT:fibrous-pericardium') return 'Derived heart envelope · BodyParts3D';
       if (p.fittedSource === 'Thoracic reconstruction') return 'BodyParts3D landmark fit';

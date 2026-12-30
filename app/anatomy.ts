@@ -437,10 +437,15 @@ const PROVENANCE_META: Record<ProvenanceTier, { label: string; detail: string }>
  approximate: { label: 'Approximate', detail: 'Shape inferred from reference landmarks or adjacent surfaces' },
 };
 
+/** Forearm and hand muscles carried over from the male model by scripts/import-female-forearms.py. */
+export const isFemaleForearm = (id: string) =>
+ /^FIT:fbp-(?:pronator-teres|flexor-carpi-radialis|flexor-carpi-ulnaris|fds|fdp|fpl|pronator-quadratus|brachioradialis|ecrl|ecrb|extensor-digitorum|edm|ecu|anconeus|supinator|apl|epb|epl|extensor-indicis|apb|fpb|opponens-pollicis|adductor-pollicis|adm|fdmb|odm|lumbricals|dorsal-interossei|palmar-interossei)-[lr]$/.test(id);
+
 export function provenanceOf(sex: Sex | undefined, id: string): ProvenanceTier {
  if (sex === 'female') {
   // The two gum envelopes are estimated from HRA and CT together.
   if (id === 'HRAF0456' || id === 'HRAF0457') return 'approximate';
+  if (isFemaleForearm(id)) return 'approximate';
   if (id === 'FIT:diaphragm' || id.startsWith('BH:COSTAL_') || id.startsWith('BM')) return 'approximate';
   if (id.startsWith('FIT:') || id.startsWith('VHF') || id.startsWith('BH:')) return 'registered';
   return 'native';
@@ -519,6 +524,9 @@ export function modelFitWarning(sex: Sex | undefined, ids: string[]) {
 // Keep the separate CT scan in its original pose. In the composite, explain
 // adaptations where the user selects them, including grouped selections.
 export function femaleRegistration(parts: Part[]) {
+ if (parts.length && parts.every(p => isFemaleForearm(p.id))) {
+  return { label: 'Forearm and hand · Adapted from the male model', detail: 'Shape and fiber detail come from the male model, fitted to this body’s own arm and hand bones. Position and size are approximate.' };
+ }
  if (parts.length && parts.every(p => /^BH:(?:RADIUS|ULNA)_/.test(p.id))) {
   const mirrored = parts.some(p => p.fittedSource?.startsWith('BoneHub VHF · mirrored left'));
   return { label: 'Forearm bones · Position corrected', detail: mirrored ? 'Position corrected, shape unchanged. The radius was turned back about 60 degrees to match the wrist in the donor’s CT. The ulna moved with it by about 3 degrees. The humerus, hand and skin did not move. These are the donor’s left bones, reflected, because the scan cuts off part of the right elbow.' : 'Position corrected, shape unchanged. The radius was turned back about 60 degrees to match the wrist in the donor’s CT. The ulna moved with it by about 3 degrees. The humerus, hand and skin did not move.' };
