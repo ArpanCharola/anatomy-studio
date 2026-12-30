@@ -2,7 +2,7 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["numpy==2.4.6","scipy==1.17.1"]
 # ///
-"""Carry the male forearm and hand muscles onto the female arm bones.
+"""Carry the male arm and hand muscles onto the female arm bones.
 
 Run uv run scripts/import-female-forearms.py --apply, after
 register-female-skeleton.py --forearms.
@@ -73,7 +73,7 @@ MUSCLES = {
     "dorsal-interossei": ("set of dorsal interossei of SIDE hand", ("FJ1509M",)),
     "palmar-interossei": ("set of palmar interossei of SIDE hand", ("FJ1511M",))}
 
-# Not written by default. They show how the upper arm meets these muscles.
+# Carried with the forearm, so that they cross the elbow together.
 UPPER_ARM = {
     "biceps-brachii": ("biceps brachii", ("FJ1478M", "FJ1512M")),
     "brachialis": ("brachialis", ("FJ1486M",)),
@@ -372,7 +372,7 @@ def build(atlas, male, side, muscles):
 
 def save(atlas, made, muscles):
     data, buffer = atlas.data, bytearray()
-    ids = {f"FIT:fbp-{k}-{s[0]}" for k in (*MUSCLES, *UPPER_ARM) for s in SIDES}
+    ids = {f"FIT:fbp-{k}-{s[0]}" for k in (*MUSCLES, *UPPER_ARM) for s in SIDES} | {f"FIT:fbp-{k}" for k in UPPER_ARM}
     data["parts"] = [p for p in data["parts"] if p["id"] not in ids]
     data["concepts"] = [c for c in data["concepts"] if c["id"] not in ids]
     slot = next((i for i, c in enumerate(data["chunks"]) if c["url"].endswith("/" + FILE)), len(data["chunks"]))
@@ -393,6 +393,8 @@ def save(atlas, made, muscles):
                 "normals": pack(np.rint(n * 32767).astype("<i2")), "indices": pack(f.astype("<u4")), "vertexCount": len(v),
                 "indexCount": int(f.size), "bounds": [x.min(0).tolist(), x.max(0).tolist()], "fittedSource": SOURCE})
             data["concepts"].append({"id": i, "name": label, "elements": [i]})
+    for key, (name, _) in UPPER_ARM.items():
+        data["concepts"].append({"id": f"FIT:fbp-{key}", "name": name[0].upper() + name[1:], "elements": [f"FIT:fbp-{key}-l", f"FIT:fbp-{key}-r"]})
     zipped = gzip.compress(bytes(buffer), 9, mtime=0)
     data["chunks"][slot:slot + 1] = [{"url": f"/models/{FILE}", "bytes": len(buffer), "gzip": f"/models/{FILE}.gz", "gzipBytes": len(zipped)}]
     data["triangles"] = sum(p["indexCount"] // 3 for p in data["parts"])
@@ -404,9 +406,8 @@ def save(atlas, made, muscles):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--apply", action="store_true", help="write the model")
-    parser.add_argument("--upper-arm", action="store_true", help="also carry biceps, brachialis and triceps")
     args = parser.parse_args()
-    muscles = MUSCLES | (UPPER_ARM if args.upper_arm else {})
+    muscles = MUSCLES | UPPER_ARM
     atlas, male = legs["Atlas"](), Male()
     made = {side: build(atlas, male, side, muscles) for side in SIDES}
     if args.apply:

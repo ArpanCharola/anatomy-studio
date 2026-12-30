@@ -34,8 +34,8 @@ function sortByVisibility(atlas, name) {
   const outside = new Set(view.skin.map(({ part }) => part.id));
   let missing = surface.reduce((sum, { share }) => sum + share, 0);
   for (const { id, share } of surface) {
-    // What is left would change one point in a thousand.
-    if (missing <= 0.001) break;
+    // What is left would change one point in two thousand.
+    if (missing <= 0.0005) break;
     outside.add(id);
     missing -= share;
   }

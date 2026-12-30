@@ -10,14 +10,14 @@ The male count includes the reconstructed thoracic duct, cisterna chyli, ligamen
 
 | Tier | Meaning | Male meshes | Female meshes |
 | --- | --- | ---: | ---: |
-| native | Reference dataset with documented position adjustments | 1,993 | 962 |
+| native | Reference dataset with documented position adjustments | 1,993 | 973 |
 | mirrored | Source-published mirror of the contralateral mesh | 242 | 0 |
-| registered | Additional geometry aligned to this reference | 225 | 249 |
+| registered | Additional geometry aligned to this reference | 225 | 297 |
 | approximate | Derived from surfaces or landmarks | 10 | 5 |
 
-Native geometry carries 73.2% of male triangles and 74.6% of female triangles.
+Native geometry carries 73.2% of male triangles and 69.3% of female triangles.
 
-Male lymphatic meshes: 20. Female muscular meshes: 77. Separate female lower-limb donor meshes: 76.
+Male lymphatic meshes: 20. Female muscular meshes: 133. Separate female lower-limb donor meshes: 76.
 
 ## Coverage
 
@@ -33,11 +33,11 @@ The [optional diagrams](male-guides.md) are excluded from these counts. Their ma
 | Ribs | critical | mesh (24) | mesh (24, registered) | Left tenth rib |
 | Costal cartilages | critical | mesh (14) | mesh (2, approximate) | Left first costal cartilage |
 | Thoracic vertebrae | critical | mesh (12) | mesh (12) | Tenth thoracic vertebra |
-| Pectoralis major | critical | mesh (6) | missing | Abdominal part of right pectoralis major |
-| Pectoralis minor | high | mesh (2) | missing | Right pectoralis minor |
-| Serratus anterior | high | mesh (2) | missing | Right serratus anterior |
-| Intercostal muscles | critical | mesh (6) | missing | external intercostal muscle |
-| Transversus thoracis | medium | mesh (2) | missing | Right transversus thoracis |
+| Pectoralis major | critical | mesh (6) | mesh (2, registered) | Abdominal part of right pectoralis major |
+| Pectoralis minor | high | mesh (2) | mesh (2, registered) | Right pectoralis minor |
+| Serratus anterior | high | mesh (2) | mesh (2, registered) | Right serratus anterior |
+| Intercostal muscles | critical | mesh (6) | mesh (4, registered) | external intercostal muscle |
+| Transversus thoracis | medium | mesh (2) | mesh (2, registered) | Right transversus thoracis |
 | Diaphragm | critical | mesh (1) | mesh (1, approximate) | Diaphragm |
 | Internal thoracic artery | critical | mesh (2) | missing | Right internal thoracic artery |
 | Posterior intercostal arteries | high | mesh (6) | missing | Right first posterior intercostal artery |
@@ -117,17 +117,17 @@ The [optional diagrams](male-guides.md) are excluded from these counts. Their ma
 | Lumbosacral plexus | critical | grouped | missing |  |
 | Sciatic / femoral nerves | critical | mesh (4, registered) | missing | Left sciatic nerve |
 | Cranial nerves (any) | high | mesh (30, native/registered) | mesh (2) | Inferior branch of left oculomotor nerve |
-| Rectus abdominis | critical | mesh (2, registered) | missing | Left rectus abdominis |
-| Internal oblique | critical | mesh (2, registered) | missing | Left internal abdominal oblique |
-| Transversus abdominis | critical | mesh (2, registered) | missing | Left transversus abdominis |
-| Inguinal ligament / canal | high | mesh (2, registered) | missing | Left inguinal ligament |
+| Rectus abdominis | critical | mesh (2, registered) | mesh (2) | Left rectus abdominis |
+| Internal oblique | critical | mesh (2, registered) | mesh (2) | Left internal abdominal oblique |
+| Transversus abdominis | critical | mesh (2, registered) | mesh (2) | Left transversus abdominis |
+| Inguinal ligament / canal | high | mesh (2, registered) | mesh (2) | Left inguinal ligament |
 | Peritoneum / greater omentum | high | mesh (2, registered) | mesh (1) | Greater omentum |
 | Lymph nodes (any) | high | mesh (15, registered) | mesh (6) | Inferior tracheobronchial lymph nodes |
 | Cisterna chyli | medium | mesh (1, approximate) | missing | Cisterna chyli |
 | Joint ligaments (any) | high | mesh (20, native/mirrored/registered) | mesh (12) | Right long plantar ligament |
 | Thyroid gland | high | mesh (1, registered) | mesh (1, registered) | Thyroid gland |
 
-Of 72 checklist structures, the male model has 64 with meshes, 3 grouped and 5 missing. The female model has 37, 2 and 33.
+Of 72 checklist structures, the male model has 64 with meshes, 3 grouped and 5 missing. The female model has 46, 2 and 24.
 
 **Missing from both bodies:** Transverse / oblique pericardial sinus (high), Conduction system (SA/AV node) (medium), Splanchnic nerves (high), Cardiac plexus (medium).
 
@@ -137,19 +137,19 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 | Check | Male | Female |
 | --- | ---: | ---: |
-| Meshes | 2,470 | 1,216 |
-| Closed, manifold surfaces | 2,200 | 694 |
-| Meshes with holes (boundary edges) | 31 | 464 |
-| Meshes with non-manifold edges | 242 | 78 |
+| Meshes | 2,470 | 1,275 |
+| Closed, manifold surfaces | 2,200 | 728 |
+| Meshes with holes (boundary edges) | 31 | 463 |
+| Meshes with non-manifold edges | 242 | 103 |
 | Meshes with inconsistent face winding | 0 | 4 |
 | Closed meshes with inverted normals | 0 | 2 |
-| Meshes with small detached fragments | 242 | 57 |
-| Degenerate triangles | 3,411 | 804 |
+| Meshes with small detached fragments | 242 | 83 |
+| Degenerate triangles | 3,411 | 964 |
 | Meshes under 60 triangles | 5 | 23 |
 
 Detached fragments include structures that are legitimately multi-part, such as intercostal muscles in separate spaces. Holes and non-manifold edges are the actionable defects; holes in the HuBMAP lung segments are walls stored once and shared with a neighbor.
 
-Triangle budget: male 2,699,111 of 6,885,850 source triangles (60.8% removed); female 2,865,181 of 7,786,935 (63.2% removed). The male source is already BodyParts3D's 99% reduction set.
+Triangle budget: male 2,699,111 of 6,885,850 source triangles (60.8% removed); female 3,138,273 of 7,786,935 (59.7% removed). The male source is already BodyParts3D's 99% reduction set.
 
 ### Male: largest topology defects
 

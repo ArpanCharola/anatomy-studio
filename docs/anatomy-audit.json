@@ -1876,25 +1876,25 @@
   "female": {
    "file": "atlas-female.json",
    "source": "https://lod.humanatlas.io/ref-organ/united-female/v1.10",
-   "parts": 1216,
-   "triangles": 2865181,
+   "parts": 1275,
+   "triangles": 3138273,
    "sourceTriangles": 7786935,
    "provenance": {
-    "native": 962,
+    "native": 973,
     "approximate": 5,
-    "registered": 249
+    "registered": 297
    },
    "provenanceTriangles": {
-    "native": 2138579,
+    "native": 2173717,
     "approximate": 88966,
-    "registered": 637636
+    "registered": 875590
    },
    "systems": {
     "integumentary": 20,
     "sensory": 46,
     "nervous": 33,
     "brain": 283,
-    "muscular": 77,
+    "muscular": 133,
     "pregnancy": 8,
     "reproductive": 38,
     "digestive": 86,
@@ -1905,7 +1905,7 @@
     "respiratory": 70,
     "lymphatic": 14,
     "skeletal": 173,
-    "connective": 76,
+    "connective": 79,
     "donor-muscle": 76,
     "endocrine": 3
    },
@@ -1972,46 +1972,72 @@
      "region": "Thorax: wall",
      "structure": "Pectoralis major",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left pectoralis major",
+      "Right pectoralis major"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Thorax: wall",
      "structure": "Pectoralis minor",
      "priority": "high",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left pectoralis minor",
+      "Right pectoralis minor"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Thorax: wall",
      "structure": "Serratus anterior",
      "priority": "high",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left serratus anterior",
+      "Right serratus anterior"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Thorax: wall",
      "structure": "Intercostal muscles",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 4,
+     "examples": [
+      "Left external intercostal muscles",
+      "Right external intercostal muscles",
+      "Left internal intercostal muscles"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Thorax: wall",
      "structure": "Transversus thoracis",
      "priority": "medium",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left transversus thoracis",
+      "Right transversus thoracis"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Thorax: wall",
@@ -2645,37 +2671,57 @@
      "region": "Other regions",
      "structure": "Rectus abdominis",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left rectus abdominis",
+      "Right rectus abdominis"
+     ],
+     "tiers": [
+      "native"
+     ]
     },
     {
      "region": "Other regions",
      "structure": "Internal oblique",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left internal abdominal oblique",
+      "Right internal abdominal oblique"
+     ],
+     "tiers": [
+      "native"
+     ]
     },
     {
      "region": "Other regions",
      "structure": "Transversus abdominis",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left transversus abdominis",
+      "Right transversus abdominis"
+     ],
+     "tiers": [
+      "native"
+     ]
     },
     {
      "region": "Other regions",
      "structure": "Inguinal ligament / canal",
      "priority": "high",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left inguinal ligament",
+      "Right inguinal ligament"
+     ],
+     "tiers": [
+      "native"
+     ]
     },
     {
      "region": "Other regions",
@@ -2744,14 +2790,14 @@
     }
    ],
    "geometry": {
-    "parts": 1216,
-    "closed": 694,
-    "open": 464,
-    "nonManifold": 78,
+    "parts": 1275,
+    "closed": 728,
+    "open": 463,
+    "nonManifold": 103,
     "inconsistentWinding": 4,
     "inverted": 2,
-    "withFragments": 57,
-    "degenerateTriangles": 804,
+    "withFragments": 83,
+    "degenerateTriangles": 964,
     "tinyTriangleBudget": 23
    },
    "worstParts": [

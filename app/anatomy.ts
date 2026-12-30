@@ -396,7 +396,7 @@ const SYSTEM_NOTES:Record<Sex,Partial<Record<SystemId,string>>> = {
   reproductive:'The female reproductive structures represented here produce and carry oocytes, support fertilization and implantation, and produce sex hormones.',
   skeletal:'Bones form the supporting framework of the body. This female reference combines native Human Reference Atlas vertebrae, sternum, pelvis, and lower-limb bones with registered Visible Human Female CT bones from BoneHub and female costal cartilages.',
   connective:'Cartilage, ligaments, and other connective tissues support, connect, and separate structures. In this female reference they include the intervertebral disks and the soft tissue of the knee.',
-  muscular:'Skeletal muscles generate movement by pulling on their attachments. The female reference combines eye and knee muscles with registered lower-limb and deep back muscles. The upper limb remains incomplete.',
+  muscular:'Skeletal muscles generate movement by pulling on their attachments. In this female reference, the trunk, arm and hand muscles are male muscles fitted to her bones.',
   integumentary:'The body surface provides an outer anatomical reference. In this female reference it also carries the breast and mammary gland.',
  },
 };
@@ -445,7 +445,7 @@ export function provenanceOf(sex: Sex | undefined, id: string): ProvenanceTier {
  if (sex === 'female') {
   // The two gum envelopes are estimated from HRA and CT together.
   if (id === 'HRAF0456' || id === 'HRAF0457') return 'approximate';
-  if (isFemaleForearm(id)) return 'approximate';
+  if (id.startsWith('FIT:fbp-') || id.startsWith('ZA:fza-')) return 'approximate';
   if (id === 'FIT:diaphragm' || id.startsWith('BH:COSTAL_') || id.startsWith('BM')) return 'approximate';
   if (id.startsWith('FIT:') || id.startsWith('VHF') || id.startsWith('BH:')) return 'registered';
   return 'native';
@@ -536,6 +536,9 @@ export function femaleRegistration(parts: Part[]) {
  }
  if (parts.some(p => p.id.startsWith('BH:PHALANGE_HAND_') || p.id.startsWith('BH:METACARPAL_'))) {
   return { label: 'Fitted hand · Approximate pose', detail: 'The fingers were opened to fit the hand surface. Each digit’s phalanges share one mesh. Individual joint positions are approximate.' };
+ }
+ if (parts.some(p => p.id.startsWith('FIT:fbp-') || p.id.startsWith('ZA:fza-'))) {
+  return { label: 'Male muscles fitted to her bones', detail: 'No open adult female source was found for these muscles. The male muscles were aligned to her bones, then fitted between her organs and skin. Their size, thickness and exact borders are approximate.' };
  }
  const numbers = parts.filter(p => p.id.startsWith('HRAF')).map(p => Number(p.id.slice(4)));
  if (numbers.some(n => (n >= 20 && n <= 69) || (n >= 382 && n <= 393) || (n >= 633 && n <= 646))) {

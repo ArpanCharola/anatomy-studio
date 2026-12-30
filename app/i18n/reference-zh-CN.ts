@@ -2768,7 +2768,7 @@ export const reference: Record<string, string> = {
   "A group of nuclei in the temporal lobe involved in emotion, especially fear, and in emotional memory.": "颞叶内的一组核团，参与情绪反应，尤其是恐惧反应，也参与情绪记忆。",
   "The narrow midline strip of the cerebellum, involved in posture and the control of the trunk.": "小脑正中狭窄的带状部分，参与姿势调节和躯干运动控制。",
   "A midbrain nucleus whose dopamine neurons help control movement. Their loss underlies Parkinson disease.": "中脑内的一个核团，其中的多巴胺能神经元参与运动控制。这些神经元的丧失是帕金森病的重要病理基础。",
-  "Skeletal muscles generate movement by pulling on their attachments. The female reference combines eye and knee muscles with registered lower-limb and deep back muscles. The upper limb remains incomplete.": "骨骼肌收缩时牵拉附着部位，产生运动。女性模型除眼部和膝部肌肉外，还整合了从其他来源配准的下肢肌和背深肌。上肢肌肉尚不完整。",
+  "Skeletal muscles generate movement by pulling on their attachments. In this female reference, the trunk, arm and hand muscles are male muscles fitted to her bones.": "骨骼肌收缩时牵拉附着部位，产生运动。在此女性模型中，躯干、手臂和手部的肌肉由男性肌肉按其骨骼调整而成。",
   "The maternal-facing surface of the placenta, where it meets the wall of the uterus.": "胎盘朝向母体的一面，与子宫壁相接。",
   "The fetal-facing surface of the placenta, where the umbilical vessels spread out.": "胎盘朝向胎儿的一面，脐血管在此分支铺展。",
   "The organ formed in pregnancy at the wall of the uterus. It exchanges oxygen, nutrients, and waste between the pregnant person and the fetus.": "妊娠期在子宫壁上形成的器官，母体与胎儿通过胎盘交换氧、营养物质和代谢废物。",

@@ -77,6 +77,8 @@ export function femaleOverviewExclusions(
   const extras: string[] = [];
   if (scene.visible.includes('muscular') && scene.visible.includes('donor-muscle'))
     extras.push('VHF0009', 'VHF0047');
+  // Three small samples of belly fat. They would lie on the muscles like patches.
+  if (scene.visible.includes('muscular')) extras.push('HRAF0000', 'HRAF0001', 'HRAF0002');
   if (!inventory && scene.visible.includes('digestive')) {
     if (scene.visible.length > 1) extras.push('HRAF0453', 'HRAF0454');
     if (scene.visible.includes('skeletal') || preset === 'organs') extras.push('HRAF0452');

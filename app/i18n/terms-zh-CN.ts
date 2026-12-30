@@ -4849,4 +4849,12 @@ export const terms: Record<string, string[]> = {
   'Left external carotid artery': ['左颈外动脉', '左侧颈外动脉'],
   'Right external carotid artery': ['右颈外动脉', '右侧颈外动脉'],
   'External carotid artery': ['颈外动脉'],
+  'External intercostal muscles': ['肋间外肌群'],
+  'Internal intercostal muscles': ['肋间内肌群'],
+  'Left external intercostal muscles': ['左肋间外肌群'],
+  'Left infraspinatus': ['左冈下肌'],
+  'Left internal intercostal muscles': ['左肋间内肌群'],
+  'Right external intercostal muscles': ['右肋间外肌群'],
+  'Right infraspinatus': ['右冈下肌'],
+  'Right internal intercostal muscles': ['右肋间内肌群'],
 };
