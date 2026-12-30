@@ -268,6 +268,26 @@ const invalidIndices = [-1, 0.5, NaN, unit.questions.length];
 assert.deepEqual(begin(unit, 'quiz', 0, [...invalidIndices, 1, 1, 0]).order, [1, 0]);
 assert.deepEqual(begin(unit, 'quiz', 0, invalidIndices), begin(unit, 'quiz'));
 assert.equal(mixedSet(PRACTICALS, Infinity).round, 0);
+// A retry left open in one tab must not clear questions missed later in another.
+{
+  const answered = (run, wrong) => ({ ...run, phase: 'results', attempts: run.order.map((q) => ({ label: '', ok: !wrong.includes(q) })) });
+  const first = recordSession(undefined, answered(begin(unit, 'quiz'), [0]), 1000);
+  const stale = begin(unit, 'quiz', 0, first.misses);
+  const newer = recordSession(first, answered(begin(unit, 'quiz'), [1, 2]), 2000);
+  const after = recordSession(newer, answered(stale, []), 3000);
+  assert.deepEqual([...after.misses].sort(), [1, 2]);
+  assert.equal(after.score, newer.score);
+  assert.equal(after.attempts, 2);
+  assert.equal(after.streak, 0);
+  const own = recordSession(after, answered(begin(unit, 'quiz', 0, after.misses), []), 4000);
+  assert.deepEqual(own.misses, []);
+  assert.equal(own.streak, 1);
+  // Question numbers mean something else in another round of the course quiz.
+  const round = (n) => ({ ...unit, round: n });
+  const second = recordSession(undefined, answered(begin(round(1), 'quiz'), [1]), 2000);
+  const old = recordSession(second, answered(begin(round(0), 'quiz', 0, [1]), []), 3000);
+  assert.deepEqual(old.misses, [1]);
+}
 const finishedReading = recordSession(undefined, begin(unit, 'learn', unit.steps.length - 1));
 assert.equal(recordSession(finishedReading, begin(unit, 'learn')).read, true);
 

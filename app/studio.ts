@@ -311,6 +311,12 @@ export function recordSession(old: StudyRecord | undefined, run: Session, now = 
   }
   if (phase === 'results') {
     record.misses = order.filter((_, i) => !attempts[i]?.ok);
+    if (retry && old) {
+      // Another tab may have finished a different round since this retry began.
+      if ((old.round ?? 0) !== (lesson.round ?? 0)) return { ...old, lastStudy: now };
+      // A retry only settles the questions it asked. Keep newer misses from another tab.
+      record.misses.push(...(old.misses ?? []).filter((q) => !order.includes(q)));
+    }
     record.lastTest = now;
     if (record.misses.length === 0) {
       // Same-session retakes must not turn a one-day interval into a month.
