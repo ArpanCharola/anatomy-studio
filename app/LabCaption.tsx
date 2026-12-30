@@ -89,6 +89,8 @@ export function LabCaption({ label, title, path, marks, place, note, more, back,
     <>
       <div className="caption-head float" onKeyDown={(e) => {
         if (!open || e.defaultPrevented) return;
+        // Keep vertical scrolling inside More instead of rotating the model.
+        if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && menu.current?.contains(e.target as Node)) e.stopPropagation();
         // Let links and the Sources disclosure handle their own activation.
         if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
         if (e.key === 'Escape') {
@@ -101,7 +103,7 @@ export function LabCaption({ label, title, path, marks, place, note, more, back,
           <ChevronLeft /> <span>{title}</span>
         </button>
         {more && (
-          <button ref={toggle} className="caption-icon" aria-expanded={open} aria-controls="caption-more" aria-label={t('More')} title={t('More')}
+          <button ref={toggle} className="caption-icon" aria-expanded={open} aria-controls={open ? 'caption-more' : undefined} aria-label={t('More')} title={t('More')}
             onClick={(e) => { e.currentTarget.focus(); setOpen(!open); }}>
             <Ellipsis />
           </button>
