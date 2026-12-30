@@ -51,6 +51,19 @@ const typed = { ...begin(lab, 'quiz'), order: [0, 1, 2, 3, 4], attempts: [{ ...m
 saveQuiz(typed, true, now);
 assert.deepEqual(readQuiz(lab, now).session, typed);
 
+// The stored limit counts UTF-16 units, including both halves of a surrogate pair.
+for (const label of ['x'.repeat(500), '骨'.repeat(500), '🦴'.repeat(250), 'e\u0301'.repeat(250)]) {
+  const boundary = { ...typed, attempts: [{ ...typed.attempts[0], label }] };
+  saveQuiz(boundary, true, now);
+  assert.deepEqual(readQuiz(lab, now).session, boundary);
+  const before = data.get(KEY);
+  const over = { ...boundary, index: 1, attempts: [...boundary.attempts, { ...typed.attempts[0], label: label + 'x' }] };
+  saveQuiz(over, true, now + 1);
+  assert.equal(data.get(KEY), before, 'unreadable attempt must not replace healthy progress');
+  edit((v) => { v.attempts[0].label = label + 'x'; });
+  assert.equal(readQuiz(lab, now), null, 'oversized stored labels remain invalid');
+}
+
 // Expiry and changed questions.
 saveQuiz(run, true, now);
 assert.ok(readQuiz(lab, now + 14 * DAY - 1));

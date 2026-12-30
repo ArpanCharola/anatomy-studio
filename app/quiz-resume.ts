@@ -3,6 +3,8 @@ import { readStoredProgressRecords, readLocal, writeLocal, type Attempt, type Le
 // An unfinished quiz lives apart from the study record and its backup file.
 // It is only a place marker: answers are kept as they were graded.
 const KEY = 'quizzes';
+/** The longest answer a saved quiz can hold. The answer field stops here too. */
+export const MAX_ANSWER = 500;
 export const QUIZ_DAYS = 14;
 const DAY_MS = 86_400_000;
 
@@ -67,6 +69,8 @@ function current(key: string, row: Record<string, unknown>) {
 export function saveQuiz(run: Session, typed: boolean, now = Date.now()) {
   // Opening a quiz without answering must not replace an earlier place.
   if (run.phase !== 'quiz' || !run.attempts.length || run.lesson.id === 'spotter') return;
+  // Never replace a good save with one that could not be read back.
+  if (run.attempts.some((a) => a.label.length > MAX_ANSWER)) return;
   const saved: SavedQuiz = {
     at: now,
     priorGrade: gradeFor(quizKey(run.lesson)).stamp,
@@ -142,7 +146,7 @@ export function readQuiz(lesson: LessonSet, now = Date.now()): UnfinishedQuiz | 
   if (recallRound !== undefined && (!whole(recallRound, Number.MAX_SAFE_INTEGER) || recallRound < 1)) return null;
   const answers: Attempt[] = [];
   for (const [i, a] of attempts.entries()) {
-    if (!object(a) || typeof a.ok !== 'boolean' || typeof a.label !== 'string' || a.label.length > 500) return null;
+    if (!object(a) || typeof a.ok !== 'boolean' || typeof a.label !== 'string' || a.label.length > MAX_ANSWER) return null;
     if (a.typed !== undefined && typeof a.typed !== 'boolean') return null;
     if (a.skipped !== undefined && (a.skipped !== true || a.ok || a.option !== -1)) return null;
     const choices = lesson.questions[order[i]].options?.length ?? 0;

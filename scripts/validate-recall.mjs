@@ -93,6 +93,41 @@ for (const [typed, answer] of [
   ['cranial nerve IV', 'cranial nerve VI'], ['CN 3', 'CN 4'],
   ['left circumflex vein', 'Left circumflex artery'], ['adrenal artery', 'Adrenal gland'],
 ]) assert.ok(!matchRecallAnswer(typed, answer), `${typed} must not match ${answer}`);
+// A trailing letter distinguishes saved structures, even after case folding.
+for (const stem of ['Left renal papilla', 'Right minor calyx', 'Sigmoid vein']) {
+  const answer = stem + ' a';
+  assert.ok(matchRecallAnswer('The ' + stem + ' A.', answer));
+  assert.ok(!matchRecallAnswer(stem, answer));
+  assert.ok(!matchRecallAnswer(stem + ' b', answer));
+  assert.ok(!matchRecallAnswer(answer, stem + ' b'));
+  assert.ok(!matchRecallAnswer(answer, stem));
+  for (const suffix of ['a/b', 'a or b', 'b/a', 'A / B.']) {
+    for (const letter of ['a', 'b']) {
+      assert.ok(!matchRecallAnswer(stem + ' ' + suffix, stem + ' ' + letter), stem + ' ' + suffix);
+    }
+  }
+  assert.ok(matchRecallAnswer('A ' + stem + ' b', stem + ' b'));
+}
+assert.ok(matchRecallAnswer('A renal papilla.', 'Renal papilla'));
+assert.ok(matchRecallAnswer('An adrenal gland.', 'Adrenal gland'));
+assert.ok(matchRecallAnswer('The head of a rib.', 'Head of rib'));
+// English recall must retain the meaning of the complete response.
+for (const [reason, typed, answer] of [
+  ['Russian opposite side', 'левая RCA', 'Right coronary artery'],
+  ['Ukrainian opposite side', 'ліва RCA', 'Right coronary artery'],
+  ['opposite side before LCA', 'права LCA', 'Left coronary artery'],
+  ['negated abbreviation', 'не RCA', 'Right coronary artery'],
+  ['attached qualifier', 'леваяRCA', 'Right coronary artery'],
+  ['trailing qualifier', 'C1 осевой позвонок', 'Atlas'],
+  ['Chinese qualifier', '错误C1', 'Atlas'],
+  ['Greek negation', 'όχι RCA', 'Right coronary artery'],
+  ['Arabic negation', 'لا RCA', 'Right coronary artery'],
+  ['extra non-ASCII digit', 'C1٢', 'Atlas'],
+]) assert.equal(matchRecallAnswer(typed, answer), false, reason);
+for (const typed of ['RCA', ' (RCA) ', '“RCA”', 'RCA.']) {
+  assert.ok(matchRecallAnswer(typed, 'Right coronary artery'), 'punctuated abbreviation: ' + typed);
+}
+
 // Everyday muscle names accepted for the corresponding saved whole-muscle quiz,
 // without allowing the wrong side or an individual head of the muscle.
 for (const [typed, answer] of [

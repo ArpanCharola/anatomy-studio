@@ -344,7 +344,7 @@ export function recordSession(old: StudyRecord | undefined, run: Session, now = 
   return record;
 }
 
-const RECALL_ARTICLES = new Set(['the', 'a', 'an', 'of']);
+const RECALL_ARTICLES = new Set(['the', 'an', 'of']);
 const RECALL_SPELLING: Record<string, string> = {
   oesophagus: 'esophagus',
   oesophageal: 'esophageal',
@@ -445,7 +445,10 @@ function normalizeRecallTokens(value: string): string[] {
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
     .split(/\s+/)
-    .filter((token) => token.length > 0 && !RECALL_ARTICLES.has(token))
+    // Keep a final "a", even before a second letter, so "papilla a/b" cannot match "papilla b".
+    .filter((token, index, tokens) => token.length > 0 && !RECALL_ARTICLES.has(token)
+      && (token !== 'a' || index === tokens.length - 1
+        || (index > 0 && index === tokens.length - 2 && /^[a-z]$/.test(tokens[index + 1]))))
     .map((token) => RECALL_SPELLING[token] ?? token);
 }
 
@@ -513,9 +516,9 @@ export function gradeRecallAnswer(
 }
 
 export function matchRecallAnswer(typed: string, answer: string, aliases?: string[]): boolean {
-  // Dropping a Chinese qualifier from a mixed answer can leave a valid but
-  // unrelated English code. The active language checks these answers in full.
-  if (/\p{Script=Han}/u.test(typed)) return false;
+  // Dropping a word in another script can hide a side or a "not", as in "левая RCA".
+  // The active language still checks these answers in full.
+  if (/[\p{L}\p{M}\p{N}]/u.test(typed.replace(/[a-z0-9]/gi, ''))) return false;
   const typedTokens = normalizeRecallTokens(typed);
   if (!typedTokens.length) return false;
   const baseTargets = [answer, ...(aliases ?? [])].map(normalizeRecallTokens).filter((t) => t.length > 0);
