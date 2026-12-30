@@ -7,7 +7,7 @@
 | Order | Work | Lead | Completion check |
 | --- | --- | --- | --- |
 | 1 | First visit | Interface review | From Explore, find Female, separate structures, reset the view and open a relevant quiz. Record where new users hesitate on phone and desktop before adding controls. |
-| 2 | Female chest wall | Anatomy review | Review one source for pectoralis major. Document donor, side, source IDs, reuse terms, independent segmentation and coverage from origin to insertion in the [quality plan](model-quality-plan.md). Keep it out of assessments pending registration review. |
+| 2 | Female chest wall | Anatomy review | The model shows male muscles fitted to the female bones. Review one directly segmented female source for pectoralis major. Document donor, side, source IDs, reuse terms, independent segmentation and coverage from origin to insertion in the [quality plan](model-quality-plan.md). Keep it out of assessments pending registration review. |
 | 3 | Model downloads | Engineering | Compare the [local measurements](#download-measurements) with the deployed site after release. Verify that a direct quiz link still skips the full reference. |
 | 4 | Offline study | Release testing | On Windows, disconnect after setup, open both models, finish a quiz and reopen the same address to verify progress. Document prerequisites before offering a portable build. |
 | 5 | Contributor tasks | Maintainer | Review [open contributor tasks](#contributor-tasks) and check source and fit evidence before importing geometry. |
