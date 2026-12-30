@@ -65,7 +65,11 @@ export function useLabelPractice(lesson: Practical | undefined, show: (task: Nam
     type: (on: boolean) => { setTyping(on); setPicked(''); setMissed(false); },
     stop: () => { setAt(null); setTyping(false); },
     // A tap on the model places the picked name.
-    tap: (id: string) => { if (picked && task) (task.at || task.ids.includes(id) ? check(picked) : setMissed(true)); },
+    tap: (id: string) => {
+      if (!picked || !task) return;
+      if (task.at || task.ids.includes(id)) check(picked);
+      else setMissed(true);
+    },
   };
 }
 

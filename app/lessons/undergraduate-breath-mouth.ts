@@ -74,7 +74,7 @@ export const breathing = lab('ug-breathing', {
 const incisors = fj(1265, 1266, 1279, 1280, 1258, 1259, 1272, 1273), canines = fj(1267, 1281, 1260, 1274);
 const premolars = fj(1262, 1264, 1277, 1278, 1255, 1257, 1269, 1271), molars = fj(1261, 1263, 1275, 1276, 1254, 1256, 1268, 1270);
 const teeth = [...incisors, ...canines, ...premolars, ...molars], lowerTeeth = fj(1254, 1255, 1256, 1257, 1258, 1259, 1260, 1268, 1269, 1270, 1271, 1272, 1273, 1274);
-const gums = fj(1252, 1253), maxillae = fj(3375, 3269), mandible = 'FJ3289', tongue = 'FJ2761', epiglottis = 'FJ2770';
+const maxillae = fj(3375, 3269), mandible = 'FJ3289', tongue = 'FJ2761', epiglottis = 'FJ2770';
 const under = fj(2768, 2766), sublingual = fj(2767, 2765), glands = [...under, ...sublingual];
 const larynx = fj(2808, 2769), esophagus = 'FJ2563';
 const jawBox: Box = [[-0.045, 1.5, 0.0], [0.045, 1.6, 0.085]];
