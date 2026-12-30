@@ -51,13 +51,13 @@ export const stomachTour = lab('ug-stomach', {
     ), cue: 'Draw a letter J. The long outer side is the greater curvature, and the short inner side is the lesser.' },
     { title: 'Churn and dissolve', short: 'Mixing', only: tubes, focusBounds: close, highlight: [stomach], angle: 20, ...spoken(
       { text: 'Most of the gut has two layers of smooth muscle. The stomach has a third, so it can twist and squeeze food as well as push it.', labels: [[body, 'Body']] },
-      { text: 'Glands in the lining add acid, and an enzyme called pepsin that breaks down protein. The meal becomes a thick liquid, chyme.', labels: [[body, 'Body']] },
+      { text: 'Glands in the lining release acid and pepsinogen. The acid turns pepsinogen into pepsin, which breaks down protein. The meal becomes a thick liquid, chyme.', labels: [[body, 'Body']] },
       { text: 'Acid that strong could burn the stomach itself. A layer of mucus covers the lining, and new cells replace the old ones every few days.', labels: [[stomach, 'Stomach']] },
     ), cue: 'Listen to someone’s belly after a meal. Much of the gurgling is gas and liquid being squeezed along.' },
     { title: 'Guard both ends', short: 'Gates', only: tubes, focusBounds: close, highlight: [duodenum], angle: 0, ...spoken(
       { text: 'At the way out, a thick ring of muscle opens a little at a time. This is the pyloric sphincter.', labels: [[pylorus, 'Pyloric sphincter'], [duodenum, 'Duodenum']] },
       { text: 'Only a few milliliters pass with each squeeze, so the intestine has time to work. A meal takes about two to four hours to leave.', labels: [[pylorus, 'Pyloric sphincter'], [duodenum, 'Duodenum']] },
-      { text: 'The way in is guarded by the lower esophageal sphincter. If it lets acid leak back up, you feel heartburn.', labels: [[cardia, 'Lower esophageal sphincter'], [esophagus, 'Esophagus']], highlight: [esophagus] },
+      { text: 'The way in is guarded by the lower esophageal sphincter. If it lets acid leak back up, you may feel heartburn.', labels: [[cardia, 'Lower esophageal sphincter'], [esophagus, 'Esophagus']], highlight: [esophagus] },
     ), cue: 'Heartburn does not come from the heart. You feel it there because the esophagus runs just behind it. A heart attack can feel similar, so new or crushing chest pain is an emergency.' },
     { title: 'Blood and nerves', short: 'Supply', only: [stomach, spleen, ...celiac, ...arteries, ...vagus, ...spine], focusBounds: close, highlight: arteries, target: 'Arteries of the stomach', angle: 0, ...spoken(
       { text: 'Arteries run along both curves of the stomach. They all come, directly or not, from one short trunk of the aorta, the celiac trunk.', labels: [['FJ3499', 'Left gastric artery'], ['FJ3596', 'Right gastroepiploic artery']] },
