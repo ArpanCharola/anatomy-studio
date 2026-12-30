@@ -7,6 +7,7 @@ import { ToolMenu } from './ToolMenu';
 import { useStructureLabels } from './StructureLabels';
 import { frameWider } from './study-framing';
 import { studyContextIds } from './study-context';
+import { shareLessonURL } from './lesson-share';
 import { drillView, pickLandmark, type DrillState } from './drill-state';
 import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -2085,11 +2086,15 @@ export default function Home() {
         </nav>
         <div className="top-actions">
           {!compareMode && run?.lesson.id !== 'missed-review' &&
-            !(run?.lesson.id === 'spotter' && !run.lesson.spotterKeys) &&
+            !(run?.lesson.id === 'spotter' && !run.lesson.spotterKeys?.length) &&
+            (!run || location.protocol !== 'file:') &&
             (run ? (
               <button
                 className="open-search link-copy"
-                onClick={() => copyLink(location.href, true)}
+                onClick={() => {
+                  const link = shareLessonURL(location.href, run, drill, recallMode, bones);
+                  if (link) return copyLink(link, true);
+                }}
                 title={t('Copy lesson link')}
                 aria-label={t('Copy lesson link')}
               >
