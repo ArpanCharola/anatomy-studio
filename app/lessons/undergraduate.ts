@@ -5,6 +5,8 @@ import { arteryTour, eyeTour, glandTour, jointTour, lymphTour, muscleTour, skele
 import { breathing, mouthTour } from './undergraduate-breath-mouth.ts';
 import { forearm } from './undergraduate-forearm.ts';
 import { stomachTour } from './undergraduate-stomach.ts';
+import { backMuscles } from './undergraduate-back.ts';
+import { spinalCord } from './undergraduate-cord.ts';
 import { spoken } from './spoken.ts';
 import { armNetwork, bellyWall, brainRegions, digestiveTour, headNervesLab, lowerLeg, skull } from './undergraduate-new.ts';
 import { armPulses, axillaryInjury, footDrop, scapularWinging, thighCompartments, wristHand, type Words } from './undergraduate-limbs.ts';
@@ -14,7 +16,7 @@ export const HOME: Record<string, string> = {
   'body-directions': 'foundations', 'ug-digestive-tour': 'abdomen', 'ug-skull': 'head-neck', 'ug-brain-regions': 'head-neck',
   'ug-body-systems': 'foundations', 'ug-body-regions': 'foundations', 'ug-planes': 'foundations', 'ug-cavities': 'foundations', 'ug-belly-map': 'foundations', 'ug-skeleton': 'foundations', 'ug-joints': 'foundations', 'ug-muscles': 'foundations',
   'ug-arteries': 'thorax', 'ug-veins': 'thorax', 'ug-lymph': 'thorax', 'ug-breathing': 'thorax', 'ug-mouth': 'abdomen', 'ug-stomach': 'abdomen', 'ug-eye': 'head-neck', 'ug-glands': 'head-neck',
-  'ug-arm-network': 'upper-limb', 'ug-forearm': 'upper-limb', 'ug-lower-leg': 'lower-limb', 'ug-belly-wall': 'abdomen', 'ug-head-nerves': 'head-neck',
+  'ug-back': 'back', 'ug-spinal-cord': 'back', 'ug-arm-network': 'upper-limb', 'ug-forearm': 'upper-limb', 'ug-lower-leg': 'lower-limb', 'ug-belly-wall': 'abdomen', 'ug-head-nerves': 'head-neck',
 };
 
 // The undergraduate labs. Most show the same structures and ask for the same
@@ -27,7 +29,8 @@ const reworded = (id: string, words: Words): Practical => {
     ...lab,
     ...words,
     id: 'ug-' + id,
-    steps: lab.steps.map((s, i) => ({ ...s, ...words.steps[i] })),
+    // These captions are written by hand, so the cuts made for the preclinical text do not apply.
+    steps: lab.steps.map((s, i) => ({ ...s, sizes: undefined, beats: undefined, ...words.steps[i] })),
     questions: lab.questions.map((q, i) => ({ ...q, ...words.questions[i] })),
   };
 };
@@ -242,6 +245,8 @@ export const UNDERGRADUATE: Practical[] = [
       },
     ],
   }),
+  backMuscles,
+  spinalCord,
   reworded('rotator-cuff', {
     title: 'How the rotator cuff works',
     summary: 'Take off the big shoulder muscle and find the four small ones underneath that hold the joint together and turn the arm.',

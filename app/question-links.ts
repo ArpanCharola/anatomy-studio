@@ -28,6 +28,8 @@ export const reviewMap: Record<string, number[]> = {
   mouth: [2, 1, 3, 4, 5],
   forearm: [4, 1, 5, 3, 4],
   stomach: [2, 3, 4, 5, 5],
+  back: [1, 4, 2, 3, 4],
+  'spinal-cord': [1, 5, 3, 4, 5],
   'lower-leg': [1, 4, 2, 5, 5],
   'belly-wall': [1, 4, 3, 2, 5],
   'head-nerves': [2, 4, 3, 5, 5],
@@ -179,6 +181,10 @@ export const connections: Record<string, string> = {
     'Someone with weak belly muscles breathes well at rest but cannot cough hard. Which part of breathing depends on those muscles?',
   'ug-mouth':
     'After a stroke, someone coughs every time they drink. Which parts of a swallow might be failing, and where is the water going?',
+  'ug-back':
+    'Someone strains their back lifting a heavy box with straight legs. Which back muscles worked hardest, and why does holding the box close to the body help?',
+  'ug-spinal-cord':
+    'After a car crash, someone can shrug and bend the elbows but cannot move the fingers or legs. Roughly where is the cord injured, and how do you know?',
   'ug-stomach':
     'Someone takes a drug that blocks stomach acid. Which part of digestion slows down, and why does their heartburn improve?',
   'ug-forearm':
