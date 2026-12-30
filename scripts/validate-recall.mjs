@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { displayName } from '../app/discovery.ts';
 import { PRACTICALS } from '../app/practicals.ts';
 import { assembleMaleJoints } from '../app/male-joints.ts';
 import { assembleMaleCns } from '../app/male-cns.ts';
@@ -23,6 +24,14 @@ for (const { lab, q } of spotters) {
   assert.doesNotMatch(prompt, /\b(select|locate|click|tap the|either head)\b/i, lab.id + ': picking instruction in recall');
   assert.ok(!prompt.toLowerCase().includes(q.answer.toLowerCase()), lab.id + ': recall prompt contains answer');
   const name = q.correctIds.length === 1 ? models[lab.sex].parts.find((p) => p.id === q.correctIds[0])?.name : undefined;
+  if (name && / \(right\)$/i.test(name) && ['knee-stability', 'orbital-motility'].includes(lab.id)) {
+    const label = displayName(name);
+    const grade = typed => gradeRecallAnswer(typed, lab, q, name, () => false, [name]);
+    assert.ok(grade(label), label);
+    for (const wrong of [label.replace(/^Right /, 'Left '), 'not ' + label, label + ' left', label + ' 2', label + ' artery']) {
+      assert.ok(!grade(wrong), wrong);
+    }
+  }
   const aliases = name ? [name] : undefined;
   assert.ok(matchRecallAnswer(q.answer, q.answer, aliases), `${lab.id}: displayed answer`);
   if (name) assert.ok(matchRecallAnswer(name, q.answer, aliases), `${lab.id}: source name`);

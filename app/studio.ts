@@ -493,6 +493,13 @@ export function gradeRecallAnswer(
   // Authored questions can accept the model's exact label. A saved concept can
   // share one surface with a different structure, so grade the saved name alone.
   const alias = lesson.id !== 'spotter' && question.correctIds?.length === 1 ? surface : undefined;
+  // Accept the exact displayed reordering of a single surface's trailing side.
+  // Do not pass this extra form through synonyms or token stripping.
+  const sided = alias?.match(/^([a-z ]+) \((left|right)\)$/i);
+  if (alias && sided && /^[a-z ]+$/i.test(typed)) {
+    const label = displayName(alias).toLowerCase();
+    if (label === (sided[2] + ' ' + sided[1]).toLowerCase() && typed.toLowerCase() === label) return true;
+  }
   return matchRecallAnswer(typed, question.answer, alias ? [alias] : undefined)
     || (lesson.id !== 'spotter' && matchRecallAnswer(withoutShownSide(typed, question.answer, shown), question.answer))
     || acceptsTranslation(typed, question.answer)
