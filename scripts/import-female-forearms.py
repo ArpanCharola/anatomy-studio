@@ -195,6 +195,9 @@ def spread_out(a, x, n):
 def controls(male, target):
     """Matching points on his and her bones. target(name) gives her bone as a left one."""
     out = []
+    small = ("SCAPHOID", "LUNATE", "CAPITATE", "HAMATE", "TRIQUETRUM", "PISIFORM", "TRAPEZIUM")
+    his, her = (np.array([f(n).mean(0) for n in small]) for f in (lambda n: male.mesh(BONES[n])[0], lambda n: target(n)[0]))
+    wrist = Rotation.align_vectors(her - her.mean(0), his - his.mean(0))[0]
     for k, (name, pid) in enumerate(BONES.items()):
         v, f, _ = male.mesh(pid)
         a, b = sample(v, f, 1500, k), sample(*target(name), 1500, 50 + k)
@@ -216,7 +219,8 @@ def controls(male, target):
             error, m, s, c, z = lay(a, b, starts)
             x = s * (a - c) @ m.T + z if name == "SCAPULA" else long_bone(a, b, m)
         else:
-            starts = [Rotation.from_euler("yxz", (p, q, r), degrees=True) for p in range(-80, 81, 40) for q in (-40, 0, 40) for r in (-10, 30)]
+            # A round wrist bone also fits back to front. Start from the turn of the whole wrist.
+            starts = [Rotation.from_euler("yxz", (p, q, r), degrees=True) * wrist for p in (-20, 0, 20) for q in (-20, 0, 20) for r in (-20, 0, 20)]
             error, m, s, c, z = lay(a, b, starts)
             x = s * (a - c) @ m.T + z
         x = onto(x, a, tree)

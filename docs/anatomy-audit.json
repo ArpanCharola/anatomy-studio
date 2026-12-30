@@ -2745,13 +2745,13 @@
    ],
    "geometry": {
     "parts": 1216,
-    "closed": 696,
-    "open": 463,
-    "nonManifold": 76,
+    "closed": 694,
+    "open": 464,
+    "nonManifold": 78,
     "inconsistentWinding": 4,
     "inverted": 2,
     "withFragments": 57,
-    "degenerateTriangles": 822,
+    "degenerateTriangles": 804,
     "tinyTriangleBudget": 23
    },
    "worstParts": [

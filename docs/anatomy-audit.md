@@ -138,13 +138,13 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 | Check | Male | Female |
 | --- | ---: | ---: |
 | Meshes | 2,470 | 1,216 |
-| Closed, manifold surfaces | 2,200 | 696 |
-| Meshes with holes (boundary edges) | 31 | 463 |
-| Meshes with non-manifold edges | 242 | 76 |
+| Closed, manifold surfaces | 2,200 | 694 |
+| Meshes with holes (boundary edges) | 31 | 464 |
+| Meshes with non-manifold edges | 242 | 78 |
 | Meshes with inconsistent face winding | 0 | 4 |
 | Closed meshes with inverted normals | 0 | 2 |
 | Meshes with small detached fragments | 242 | 57 |
-| Degenerate triangles | 3,411 | 822 |
+| Degenerate triangles | 3,411 | 804 |
 | Meshes under 60 triangles | 5 | 23 |
 
 Detached fragments include structures that are legitimately multi-part, such as intercostal muscles in separate spaces. Holes and non-manifold edges are the actionable defects; holes in the HuBMAP lung segments are walls stored once and shared with a neighbor.
