@@ -105,7 +105,7 @@ const destination = new URL("../docs/review-plates/pleural-sections.svg", import
 const output = svg.join("\n") + "\n";
 if (process.argv.includes("--check")) {
   assert.ok(
-    readFileSync(destination, "utf8") === output,
+    readFileSync(destination, "utf8").replaceAll("\r\n", "\n") === output,
     "Pleural sections changed. Run node scripts/render-pleural-sections.mjs and inspect the new plate.",
   );
 } else {

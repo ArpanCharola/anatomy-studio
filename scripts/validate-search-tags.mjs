@@ -38,7 +38,7 @@ for (const slug of ['cross-section-anatomy', 'pull-apart-anatomy', 'female-anato
 assert.equal(descriptions.size, 3, 'Each viewer page needs its own description');
 
 const robots = read('public/robots.txt');
-assert.match(robots, /^User-agent: \*\nAllow: \/$/m);
+assert.match(robots, /^User-agent: \*\r?\nAllow: \/$/m);
 assert.doesNotMatch(robots, /^Disallow: \S/m, 'Do not block search engines');
 assert(robots.includes(`Sitemap: ${site}sitemap.xml`));
 

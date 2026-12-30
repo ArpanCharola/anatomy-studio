@@ -324,8 +324,8 @@ if (args.has("--json")) {
   if (args.has("--write")) writeFileSync(path, next);
   else if (args.has("--check"))
     assert.equal(
-      existing,
-      next,
+      existing.replaceAll("\r\n", "\n"),
+      next.replaceAll("\r\n", "\n"),
       "Coverage report is stale: run node scripts/audit-learning-coverage.mjs --write",
     );
   else console.log(generated);
