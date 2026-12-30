@@ -45,6 +45,20 @@ function offset(grid: number[], row: number, column: number, rows: number, cols:
   return value;
 }
 
+// The skin was tight over the thighs, so veins and muscle came through it.
+// scripts/fit-male-thigh-skin.py writes these grids. Inner wall first, then outer.
+function thigh(x: number, y: number, z: number) {
+  const across = Math.abs(x);
+  if (y <= 476 || y >= 790 || across >= 190 || x === 0) return 0;
+  const grid = x < 0 ? field.thighRight : field.thighLeft;
+  const row = (y - 484) / 26, col = (z + 100) / 22;
+  const inner = offset(grid, row, col, 12, 10) * fade(90, 36, across) *
+    fade(476, 512, y) * fade(706, 668, y) * fade(8, -14, z) * fade(-104, -48, z);
+  const outer = offset(grid, row, col, 12, 10, 120) * fade(88, 136, across) *
+    fade(480, 524, y) * fade(790, 712, y);
+  return Math.sign(x) * (outer - inner);
+}
+
 function skin(x: number, y: number, z: number) {
   if (y > 1380 && y < 1510 && Math.abs(x) < 74 && z > -25) {
     return offset(field.neck, (y - 1380) / 14, (x + 72) / 12, 11, 13) *
@@ -54,7 +68,8 @@ function skin(x: number, y: number, z: number) {
     return offset(field.torso, (y - 895) / 27, (x + 150) / 25, 19, 13) *
       fade(924, 955, y) * fade(1380, 1368, y) * fade(146, 120, Math.abs(x)) * fade(38, 55, z);
   }
-  if (y <= 65 || y >= 494) return 0;
+  if (y >= 494) return thigh(x, y, z);
+  if (y <= 65) return 0;
   const grid = x < 0 ? field.right : field.left;
   const row = (y - 60) / 28, col = (z + 120) / 20;
   const medial = offset(grid, row, col, 17, 9);
@@ -62,7 +77,7 @@ function skin(x: number, y: number, z: number) {
   const shift = lateral + fade(-96, -60, -Math.abs(x)) * (medial - lateral);
   // Anchor the distal posterior wall around the small saphenous vein.
   const preserve = fade(240, 218, y) * fade(-57, -63, z) * fade(51, 66, Math.abs(x));
-  return (x < 0 ? 1 : -1) * shift * fade(65, 103, y) * fade(494, 451, y) * (1 - preserve);
+  return (x < 0 ? 1 : -1) * shift * fade(65, 103, y) * fade(494, 451, y) * (1 - preserve) + thigh(x, y, z);
 }
 
 export function fitMaleSkin(id: string, positions: Float32Array, normals: Int16Array, indices: Uint32Array) {

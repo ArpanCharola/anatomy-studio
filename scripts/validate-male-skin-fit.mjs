@@ -67,6 +67,7 @@ function shape(m, fitted) {
     assert.equal(p.y, q.y);
     if (m.id === skin) {
       assert.ok((p.y > 65 && p.y < 494 && p.z === q.z && p.distanceTo(q) < 11.1) ||
+        (p.y > 476 && p.y < 790 && p.z === q.z && Math.abs(p.x) < 190 && p.distanceTo(q) < 8.3) ||
         (p.y > 924 && p.y < 1380 && p.x === q.x && Math.abs(p.x) < 146 && p.z > 38 &&
           p.distanceTo(q) < 5) ||
         (p.y > 1380 && p.y < 1510 && p.x === q.x && Math.abs(p.x) < 74 &&
@@ -89,7 +90,9 @@ function shape(m, fitted) {
     if (f.equals(g)) continue;
     assert.ok(n.dot(q) > 0.90, m.id + ' inverted or over-rotated triangle');
     const ratio = g.getArea() / f.getArea();
-    assert.ok(ratio > 0.73 && ratio < 1.34, m.id + ' triangle area');
+    // Slivers a few millimeters wide on the thigh stretch more for the same small move.
+    const sliver = m.id === skin && f.getArea() < 25 && f.a.y > 476 && f.a.y < 790;
+    assert.ok(sliver ? ratio > 0.55 && ratio < 1.8 : ratio > 0.73 && ratio < 1.34, m.id + ' triangle area');
   }
   assert.ok(Math.abs(volume1 / volume0 - 1) < (heads.includes(m.id) ? 0.02 : 0.003), m.id + ' volume change');
 }
@@ -99,7 +102,7 @@ source.forEach((m, i) => shape(m, changed[i]));
 // surface that has moved completely through a wall, so also check depth below.
 function contacts(items) {
   const counts = new Map();
-  const inRegion = box => (box.max.y >= 40 && box.min.y <= 520) ||
+  const inRegion = box => (box.max.y >= 40 && box.min.y <= 745) ||
     (box.max.y >= 895 && box.min.y <= 1400 && box.max.x >= -174 && box.min.x <= 174 && box.max.z >= 5) ||
     (box.max.y >= 1340 && box.min.y <= 1540 && box.max.x >= -110 && box.min.x <= 110 && box.max.z >= -55);
   const record = key => counts.set(key, (counts.get(key) ?? 0) + 1);
@@ -117,6 +120,11 @@ function contacts(items) {
       const points = crossingPoints(a.face, b.face);
       if (points.some(p => p.y > 1405 && p.y < 1490 && p.z > 0)) record('neck ' + id);
       if (points.some(p => p.y > 95 && p.y < 465)) record('leg ' + id);
+      // The skin has two walls. Parts may touch the inner one, but must stay under the outer one.
+      const [p, q, r] = (a.id === skin ? a : b).face;
+      const away = new Vector3().crossVectors(q.clone().sub(p), r.clone().sub(p));
+      const outer = away.x * (p.x - 85 * Math.sign(p.x)) + away.z * (p.z + 20) > 0;
+      if (outer && points.some(p => p.y > 506 && p.y < 722 && Math.abs(p.x) < 190)) record('thigh ' + id);
     },
   });
   for (const m of items) visit(m, true);
@@ -129,7 +137,7 @@ function contacts(items) {
 }
 const before = contacts(source), after = contacts(changed);
 for (const key of after.keys()) {
-  if (!key.startsWith('neck ') && !key.startsWith('leg ')) assert.ok(before.has(key), 'new contact ' + key);
+  if (!/^(neck|leg|thigh) /.test(key)) assert.ok(before.has(key), 'new contact ' + key);
 }
 const cleared = [
   ...trunk.map(id => 'torso ' + id),
@@ -173,4 +181,6 @@ for (const side of [0, 1]) {
       'posterior branch depth ' + side + ' at ' + y);
   }
 }
+for (const id of [...veins, 'FJ1423', 'FJ1423M']) assert.ok(before.has('thigh ' + id), 'missing baseline thigh ' + id);
+assert.deepEqual([...after.keys()].filter(key => key.startsWith('thigh ')), [], 'a part comes through the thigh skin');
 console.log('Male skin, calf muscle and venous clearance passed on ' + (built ? 'built' : 'source') + ' geometry.');
