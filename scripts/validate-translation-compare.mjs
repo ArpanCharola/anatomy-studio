@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -120,7 +120,7 @@ try {
   ]) {
     const bad = join(temporary, `bad-${++count}.csv`);
     writeFileSync(bad, content);
-    const name = bad.split('/').at(-1).replace('.', '\\.');
+    const name = basename(bad).replace('.', '\\.');
     for (const args of [[bad, good], [good, bad]]) {
       fails(args, new RegExp(`${name}, record ${record}: ${problem}`));
     }
