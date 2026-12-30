@@ -20,6 +20,11 @@ const pages = {
 const html = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const review = 'No instructor or anatomist has reviewed this course yet, and some parts of the 3D models are estimates. It is for learning, not diagnosis.';
 
+function labDescription(summary) {
+  const full = `${summary} A free 3D lab in your browser, no account needed.`;
+  return full.length <= 170 ? full : summary;
+}
+
 function page({ path, title, heading, description, image, alt, body }) {
   assert(title.length <= 65, title);
   assert(description.length >= 70 && description.length <= 170, `${path}: description is ${description.length} characters`);
@@ -68,18 +73,19 @@ ${body(up)}
   return site + path;
 }
 
+const undergraduate = '?lang=en&amp;level=undergraduate';
 const blocks = chaptersFor('undergraduate');
 const labs = blocks.flatMap((b) => b.labs);
 const written = [];
 for (const [id, { slug, title, alt }] of Object.entries(pages)) {
   const lab = labs.find((l) => l.id === id);
   assert(lab, id);
-  const open = (up, step) => `${up}?practical=${id}${step ? `&amp;step=${step}` : ''}`;
+  const open = (up, step) => `${up}${undergraduate}&amp;practical=${id}${step ? `&amp;step=${step}` : ''}`;
   const near = blocks.find((b) => b.labs.includes(lab)).labs.filter((l) => l !== lab).slice(0, 4);
-  const link = (l, up) => pages[l.id] ? `${up}labs/${pages[l.id].slug}/` : `${up}?practical=${l.id}`;
+  const link = (l, up) => pages[l.id] ? `${up}labs/${pages[l.id].slug}/` : `${up}${undergraduate}&amp;practical=${l.id}`;
   written.push(page({
     path: `labs/${slug}/`, title: `${title}`, heading: lab.title, alt, image: `labs/${slug}.jpg`,
-    description: `${lab.summary} A free 3D lab in your browser, no account needed.`.slice(0, 170),
+    description: labDescription(lab.summary),
     body: (up) => `  <a href="${up}">← Anatomy Studio</a>
   <h1>${html(lab.title)}</h1>
   <p>${html(lab.summary)}</p>
@@ -126,12 +132,12 @@ written.push(page({
   body: (up) => `  <a href="${up}">← Anatomy Studio</a>
   <h1>Free 3D anatomy labs for beginners</h1>
   <p>Each lab takes about ten minutes. You turn a real 3D model, read a few short captions, place names on the parts and take a five-question quiz. No background is needed.</p>
-  <nav><a href="${up}?course=1&amp;level=undergraduate">Open the course</a><a href="${up}?course=1&amp;level=preclinical">Labs for medical students</a></nav>
+  <nav><a href="${up}${undergraduate}&amp;course=1">Open the course</a><a href="${up}?course=1&amp;level=preclinical">Labs for medical students</a></nav>
 ${blocks.map((b) => `  <section>
     <h2>${html(b.title)}</h2>
     <p>${html(b.summary)}</p>
     <ul>
-${b.labs.map((l) => `      <li><a href="${pages[l.id] ? `${pages[l.id].slug}/` : `${up}?practical=${l.id}`}">${html(l.title)}</a>. ${html(l.summary)}</li>`).join('\n')}
+${b.labs.map((l) => `      <li><a href="${pages[l.id] ? `${pages[l.id].slug}/` : `${up}${undergraduate}&amp;practical=${l.id}`}">${html(l.title)}</a>. ${html(l.summary)}</li>`).join('\n')}
     </ul>
   </section>`).join('\n')}`,
 }));
