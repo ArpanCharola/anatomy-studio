@@ -4433,6 +4433,7 @@ export const terms: Record<string, string[]> = {
   'Temporo-occipital branch of right middle cerebral artery': ['Ramo temporoccipital da artéria cerebral média direita'],
   'Tendinous arch of levator ani': ['Arco tendinoso do levantador do ânus'],
   'Tendon': ['Tendão'],
+  'Tendon of left levator palpebrae superioris': ['Tendão do levantador da pálpebra superior esquerda'],
   'Tendon of levator palpebrae superioris': ['Tendão do levantador da pálpebra superior'],
   'Tendon of right levator palpebrae superioris': ['Tendão do levantador da pálpebra superior direita'],
   'Tensor fasciae latae': ['Tensor da fáscia lata', 'músculo tensor da fáscia lata'],
