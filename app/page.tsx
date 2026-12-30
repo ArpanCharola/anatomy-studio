@@ -86,7 +86,6 @@ import {
   beginRecall,
   initial,
   lessonScene,
-  reviewScene,
   linkedLesson,
   gradeRecallAnswer,
   sourceLesson,
@@ -103,6 +102,7 @@ import {
   visibleIds,
   verifiedScene,
   canReuseExplorer,
+  reviewScene,
 } from './studio';
 import { quizCursor, readQuiz, withQuizLock } from './quiz-resume';
 import AnatomyScene from './scene';
@@ -135,7 +135,8 @@ import { canPairCT, initialCut } from './ct-reference';
 import { freshHints, plainVisit, type HintProgress } from './first-hints';
 import type { Level } from './curriculum';
 import type { NameTask, Practical } from './practicals';
-import { captioned } from './LabCaption';
+import { captioned, handwritten } from './LabCaption';
+import { wholeNames } from './captions';
 import { LabelPractice, useLabelPractice } from './LabelPractice';
 import type { TurnListener } from './FirstHints';
 import { loadAgain } from './load-again';
@@ -279,7 +280,7 @@ export default function Home() {
   const deferExplorer =
     compareMode || bootingPractical || (startEar && overlay === 'ear') || (!run && overlay === 'library' && urlParams.has('course'));
   // The undergraduate labs are written in English only for now.
-  useEnglishOnly(!!run && captioned(run.lesson) && overlay !== 'library');
+  useEnglishOnly(!!run && handwritten(run.lesson) && overlay !== 'library');
   const [reload, setReload] = useState(0);
   const source = bones ? boneSource : edition(body);
   const manifest = pack ? './models/study-' + body + '.json' : source.manifest;
@@ -598,7 +599,8 @@ export default function Home() {
   const active = useMemo(() => activeSystems(scene, parts), [scene, parts]);
   const [beat, setBeat] = useState(0);
   const previewTail = useRef(false);
-  const captions = !!run && !drill && captioned(run.lesson);
+  const inBar = !!run && (run.phase !== 'learn' || captioned(run.lesson));
+  const captions = inBar && !drill;
   // The note follows the lesson while it is open. A tapped part takes over until the next caption.
   const [noteOpen, setNoteOpen] = useState(false);
   const noteFor = (id?: string) => (id ? run?.lesson.notes?.find((n) => n.ids.includes(id)) : undefined);
@@ -651,6 +653,11 @@ export default function Home() {
   }, [names, run, beat, naming.at, naming.done, naming.typing, overlay]);
   // Name the parts on the model: what the caption describes, or the answer once a question is graded.
   const taught = useMemo(() => {
+    if (drill?.result) {
+      const { item, picked, result } = drill;
+      const id = result === 'found' && picked && item.ids.includes(picked) ? picked : item.ids[0];
+      return [{ id, name: item.answer, target: true }];
+    }
     if (!run || !captions) return [];
     if (placing) return naming.label ? [naming.label] : [];
     const { lesson, phase, index } = run;
@@ -663,16 +670,28 @@ export default function Home() {
         return has && (has === note ? 'open' as const : 'closed' as const);
       };
       const names = (now?.labels ?? []).map(([id, name]) => ({ id, name, target: lit.has(id), note: mark(id) }));
+      // Labs captioned from their own text name what the step highlights, in the reader's language.
+      if (step.sizes) {
+        const own = step.highlight.map((id) => displayName(parts.get(id)?.name ?? ''));
+        const whole = wholeNames(own);
+        for (const [i, id] of step.highlight.entries()) {
+          // Fall back to the part's own name where the whole has no translation yet.
+          const english = whole[i];
+          const name = anatomy(english) ?? (locale === 'en' ? english : anatomy(own[i]) ?? own[i]);
+          if (english && names.length < 3 && !names.some((n) => n.name === name)) names.push({ id, name, target: true, note: undefined });
+        }
+      }
       const tapped = inspectIds[0];
       return tapped && inspect && !names.some((n) => n.id === tapped)
         ? [...names, { id: tapped, name: inspect, target: false, note: mark(tapped) }]
         : names;
     }
     const q = lesson.questions[run.order[index]];
-    return phase === 'quiz' && run.attempts[index] && q.correctIds?.length
-      ? [{ id: q.correctIds[0], name: q.answer, target: true }]
-      : [];
-  }, [run, captions, beat, inspect, inspectIds, note, placing, naming.label]);
+    if (phase !== 'quiz' || !run.attempts[index] || !q.correctIds?.length) return [];
+    // A review step can show only some of the accepted structures.
+    const id = q.correctIds.find((key) => scene.selected.includes(key)) ?? q.correctIds[0];
+    return [{ id, name: q.answer, target: true }];
+  }, [run, captions, drill, beat, inspect, inspectIds, note, placing, naming.label, parts, anatomy, scene.selected]);
   const labels = useStructureLabels(chosen, visible, exploring && !grid && !scene.clip, taught, openNote);
   useEffect(() => { labels.clear(); }, [assetKey, compareMode, !!run]);
   const valid = useMemo(() => !unit || !atlas || verifiedScene(unit, atlas), [unit, atlas]);
@@ -1421,7 +1440,7 @@ export default function Home() {
       } else if (next.lesson.id !== 'missed-review') {
         url.searchParams.set('practical', next.lesson.id);
         // Keep the course context on reload without changing the learner's saved preference.
-        if (captioned(next.lesson) || linkedLevel === 'undergraduate' || linkedLevel === 'preclinical')
+        if (handwritten(next.lesson) || linkedLevel === 'undergraduate' || linkedLevel === 'preclinical')
           url.searchParams.set('level', level);
         if (maleOnly && next.lesson.sex === 'male') url.searchParams.set('track', 'male');
         if (next.lesson.round != null) url.searchParams.set('round', String(next.lesson.round));
@@ -2011,7 +2030,7 @@ export default function Home() {
 
   return (
     <main
-      className={`studio ${compareMode ? 'is-comparing' : ''} ${!compareMode && showLayers ? 'has-layers' : ''} ${!compareMode && detail ? 'has-detail' : ''} ${!compareMode && run ? 'is-studying' : ''} ${!compareMode && captions ? 'is-captioned' : ''} ${!compareMode && grid ? 'has-inventory' : ''} ${!compareMode && dissect ? 'dissecting' : ''} ${draggingPart ? 'dragging-part' : ''}`}
+      className={`studio ${compareMode ? 'is-comparing' : ''} ${!compareMode && showLayers ? 'has-layers' : ''} ${!compareMode && detail ? 'has-detail' : ''} ${!compareMode && run ? 'is-studying' : ''} ${!compareMode && inBar ? 'is-captioned' : ''} ${!compareMode && grid ? 'has-inventory' : ''} ${!compareMode && dissect ? 'dissecting' : ''} ${draggingPart ? 'dragging-part' : ''}`}
     >
       <div className="stage-grain" aria-hidden="true" />
       <div ref={aperture} className="aperture" aria-hidden="true" />
@@ -2449,16 +2468,7 @@ export default function Home() {
                 });
               else setScene(reviewScene(run, idx, scene.reset + 1));
             }}
-            inspect={inspect}
-            inspectIds={inspectIds}
             atlas={atlas}
-            onFocusIds={(ids, label) => {
-              setInspect(label);
-              setInspectIds(ids);
-              setScene((s) => s.studyWide
-                ? { ...s, selected: ids, rotate: false }
-                : { ...s, selected: ids, focus: ids, focusBounds: undefined, rotate: false, reset: s.reset + 1 });
-            }}
             onResetView={reset}
             labMove={labMove}
             onToggleLabMove={run.phase === 'learn' && !drill ? toggleStudyMove : undefined}
@@ -2472,17 +2482,6 @@ export default function Home() {
               : undefined}
             bodyContext={bodyContext && hasSkin}
             onToggleBodyContext={hasSkin ? toggleBodyContext : undefined}
-            unselect={() => {
-              setInspect('');
-              setInspectIds([]);
-              const activeStep = run.lesson.steps[run.index];
-              setScene((s) => ({
-                ...s,
-                selected: activeStep.highlight,
-                focus: activeStep.focus ?? activeStep.only,
-                focusBounds: s.studyWide ? s.focusBounds : activeStep.focusBounds,
-              }));
-            }}
             recallMode={recallMode}
             onRecallMode={toggleRecallMode}
             answerRecall={gradeRecall}

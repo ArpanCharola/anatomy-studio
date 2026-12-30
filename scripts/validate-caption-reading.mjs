@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import { UNDERGRADUATE } from '../app/lessons/undergraduate.ts';
 import { advanceReading, begin } from '../app/studio.ts';
 
+// A beginner lab that borrows its scenes must keep its own handwritten captions.
+for (const l of UNDERGRADUATE) for (const [i, step] of l.steps.entries()) {
+  assert.equal(step.sizes, undefined, `${l.id} step ${i + 1} is cut like a preclinical lab`);
+  assert(step.beats?.length && step.beats.every(b => b.text.trim()), `${l.id} step ${i + 1} has a blank caption`);
+}
+
 const lab = UNDERGRADUATE.find(l => l.id === 'ug-rotator-cuff');
 assert.equal(lab.names.length, 4);
 const learn = index => begin(lab, 'learn', index);

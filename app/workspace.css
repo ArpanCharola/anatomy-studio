@@ -827,16 +827,6 @@
   .lab-tools.float { max-width: 100%; }
 }
 @media (max-width: 850px), (max-height: 550px) {
-  .study .lab-view-toolbar:has(.lab-move-mobile) { padding-inline: 6px; gap: 4px; }
-  .study .lab-view-toolbar:has(.lab-move-mobile) button {
-    flex: 1 1 min-content;
-    min-width: 0;
-    flex-direction: column;
-    gap: 2px;
-    white-space: normal;
-    overflow-wrap: break-word;
-  }
-  .study .lab-view-toolbar button span { max-width: 100%; }
   .studio.is-studying:has(.lab-tools) .aperture { bottom: max(var(--floor), 30px); }
 }
 @media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {

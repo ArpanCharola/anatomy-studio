@@ -18,6 +18,7 @@ import { withGuides } from '../app/guides.ts';
 import { displayName, prepareAtlas, searchBySource } from '../app/discovery.ts';
 import { lookupSelection, selectionKey, structureURL, spotterURL } from '../app/explorer-state.ts';
 import { PRACTICALS } from '../app/practicals.ts';
+import { captionFault } from '../app/captions.ts';
 import { gradeRecallAnswer, matchRecallAnswer, recallNeedsSide, recallPrompt, spotterSet } from '../app/studio.ts';
 
 const cases = {
@@ -128,6 +129,9 @@ for (const [locale, rules] of Object.entries(cases)) {
   assert.ok(!language.acceptsAnswer('', 'Heart'));
   let count = 0;
   for (const lab of PRACTICALS) {
+    for (const step of lab.steps) {
+      if (step.sizes) assert.equal(captionFault(course[step.text], step.sizes), undefined, `${locale} ${lab.id} / ${step.title}`);
+    }
     for (const q of lab.questions) {
       if (q.correctIds?.length) {
         const answer = course[q.answer];

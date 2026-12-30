@@ -1,3 +1,4 @@
+import { captionLab } from './captions.ts';
 import { BLOCKS } from './course-content.ts';
 import { applied } from './lessons/applied.ts';
 import { maleCoronary, maleKnee, maleOrbital } from './lessons/male-unlocked.ts';
@@ -44,6 +45,8 @@ export type PracticalStep = {
   // The name of this stretch on a captioned lab's path.
   short?: string;
   beats?: Beat[];
+  // Sentences in each caption, when the captions are cut from the step's own text.
+  sizes?: number[];
   title: string;
   text: string;
   only: string[];
@@ -1638,4 +1641,4 @@ export const PRACTICALS: Practical[] = [
   orbitalPractical,
   cranialNervesBrainstem,
   ...applied,
-].map(lesson => ({ ...lesson, blockId: BLOCKS.find(block => block.lessons.includes(lesson.id))?.id }));
+].map(lesson => ({ ...captionLab(lesson), blockId: BLOCKS.find(block => block.lessons.includes(lesson.id))?.id }));

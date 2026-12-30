@@ -344,8 +344,7 @@ details[open] > summary svg:last-child {
   height: 16px;
 }
 .overline,
-.category,
-.study-index {
+.category {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1058,8 +1057,7 @@ button.model-caption:hover {
 .panel-head,
 .dialog-heading,
 .actions-row,
-.dialog-foot,
-.study-index {
+.dialog-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1154,8 +1152,7 @@ h2 {
   color: var(--ink);
 }
 .members svg,
-.sources svg,
-.answer-review summary svg {
+.sources svg {
   width: 15px;
   height: 15px;
 }
@@ -1288,49 +1285,6 @@ h2 {
 .back-link:hover {
   color: var(--ink);
 }
-.lesson-progress {
-  padding: 12px 22px 10px;
-  border-top: 1px solid var(--line);
-}
-.study-index {
-  font-size: 10px;
-  letter-spacing: 0.09em;
-}
-.study-index span:first-child {
-  color: var(--accent);
-}
-.progress-line {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  height: 23px;
-}
-.progress-line > * {
-  flex: 1;
-  height: 21px;
-  position: relative;
-}
-.progress-line > *::before {
-  content: '';
-  height: 4px;
-  background: var(--fill);
-  display: block;
-  border-radius: 8px;
-  width: 100%;
-  position: absolute;
-  inset-block-start: 8px;
-}
-.progress-line .done::before,
-.progress-line .current::before,
-.progress-line button:hover::before {
-  background: var(--accent);
-}
-.progress-line .correct::before {
-  background: var(--good);
-}
-.progress-line .incorrect::before {
-  background: var(--bad);
-}
 .study .reader-scroll {
   padding-top: 5px;
 }
@@ -1459,31 +1413,10 @@ h2 {
 .feedback b {
   font-weight: 590;
 }
-.study .reader-scroll .feedback p,
-.study .reader-scroll .answer-review p {
+.study .reader-scroll .feedback p {
   font-size: 13px;
   line-height: 1.5;
   margin-top: 5px;
-}
-.feedback .your-answer {
-  margin-bottom: 7px;
-}
-.score-note {
-  margin-bottom: 16px;
-}
-.answer-review {
-  padding-block: 8px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-}
-.answer-review summary {
-  font-weight: 540;
-  min-height: 31px;
-}
-.answer-review strong {
-  font-weight: 550;
-  display: block;
-  margin-top: 8px;
 }
 .good {
   color: var(--good);
@@ -1553,9 +1486,6 @@ h2 {
   .study .panel-head {
     min-height: 46px;
     padding-block: 5px;
-  }
-  .study .lesson-progress {
-    padding-block: 7px 5px;
   }
   .study .reader-scroll h2 {
     font-size: 25px;
@@ -1698,9 +1628,6 @@ h2 {
   }
   .reader .panel-head {
     padding-inline: 16px 10px;
-  }
-  .reader .lesson-progress {
-    padding-inline: 17px;
   }
   .detail-actions,
   .study-actions {
@@ -1901,19 +1828,6 @@ h2 {
     font-size: 10.5px;
     margin-bottom: 6px;
   }
-  .reader .lesson-progress {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 3px 16px;
-  }
-  .progress-line {
-    flex: 1;
-  }
-  .study-index {
-    gap: 9px;
-    font-size: 10px;
-  }
   .detail-actions,
   .study-actions {
     flex-direction: row;
@@ -2012,13 +1926,6 @@ h2 {
     height: 32px;
     width: 31px;
   }
-  .reader .study-index {
-    display: none;
-  }
-  .reader .lesson-progress {
-    height: 13px;
-    border: 0;
-  }
   .reader .panel-head {
     min-height: 36px;
   }
@@ -2069,16 +1976,6 @@ h2 {
   .reader .panel-head {
     min-height: 34px;
     padding-block: 1px;
-  }
-  .reader .lesson-progress {
-    padding-block: 0;
-    height: 14px;
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-  .reader .progress-line {
-    flex: 1;
   }
   .reader .reader-scroll .category {
     font-size: 10.5px;

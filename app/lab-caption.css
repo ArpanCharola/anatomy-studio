@@ -20,6 +20,7 @@
   z-index: 6;
 }
 .caption-course { display: inline-flex; align-items: center; gap: 5px; min-width: 0; min-height: 32px; padding-right: 6px; color: var(--ink); font-size: 13.5px; }
+.caption-head .caption-course { flex-shrink: 1; }
 .caption-course span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .caption-course svg { flex: none; width: 15px; color: var(--muted); }
 .caption-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--muted); }
@@ -102,6 +103,9 @@
 .caption-path button:is(:hover, :focus-visible) span { opacity: 1; }
 .caption-path.is-quiz { padding-bottom: 12px; }
 .caption-path.is-quiz i { flex: 1; }
+.caption-path.is-quiz span:not(.sr-only) { color: var(--muted); font-size: 12px; }
+/* Every missed question of a course quiz stays reachable without covering the model. */
+.lab-caption[data-quiz] .caption-choices { max-height: 34dvh; overflow-y: auto; }
 .caption-path .now { background: var(--ink); }
 .caption-path .correct { background: var(--good); }
 .caption-path .incorrect { background: var(--accent); }
@@ -144,7 +148,13 @@
 .caption-choices { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 .caption-choices button { min-height: 36px; padding: 0 13px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 14px; }
 .caption-choices button:hover { border-color: var(--ink); }
-.lab-caption .recall-form { margin-top: 9px; }
+.caption-choices .answer-review { width: 100%; grid-column: 1 / -1; font-size: 14px; }
+.caption-choices .answer-review summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; list-style: none; }
+.caption-choices .answer-review summary::-webkit-details-marker { display: none; }
+.caption-choices .answer-review svg { width: 16px; color: var(--muted); }
+.caption-choices .answer-review[open] svg { transform: rotate(180deg); }
+.caption-choices .answer-review p { margin: 0 0 8px; color: var(--body); overflow-wrap: anywhere; }
+.lab-caption .recall-form { grid-template-columns: minmax(0, 1fr); margin-top: 9px; }
 
 .anatomy-labels .lab-label {
   position: absolute;
@@ -195,6 +205,20 @@
   .lab-caption .caption-arrow { width: 44px; height: 44px; }
   .caption-next button:not(.caption-arrow) { min-height: 44px; }
   .anatomy-labels .lab-label { padding: 4px 7px; font-size: 12px; }
+}
+
+/* Long labels in some languages take two lines instead of leaving the bar. */
+.caption-next { min-width: 0; }
+.caption-next button:not(.caption-arrow) { min-width: 0; white-space: normal; line-height: 1.25; }
+@media (max-width: 700px) {
+  /* Results and practice end with a named button, which needs the whole row in most languages. */
+  .lab-caption[data-quiz] .caption-next:has(> .primary:not(.caption-arrow)) { grid-column: 1 / -1; justify-self: stretch; margin-top: 4px; }
+  .lab-caption[data-quiz] .caption-next:has(> .primary:not(.caption-arrow)) > button { flex: 1 1 0; justify-content: center; padding-block: 6px; text-align: center; }
+  .lab-caption[data-quiz]:has(.caption-next > .primary:not(.caption-arrow)) .caption-path { grid-column: 1 / -1; }
+  .lab-caption[data-quiz] .caption-next > .primary:not(.caption-arrow) { flex-grow: 1.5; }
+  .lab-caption[data-quiz] .caption-next > :not(.caption-arrow) svg { display: none; }
+  .lab-caption[data-quiz] .caption-next:has(> .name-mode:only-child) { grid-column: 1 / -1; }
+  .lab-caption[data-quiz] .caption-next > .name-mode:only-child { flex-shrink: 1; min-width: 0; white-space: normal; text-align: end; }
 }
 
 /* Guided reading only. Quiz and label practice retain their own floor rules. */
@@ -305,6 +329,5 @@
 }
 
 @media (max-width: 540px) and (orientation: portrait) {
-  .caption-head .caption-course { flex-shrink: 1; }
   .caption-course span { white-space: normal; text-wrap: balance; text-align: start; }
 }

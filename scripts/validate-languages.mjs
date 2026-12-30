@@ -30,6 +30,7 @@ import { SECTION_LABELS, SECTION_NOTES } from '../app/section-labels.ts';
 import { MANIFESTS, LEVEL_LANDMARKS, levelName, bodyZones } from '../app/section-reference.ts';
 import { lookupSelection, selectionKey, spotterURL, structureURL } from '../app/explorer-state.ts';
 import { PRACTICALS } from '../app/practicals.ts';
+import { captionFault } from '../app/captions.ts';
 import { connections } from '../app/question-links.ts';
 import { landmarkDrills } from '../app/landmark-drills.ts';
 import { BLOCKS } from '../app/course-content.ts';
@@ -296,6 +297,7 @@ for (const b of BLOCKS) {
 for (const lab of PRACTICALS) {
   [lab.title, lab.region, lab.summary, ...lab.objectives, connections[lab.id]].forEach(check);
   for (const s of lab.steps) [s.title, s.text, s.clinical, s.cue].forEach(check);
+  for (const s of lab.steps) if (s.sizes && course[s.text]) assert.equal(captionFault(course[s.text], s.sizes), undefined, `es ${lab.id} / ${s.title}`);
   for (const [index, q] of lab.questions.entries()) {
     const review = reviewDemonstration(lab.steps[reviewIndex(lab, index)], q);
     [review.text, review.cue, review.clinical].forEach(check);

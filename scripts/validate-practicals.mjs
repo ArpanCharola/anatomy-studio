@@ -107,6 +107,10 @@ const targets = new Map([
   ['Canine', [/secondary canine tooth$/, 4]],
   ['Tongue', [/^Tongue$/, 1]],
   ['Greater omentum', [/^Greater omentum$/, 1]],
+  ['Latissimus dorsi', [/^(Right|Left) latissimus dorsi$/, 2]],
+  ['Anterior horn', [/^Anterior horn of spinal cord$/, 1]],
+  ['Rhomboids', [/^(Right|Left) rhomboid (major|minor)$/, 4]],
+  ['Iliocostalis', [/^(Right|Left) iliocostalis (lumborum|thoracis|cervicis)$/, 6]],
   ['Extensor digitorum', [/^Right extensor digitorum$/, 1]],
   ['Pronator quadratus', [/^Right pronator quadratus$/, 1]],
   ['Cecum', [/^Caecum$/, 1]],
@@ -348,7 +352,7 @@ for (const lesson of PRACTICALS) {
   // Captions and labels on the model. A label can only name a part the step shows.
   for (const step of lesson.steps) for (const [n, beat] of (step.beats ?? []).entries()) {
     const label = `${lesson.id} / ${step.title} / caption ${n + 1}`;
-    assert(beat.text.trim() && beat.text.split(/\s+/).length <= 34, label + ' is too long for one caption');
+    assert(beat.text.trim() && (step.sizes || beat.text.split(/\s+/).length <= 34), label + ' is too long for one caption');
     assert(n || (!beat.highlight && beat.angle == null), label + ' must use the step view');
     for (const [id, name] of beat.labels ?? []) {
       const place = id[0] === '@' && id.slice(1).split(',').map(Number);

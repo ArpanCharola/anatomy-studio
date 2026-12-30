@@ -1,100 +1,11 @@
 /* Labs and quizzes */
-.clinical-note {
-  margin-top: 14px;
-  padding: 12px 0 0;
-  border-top: 1px solid var(--line);
-  border-left: 0;
-  border-radius: 0;
-  background: transparent;
-}
-.clinical-note b {
-  display: block;
-  font-size: 11.5px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--muted);
-  font-weight: 500;
-}
-.study .reader-scroll .clinical-note p {
-  margin-top: 5px;
-  font-size: 13.5px;
-  line-height: 1.58;
-  color: var(--body);
-}
 .study-actions .quiet svg {
   height: 14px;
   width: 14px;
 }
-.lab-context {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 14px 0 0;
-  width: 100%;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  min-height: 43px;
-  color: var(--muted);
-  font-weight: 510;
-  font-size: 12.5px;
-  justify-content: start;
-  text-align: left;
-}
-.lab-context svg {
-  height: 15px;
-  width: 15px;
-}
-.lab-context svg:last-child {
-  margin-left: auto;
-}
-.lab-context:hover {
-  text-decoration: underline;
-}
-.study .feedback .review-step,
-.answer-review .review-step {
-  font-weight: 520;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-  color: var(--body);
-  font-size: 12.5px;
-  text-align: left;
-}
-.review-step svg {
-  width: 14px;
-  height: 14px;
-}
-.review-step:hover {
-  text-decoration: underline;
-}
-.study .lesson-review {
-  padding: 11px 0 5px;
-  font-size: 13px;
-}
-.study .lesson-review p {
-  margin-top: 6px;
-}
-.study .lesson-review .outline {
-  font-size: 12.5px;
-  min-height: 33px;
-  margin-top: 10px;
-}
 .study .reader-scroll {
   padding-top: 6px;
   padding-bottom: 34px;
-}
-.study .study-index {
-  font-size: 11.5px;
-  letter-spacing: 0;
-  text-transform: none;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-.study .study-index span:first-child {
-  color: var(--ink);
 }
 .study .reader-scroll .category {
   display: block;
@@ -130,52 +41,6 @@
 }
 
 /* Pre-practical self-check */
-.self-check {
-  margin-top: 12px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
-  padding: 0;
-}
-.self-check summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 36px;
-  font-size: 12.5px;
-  font-weight: 520;
-  color: var(--ink);
-  cursor: pointer;
-  list-style: none;
-}
-.self-check summary::-webkit-details-marker {
-  display: none;
-}
-.self-check summary svg {
-  width: 15px;
-  height: 15px;
-  transition: transform 0.14s;
-}
-.self-check[open] summary svg {
-  transform: rotate(180deg);
-}
-.study .reader-scroll .self-check .self-check-lead {
-  font-size: 12.5px;
-  line-height: 1.48;
-  color: var(--muted);
-  margin: 0 0 8px;
-}
-.self-check ul {
-  margin: 0 0 11px;
-  padding-left: 17px;
-  display: grid;
-  gap: 5px;
-  font-size: 12.5px;
-  line-height: 1.48;
-  color: var(--body);
-}
 
 /* Naming questions */
 .recall-form {
@@ -201,8 +66,9 @@
   outline: none;
 }
 .recall-input-row input:focus {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 2px var(--line);
+  outline: none;
+  border-color: var(--target);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--target) 22%, transparent);
 }
 .recall-input-row input::placeholder {
   color: var(--muted);
@@ -213,353 +79,21 @@
   padding-inline: 14px;
   font-size: 13px;
 }
-.lab-view-toolbar .lab-move-mobile {
-  display: none;
-}
 @media (max-width: 850px), (pointer: coarse) {
   .recall-input-row input {
     font-size: 16px;
   }
 }
-@media (max-width: 850px), (max-height: 550px) {
-  .lab-view-toolbar .lab-move-mobile {
-    display: inline-flex;
-  }
-}
 
 /* Traditional gross anatomy lab experience */
-.phase-stepper {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  list-style: none;
-  margin: 0 0 9px;
-  padding: 0;
-}
-.phase-step {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  font-weight: 510;
-  color: var(--muted);
-  white-space: nowrap;
-  min-width: 0;
-}
-.phase-step + .phase-step::before {
-  content: '';
-  width: 10px;
-  height: 1px;
-  background: var(--line-strong);
-  margin-right: 1px;
-  flex-shrink: 0;
-}
-.phase-badge {
-  width: 17px;
-  height: 17px;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  font-size: 11.5px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  background: var(--fill);
-  color: var(--muted);
-  flex-shrink: 0;
-}
-.phase-badge svg {
-  width: 10.5px;
-  height: 10.5px;
-  stroke-width: 2.6;
-}
-.phase-step.is-active {
-  color: var(--ink);
-  font-weight: 600;
-}
-.phase-step.is-active .phase-badge {
-  background: var(--accent);
-  color: #fff;
-}
-:root[data-theme='dark'] .phase-step.is-active .phase-badge {
-  color: #161818;
-}
-.phase-step.is-done {
-  color: var(--good);
-}
-.phase-step.is-done .phase-badge {
-  background: var(--mint);
-  color: var(--good);
-}
 
 /* 3D Lab View Toolbar inside Study panel */
-.lab-view-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 22px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: var(--soft);
-}
-.lab-view-toolbar button {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 30px;
-  padding: 4px 10px;
-  font-size: 11.5px;
-  font-weight: 530;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--body);
-  transition:
-    background-color 0.14s,
-    border-color 0.14s,
-    color 0.14s;
-}
-.lab-view-toolbar:has(> button:nth-child(3)) button {
-  padding-inline: 4px;
-  white-space: nowrap;
-}
-@media (pointer: coarse) {
-  .study .lab-view-toolbar button { min-height: 40px; }
-}
-.lab-view-toolbar button svg {
-  width: 13px;
-  height: 13px;
-  flex-shrink: 0;
-  color: var(--muted);
-}
-.lab-view-toolbar button:hover:not(:disabled) {
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
-.lab-view-toolbar button:hover:not(:disabled) svg {
-  color: var(--ink);
-}
-.lab-view-toolbar button[aria-pressed='true'] {
-  background: var(--over);
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
-.lab-view-toolbar button[aria-pressed='true'] svg {
-  color: var(--ink);
-}
-.lab-view-toolbar button:disabled {
-  opacity: 0.55;
-}
-
-.lab-goals-list {
-  margin: 8px 0 0;
-  padding-left: 17px;
-  display: grid;
-  gap: 4px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--body);
-}
 
 /* Current lab task */
-.lab-task-card {
-  margin-top: 14px;
-  padding: 10px 0 0;
-  border-top: 1px solid var(--line);
-}
-.lab-task-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  font-weight: 630;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.task-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2.5px 8px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 580;
-  background: var(--fill);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.task-status svg {
-  width: 11.5px;
-  height: 11.5px;
-  flex-shrink: 0;
-}
-.task-status.is-found {
-  background: var(--mint);
-  color: var(--good);
-}
-.study .reader-scroll .lab-task-primary {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ink);
-}
-.lab-task-primary strong {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.lab-structures {
-  margin-top: 15px;
-  padding-top: 13px;
-  border-top: 1px solid var(--line);
-}
-.structure-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.structure-chip {
-  display: inline-flex;
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  align-items: center;
-  padding: 5px 9px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--soft);
-  color: var(--body);
-  font-size: 12.5px;
-  font-weight: 490;
-  line-height: 1.25;
-  text-align: left;
-  transition:
-    background-color 0.14s,
-    border-color 0.14s,
-    color 0.14s;
-}
-.structure-chip:hover:not(:disabled) {
-  background: var(--over);
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
-.structure-chip.is-target {
-  border-color: color-mix(in srgb, var(--target) 36%, transparent);
-  color: var(--target);
-  font-weight: 570;
-}
-.structure-chip.is-target:hover:not(:disabled) {
-  border-color: var(--target);
-  color: var(--target);
-}
-.structure-chip[aria-pressed='true'] {
-  background: var(--mint);
-  border-color: var(--target);
-  color: var(--target);
-  font-weight: 580;
-}
 
 /* Inline Anatomy Quick Card */
-.lab-quick-card {
-  margin-top: 12px;
-  padding: 12px 0 0;
-  border-top: 1px solid var(--line);
-}
-.quick-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-.quick-card-head strong {
-  display: block;
-  margin-top: 4px;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--ink);
-}
-.study .reader-scroll .quick-card-body {
-  margin: 8px 0 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--body);
-}
-.study .reader-scroll .quick-card-clinical {
-  margin: 7px 0 0;
-  padding-top: 7px;
-  border-top: 1px solid var(--line);
-  font-size: 12.5px;
-  line-height: 1.48;
-  color: var(--body);
-}
-.quick-card-clinical b {
-  color: var(--ink);
-  font-weight: 600;
-}
-.quick-restore-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 9px;
-  padding: 0;
-  font-size: 11.5px;
-  font-weight: 540;
-  color: var(--accent);
-}
-.quick-restore-link svg {
-  width: 12px;
-  height: 12px;
-}
-.quick-restore-link:hover {
-  text-decoration: underline;
-}
-
-
-@media (max-width: 730px) {
-  .phase-stepper {
-    gap: 4px;
-    margin-bottom: 6px;
-  }
-  .phase-step {
-    font-size: 11.5px;
-    gap: 4px;
-  }
-  .phase-step + .phase-step::before {
-    width: 6px;
-  }
-  .lab-view-toolbar {
-    padding: 6px 14px;
-  }
-  .lab-view-toolbar button {
-    min-height: 28px;
-    font-size: 11.5px;
-  }
-}
 
 /* Optional landmark practice shares the lab panel and its camera. */
-.study-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-.study .study-caption .category { margin: 0; }
-.study .drill-launch {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 0;
-  color: var(--accent);
-  font-size: 12.5px;
-  font-weight: 560;
-}
-.drill-launch svg { width: 15px; height: 15px; }
-.drill-launch:hover { text-decoration: underline; }
 .study.drill .panel-head {
   padding-inline-end: 22px;
   border-bottom: 1px solid var(--line);
@@ -570,7 +104,6 @@
   line-height: 1.23;
 }
 /* The question in hand is not a wrong answer. */
-.study.is-quiz .progress-line .current::before { background: var(--ink); }
 .drill-feedback { margin: 16px 0; }
 .drill-feedback strong { color: var(--good); }
 .drill-picker { display: flex; gap: 8px; }
@@ -587,23 +120,8 @@
 }
 .drill .study-actions .outline { justify-content: center; }
 @media (pointer: coarse) {
-  .study .drill-launch, .drill-picker > *, .drill .study-actions button { min-height: 44px; }
-}
-
-@media (max-width: 730px), (max-height: 565px) and (orientation: landscape) {
-  .study.reader .lesson-progress {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 2px 14px;
-    height: auto;
-  }
-  .study .phase-stepper { margin: 0; }
-  .study .phase-step:not(.is-active), .study .phase-step::before,
-  .study .phase-badge { display: none; }
-  .study.reader .study-index { display: flex; white-space: nowrap; font-size: 11.5px; }
-  .study.reader .progress-line { flex: 1; }
-  .study.reader .study-caption { margin-bottom: 5px; }
+  .drill-picker > *,
+.drill .study-actions button { min-height: 44px; }
 }
 
 .drill-context {
@@ -625,168 +143,23 @@
 
 
 /* Lab step: task, explanation, then extras */
-.view-tools-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  margin-inline: auto 4px;
-  padding: 0 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.view-tools-toggle svg {
-  width: 14px;
-  height: 14px;
-}
-.view-tools-toggle:hover,
-.view-tools-toggle[aria-expanded='true'] {
-  color: var(--ink);
-  background: var(--over);
-}
-.study .lab-task-card {
-  margin: 12px 0 14px;
-  padding: 11px 0 12px;
-  border-block: 1px solid var(--line);
-}
-.study .lab-task-label {
-  font-size: 12.5px;
-  font-weight: 560;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--muted);
-}
-.study .task-status[hidden] {
-  display: none;
-}
-.study .reader-scroll .lab-task-primary {
-  font-size: 15px;
-  line-height: 1.45;
-}
-.study .lab-task-primary strong {
-  color: var(--target);
-}
-.study .reader-scroll .lab-highlight {
-  margin: 7px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-.study .lab-highlight strong {
-  color: var(--target);
-  font-weight: 560;
-}
-.study .lab-quick-card {
-  margin: 0 0 14px;
-  padding: 0 0 12px;
-  border-top: 0;
-  border-bottom: 1px solid var(--line);
-}
-.study .quick-card-head strong {
-  margin-top: 0;
-}
-.lab-extras {
-  margin-top: 18px;
-  border-top: 1px solid var(--line);
-}
-.study .lab-extras > details,
-.study .lab-extras > .drill-launch {
-  margin: 0;
-  border-top: 0;
-  border-bottom: 1px solid var(--line);
-}
-.study .lab-extras > details > summary {
-  min-height: 44px;
-  font-size: 13px;
-  font-weight: 520;
-  color: var(--ink);
-}
-.lab-extras summary small {
-  margin-left: 5px;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.study .lab-extras > .drill-launch {
-  display: flex;
-  justify-content: flex-start;
-  width: 100%;
-  min-height: 56px;
-  padding-block: 11px;
-  gap: 10px;
-  font-size: 13px;
-  text-align: left;
-  border-radius: 0;
-}
-.drill-launch small {
-  display: block;
-  margin-top: 2px;
-  font-size: 12.5px;
-  font-weight: 450;
-  color: var(--muted);
-}
-.drill-launch svg { flex: none; }
-.drill-launch svg:last-child { margin-left: auto; }
-.study .lab-structures { padding: 0; }
-.lab-structures .structure-chips { padding-bottom: 13px; }
-.study .lab-about > p { margin: 0 0 10px; font-size: 13px; line-height: 1.55; }
-.lab-about > b { font-size: 12.5px; font-weight: 560; }
-.lab-about .lab-context { border-bottom: 0; }
 
 /* Quiz: how to answer, the answer, the next action */
-.study .reader-scroll .quiz-how {
-  margin: 10px 0 14px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--body);
-}
 .study .options { margin-top: 0; }
-.answer-mode {
-  min-height: 32px;
-  margin-top: 6px;
-  font-size: 13px;
-  font-weight: 540;
-  color: var(--accent);
-}
-.answer-mode:hover:not(:disabled) {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .study-actions .show-answer { justify-content: center; }
-.study .feedback .right-answer,
-.study .feedback .your-answer { color: var(--ink); }
-.study .feedback .review-3d {
-  margin-top: 11px;
-  min-height: 36px;
-  font-size: 13px;
-  color: var(--ink);
-}
 .study .drill-how {
   margin: 8px 0 14px;
   color: var(--body);
 }
 .study-actions button { white-space: normal; }
 @media (pointer: coarse) {
-  .study .view-tools-toggle,
-  .study .answer-mode,
-  .study .feedback .review-3d,
-  .study .structure-chip,
-  .study .quick-restore-link,
   .study .panel-head .back-link,
-  .study .study-actions button,
-  .study .lab-view-toolbar button {
+.study .study-actions button {
     min-height: 44px;
   }
 }
-@media (max-width: 730px), (max-height: 565px) and (orientation: landscape) {
-  .study .lab-task-card { margin-block: 8px 11px; padding-block: 8px 10px; }
-  .study .reader-scroll .quiz-how { margin-block: 5px 9px; font-size: 13px; }
-}
 .study-actions .show-answer { flex: 1; }
-.study .lesson-review b { color: var(--ink); }
 .study.drill .study-actions > .outline { flex: 1; }
-@media (max-width: 730px) {
-  .onward-name { display: none; }
-}
 /* Lab and quiz text sits on a solid surface, including over the model on phones. */
 .study.reader {
   background: var(--surface);
@@ -802,27 +175,7 @@
 }
 
 /* Unfinished quizzes */
-.study .reader-scroll .quiz-earlier {
-  margin: 0 0 10px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--body);
-}
-.quiz-earlier button {
-  display: inline-flex;
-  min-height: 24px;
-  font-weight: 560;
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.study .reader-scroll .lab-task-label { margin: 0 0 6px; line-height: 1.4; }
-.study .lab-task-card .answer-mode { margin-top: 4px; }
 @media (pointer: coarse) {
-  .quiz-earlier button { min-height: 44px; align-items: center; }
-}
-@media (pointer: coarse) {
-  .study .lab-context,
   .study .sources a { min-height: 44px; }
   .study .sources a { display: flex; align-items: center; }
   .study .detail-grip { flex-basis: 44px; min-height: 44px; margin-bottom: -8px; }
@@ -835,7 +188,7 @@
 }
 /* A full touch target with the visible fill clear of the dividers. */
 @media (pointer: coarse) {
-  .study .panel-head :is(.view-tools-toggle, .drill-context) {
+  .study .panel-head :is(.drill-context) {
     border-block: 5px solid transparent;
     background-clip: padding-box;
     border-radius: 12px;

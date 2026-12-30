@@ -10,6 +10,9 @@ import './lab-caption.css';
 // These labs put the words on the model and keep one short caption below it.
 export const captioned = (lesson?: LessonSet) => !!lesson?.steps.length && lesson.steps.every((s) => s.beats?.length);
 
+/** The undergraduate labs write their captions by hand, in English only for now. */
+export const handwritten = (lesson?: LessonSet) => captioned(lesson) && !lesson!.steps[0].sizes;
+
 /** One stretch of the lab. `filled` runs from 0 to 1. */
 export type Stretch = { name: string; filled: number; now: boolean; go: () => void; peek: (on: boolean) => void };
 export type Mark = 'now' | 'todo' | 'correct' | 'incorrect' | 'skipped';
@@ -137,8 +140,11 @@ export function LabCaption({ label, title, path, marks, place, note, more, back,
           </nav>
         ) : practice ? null : (
           <div className="caption-path is-quiz">
-            {marks?.map((mark, i) => <i key={i} className={mark} />)}
-            <span className="sr-only">{place}</span>
+            {/* A quiz across the whole course has too many questions for separate marks. */}
+            {marks && marks.length > 12 ? <span>{place}</span> : <>
+              {marks?.map((mark, i) => <i key={i} className={mark} />)}
+              <span className="sr-only">{place}</span>
+            </>}
           </div>
         )}
       </aside>
