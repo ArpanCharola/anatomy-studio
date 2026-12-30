@@ -15,7 +15,7 @@ On a phone, select a structure and swipe up on the handle above its name to read
 - Choose **Pull apart** and drag the slider to set the spacing. To put a region back together without leaving it, drag the slider to 0%.
 - Choose **Whole body** or press **1** to bring back everything that is hidden, moved or outside the current region. It keeps your selection, pinned labels and open section. **Reset** or **R** also clears those and returns to the starting view.
 - Select a structure, open the **•••** menu beside its name and choose **Pin label** to keep a label on the model. Select another structure to add a second label. Tap a label to remove it. Labels are temporary and clear when you reset, change models or start a lab. Bookmarks are saved separately.
-- In **Course**, open a lab and choose **Quiz by typing names**. Type the name you recognize. For unscored practice, choose the **Practice** button in the lab or its block and find each landmark without the highlight.
+- In **Course**, open a lab and choose **Quiz by typing names**. Type the name you recognize. If you do not see that button, choose **Skip to quiz**, then **Type the name instead**. For unscored practice, choose the **Practice** button in the lab or its block and find each landmark without the highlight.
 
 In desktop menus such as **Views**, use the arrow keys or type the start of an option, then press Enter. Escape closes the list without changing the view. Touch devices use their own selection menu.
 
