@@ -519,6 +519,10 @@ export function modelFitWarning(sex: Sex | undefined, ids: string[]) {
 // Keep the separate CT scan in its original pose. In the composite, explain
 // adaptations where the user selects them, including grouped selections.
 export function femaleRegistration(parts: Part[]) {
+ if (parts.length && parts.every(p => /^BH:(?:RADIUS|ULNA)_/.test(p.id))) {
+  const mirrored = parts.some(p => p.fittedSource?.startsWith('BoneHub VHF · mirrored left'));
+  return { label: 'Forearm bones · Position corrected', detail: mirrored ? 'Position corrected, shape unchanged. The radius was turned back about 60 degrees to match the wrist in the donor’s CT. The ulna moved with it by about 3 degrees. The humerus, hand and skin did not move. These are the donor’s left bones, reflected, because the scan cuts off part of the right elbow.' : 'Position corrected, shape unchanged. The radius was turned back about 60 degrees to match the wrist in the donor’s CT. The ulna moved with it by about 3 degrees. The humerus, hand and skin did not move.' };
+ }
  if (parts.some(p => p.fittedSource?.startsWith('BoneHub VHF · mirrored left'))) {
   return { label: 'Right arm · Mirrored left bones', detail: 'The CT scan cuts off part of the right elbow. The fitted right humerus, radius and ulna use the same donor’s left bones, reflected and aligned to the shoulder and wrist. Open the CT skeleton to see the scan as captured.' };
  }

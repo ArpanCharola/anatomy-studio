@@ -8,6 +8,10 @@ Registration matrices are in millimeters. They encode the fitted pose, with
 the current shoulder sockets, wrist, digit axes and HRA skin as constraints.
 Matrices map CT positions to atlas coordinates, except the phalange matrices
 which operate on the opened digit chains. See docs/female-registration.md.
+
+Use --forearms to replace only the four forearm bones. The first registration
+had turned the hand about 60 degrees against them. The matrices now turn
+the radius back and tilt the ulna by about 3 degrees, as in the wrist of her CT. The bones themselves are unchanged.
 """
 
 from __future__ import annotations
@@ -162,10 +166,13 @@ def main():
     parser.add_argument(
         "--ribs", action="store_true", help="Also refit an unadjusted rib cage"
     )
+    parser.add_argument("--forearms", action="store_true", help="Replace only radius and ulna")
     options = parser.parse_args()
     atlas = bone["AtlasReader"](MODELS / "atlas-female.json")
     ct = bone["AtlasReader"](MODELS / "bonehub.json")
     updates = register_arms(ct)
+    if options.forearms:
+        updates = {k: v for k, v in updates.items() if k[3:7] in ("RADI", "ULNA")}
     if options.ribs:
         refit = runpy.run_path(str(HERE / "refit-female-ribs.py"))["refit_ribs"]
         for pid, positions in refit(atlas).items():

@@ -68,6 +68,25 @@ The gums alone cannot cover the extent of the roots. Root exposure when the jaws
 
 The HRA eye group labels the thin coverings of the two optic nerves as *Dura mater right* and *Dura mater left*. These meshes follow the nerves between the globes and chiasm. The viewer calls them **Right optic nerve sheath** and **Left optic nerve sheath**. Searches for the source names still resolve to the same IDs. See the [anatomy of the dural sheath](https://pubmed.ncbi.nlm.nih.gov/21197611/) and [optic nerve course](https://www.ncbi.nlm.nih.gov/books/NBK507907/).
 
+### Forearms
+
+Corrected on December 29, 2026. The first registration placed hand and forearm separately. Against her own CT it had turned the wrist bones about 60 degrees around the radius (lunate 59, capitate 62, scaphoid 48).
+
+The radius is turned back by about 60 degrees (61 left, 58 right) around the line from its head to the lower end of the ulna. The ulna follows by about 3 degrees (2.9 left, 2.4 right). The hand did not move. The angle comes from her stored CT placement and not from the male model, which would need about 75. The lunate now lies within 5 degrees of its CT position against the radius. The scaphoid stays 25 degrees off, because the hand is bent differently. The move is rigid. Shape, size, humerus, hand and skin are unchanged.
+
+| Closest surfaces, mm | Left | Right |
+| --- | ---: | ---: |
+| Humerus to radius | 0.8 | 0.7 |
+| Humerus to ulna | 0.8 | 0.8 |
+| Radius to ulna | 0.9 | 0.7 |
+| Radius to scaphoid | 1.0 | 1.1 |
+| Radius to lunate | 0.8 | 1.0 |
+| Thinnest cover over the radius, before and now | 2.1, 4.5 | 2.2, 2.6 |
+| Thinnest cover over the ulna, before and now | 2.0, 3.2 | 2.4, 3.8 |
+| Lower end of the ulna moved | 10.8 | 8.5 |
+
+No bone surfaces cross. `register-female-skeleton.py --forearms` replays this step.
+
 ### Limbs and chest
 
 The CT field cuts through the right elbow. The composite uses the donor's left humerus, radius and ulna reflected and fitted on the right. The inspector identifies this substitution. [Forearm symmetry research](https://pmc.ncbi.nlm.nih.gov/articles/PMC8494372/) describes both the use and the limitations of contralateral templates. The left elbow was fitted again to separate intersecting surfaces. All ten phalangeal chains follow the open hand pose. Each digit still has a single grouped surface, so its joint angles are estimates. Tests check shoulder, elbow, wrist, knuckle and fingertip landmarks, skin containment, winding and nonadjacent triangle crossings.
