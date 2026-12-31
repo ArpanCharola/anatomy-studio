@@ -273,6 +273,7 @@ const everydayNames: Record<string, string> = {
   'spit gland': 'major salivary gland', 'spit glands': 'major salivary gland',
   'eye tooth': 'canine tooth', 'eye teeth': 'canine tooth',
   'white of the eye': 'sclera', 'white of eye': 'sclera',
+  'butterfly gland': 'thyroid gland',
   'back of thigh': 'hamstrings', 'back of the thigh': 'hamstrings', 'front of thigh': 'quads', 'front of the thigh': 'quads',
   'heel cord': 'achilles tendon', 'achilles heel': 'achilles tendon', 'wrist bone': 'wrist', 'wrist bones': 'wrist',
   'shin muscle': 'tibialis anterior', 'shin muscles': 'tibialis anterior',
