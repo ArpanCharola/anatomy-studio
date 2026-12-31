@@ -1,29 +1,29 @@
 {
- "generated": "2026-12-30",
+ "generated": "2026-12-31",
  "models": {
   "male": {
    "file": "atlas.json",
    "source": "BodyParts3D",
-   "parts": 2470,
-   "triangles": 2699111,
+   "parts": 2499,
+   "triangles": 2754527,
    "sourceTriangles": 6885850,
    "provenance": {
     "native": 1993,
     "mirrored": 242,
-    "registered": 225,
+    "registered": 254,
     "approximate": 10
    },
    "provenanceTriangles": {
     "native": 1975620,
     "mirrored": 314322,
-    "registered": 337069,
+    "registered": 392485,
     "approximate": 72100
    },
    "systems": {
     "skeletal": 296,
     "sensory": 45,
-    "nervous": 268,
-    "connective": 66,
+    "nervous": 288,
+    "connective": 75,
     "muscular": 414,
     "arterial": 645,
     "cardiac": 24,
@@ -71,14 +71,15 @@
      "structure": "Costal cartilages",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 14,
+     "meshes": 20,
      "examples": [
       "Left first costal cartilage",
       "Left second costal cartilage",
       "Left third costal cartilage"
      ],
      "tiers": [
-      "native"
+      "native",
+      "registered"
      ]
     },
     {
@@ -995,7 +996,7 @@
      "structure": "Joint ligaments (any)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 20,
+     "meshes": 22,
      "examples": [
       "Right long plantar ligament",
       "Left long plantar ligament",
@@ -1022,14 +1023,14 @@
     }
    ],
    "geometry": {
-    "parts": 2470,
-    "closed": 2200,
-    "open": 31,
-    "nonManifold": 242,
+    "parts": 2499,
+    "closed": 2220,
+    "open": 33,
+    "nonManifold": 251,
     "inconsistentWinding": 0,
     "inverted": 0,
     "withFragments": 242,
-    "degenerateTriangles": 3411,
+    "degenerateTriangles": 3413,
     "tinyTriangleBudget": 5
    },
    "worstParts": [
@@ -1338,6 +1339,38 @@
      "areaCm2": 863.5145193291037
     },
     {
+     "id": "BP43:sup-costal-cart-9-l",
+     "name": "Left ninth costal cartilage",
+     "system": "connective",
+     "tier": "registered",
+     "triangles": 1720,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 17,
+     "inconsistentWinding": 0,
+     "degenerate": 2,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 47.82173730203856
+    },
+    {
+     "id": "BP43:sup-costal-cart-9-r",
+     "name": "Right ninth costal cartilage",
+     "system": "connective",
+     "tier": "registered",
+     "triangles": 1720,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 17,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 47.64759550776119
+    },
+    {
      "id": "FIT:lung-21",
      "name": "Right posterior basal bronchopulmonary segment",
      "system": "respiratory",
@@ -1562,6 +1595,22 @@
      "areaCm2": 36.62517361613405
     },
     {
+     "id": "BP43:sup-costal-cart-8-l",
+     "name": "Left eighth costal cartilage",
+     "system": "connective",
+     "tier": "registered",
+     "triangles": 2290,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 6,
+     "nonManifoldEdges": 12,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 55.03443562514552
+    },
+    {
      "id": "FIT:lung-15",
      "name": "Right medial bronchopulmonary segment",
      "system": "respiratory",
@@ -1624,54 +1673,6 @@
      "closed": false,
      "inverted": false,
      "areaCm2": 69.86769074821142
-    },
-    {
-     "id": "FIT:lung-01",
-     "name": "Left hilum upper",
-     "system": "respiratory",
-     "tier": "registered",
-     "triangles": 618,
-     "components": 1,
-     "fragments": 0,
-     "boundaryEdges": 46,
-     "nonManifoldEdges": 0,
-     "inconsistentWinding": 0,
-     "degenerate": 0,
-     "closed": false,
-     "inverted": false,
-     "areaCm2": 27.326713259778998
-    },
-    {
-     "id": "FJ1383",
-     "name": "First lumbrical of right foot",
-     "system": "muscular",
-     "tier": "native",
-     "triangles": 474,
-     "components": 1,
-     "fragments": 0,
-     "boundaryEdges": 0,
-     "nonManifoldEdges": 11,
-     "inconsistentWinding": 0,
-     "degenerate": 2,
-     "closed": false,
-     "inverted": false,
-     "areaCm2": 12.522874312263896
-    },
-    {
-     "id": "FIT:lung-17",
-     "name": "Right hilum lower",
-     "system": "respiratory",
-     "tier": "registered",
-     "triangles": 833,
-     "components": 1,
-     "fragments": 0,
-     "boundaryEdges": 41,
-     "nonManifoldEdges": 0,
-     "inconsistentWinding": 0,
-     "degenerate": 0,
-     "closed": false,
-     "inverted": false,
-     "areaCm2": 38.77879905615578
     }
    ],
    "thoracicFit": {

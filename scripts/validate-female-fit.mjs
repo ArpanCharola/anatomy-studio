@@ -56,7 +56,7 @@ function checkFit(female, axis = 0) {
       const added = atlas.parts.filter(p => p.chunk === i);
       assert.equal(added.length, 59);
       for (const p of added) {
-        assert.ok(p.id.startsWith('BP43:') && p.fittedSource === 'BodyParts3D 4.3');
+        assert.ok(p.id.startsWith('BP43:FJ') && p.fittedSource === 'BodyParts3D 4.3');
         assert.ok(/right/i.test(p.name) ? p.bounds[1][0] < 0 : p.bounds[0][0] > 0, p.id);
       }
     }
@@ -145,7 +145,7 @@ function checkFit(female, axis = 0) {
     return best * 1000;
   }
   const deep = ['BP43:FJ3951', 'BP43:FJ3954', 'BP43:FJ3985', 'BP43:FJ3988'];
-  const peripheral = atlas.parts.filter(p => p.id.startsWith('BP43:')).map(p => p.id);
+  const peripheral = atlas.parts.filter(p => p.id.startsWith('BP43:FJ')).map(p => p.id);
   const right = female ? [] : getRegions(source).filter(r=>r.id==='right-shoulder-nerves' || r.id==='right-hand-nerves').flatMap(r=>r.focus);
   const neck = atlas.parts.filter(p=>p.id.startsWith('GUIDE:neck-')).map(p=>p.id);
   if (!female) {

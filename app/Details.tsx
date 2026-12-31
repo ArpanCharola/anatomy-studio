@@ -374,7 +374,7 @@ export function Details({
       ? 'Estimated from adjacent anatomy. The shape and dimensions were not segmented from this specimen.'
       : first.id.startsWith('ZA:nerve-digital-')
       ? 'Right median nerve branches grouped by digit. Some paths were shifted slightly to fit the hand. Branch junctions are approximate.'
-      : first.id.startsWith('BP43:')
+      : first.id.startsWith('BP43:FJ')
       ? t('Aligned to the male atlas using shared skeletal landmarks. Source ID {id}. Adjacent nerves from other references may overlap or end separately.', { id: first.id.slice(5) })
       : derived?.id === 'FIT:diaphragm'
       ? 'Estimated dome from adjacent female organs. The openings are approximate. Individual attachments, crura and the central tendon are not modeled.'
