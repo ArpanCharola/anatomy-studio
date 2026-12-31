@@ -171,6 +171,13 @@ for (const k of [
 ])
   assert.equal(current[k], moved[k]);
 assert.notEqual(focusSelection(current, focus).focus, current.focus);
+const isolated = focusSelection(
+  { ...initial("male"), selected: focus.elements, isolate: true },
+  focus,
+);
+assert.equal(isolated.isolate, true);
+assert.deepEqual(isolated.selected, focus.elements);
+assert.deepEqual(isolated.focus, focus.elements);
 // Same motion with different body proportions, offsets and available height.
 for (const [w, h] of [
   [406, 210],
