@@ -2,7 +2,7 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["numpy==2.4.6","scipy==1.17.1","trimesh==5.2.6"]
 # ///
-"""Approximate a female diaphragm from her ribs, spine and adjacent organs.
+"""Approximate a female diaphragm from the female ribs, spine and adjacent organs.
 
 Run uv run scripts/import-female-diaphragm.py --apply after importing organs.
 The output is a landmark-based study aid, not a segmented muscle. One smooth
@@ -41,7 +41,7 @@ FILE = "diaphragm-female.bin"
 CENTER = np.array([0, 1120, -62.0])
 GAP = 2.3
 STIFFNESS = 0.6
-# Lower edge by direction around the body, 0 in front and 90 on her left:
+# Lower edge by direction around the body, 0 in front and 90 on the left side:
 # xiphoid, costal margin, ribs 11 and 12, then beside the first lumbar vertebra.
 ANGLE = [-180, -172, -164, -154, -146, -135, -120, -105, -90, -75, -60, -45, -30, -15, 0,
          15, 30, 45, 60, 75, 90, 105, 120, 135, 146, 156, 166, 172, 180]

@@ -768,8 +768,8 @@ export function CrossSection({
                     <li>{t('The photograph and CT do not line up exactly, because the body shifted between the scan and freezing.')}</li>
                     <li>{t('Blue areas in the bowel and stomach are frozen medium filling gas spaces.')}</li>
                     <li>{t('The CT was made without contrast.')}</li>
-                    <li>{t('She has six lumbar vertebrae instead of the usual five.')}</li>
-                    <li>{t('Muscle names come from software that labeled her CT, adjusted to the photograph. Bone names come from her CT skeleton. They are drafts, and most other tissue has no name yet.')}</li>
+                    <li>{t('The donor has six lumbar vertebrae instead of the usual five.')}</li>
+                    <li>{t('Muscle names come from software that labeled the donor’s CT, adjusted to the photograph. Bone names come from the same donor’s CT skeleton. They are drafts, and most other tissue has no name yet.')}</li>
                   </ul>
                 )}
                 {rebuilt && <p>{t('This view is rebuilt from {n} transverse images about 5 mm apart, and its place in the model is approximate. Blue areas are frozen medium filling gas spaces.', { n: stack.length })}</p>}

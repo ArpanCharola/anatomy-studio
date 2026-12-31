@@ -338,6 +338,7 @@ export function Details({
         return 'Human Reference Atlas mouth and BoneHub CT';
       if (p.fittedSource?.startsWith('BoneHub VHF · mirrored left')) return p.fittedSource;
       if (p.id.startsWith('BH:COSTAL_')) return 'Female rib and sternum landmarks · BoneHub + HRA';
+      if (p.id.startsWith('FIT:peri-')) return 'Visible Human Female photographs · NLM';
       if (p.id.startsWith('FIT:fbp-')) return 'BodyParts3D · Male';
       if (p.id === 'FIT:diaphragm') return 'Female organ boundaries · HRA + CT Lite';
       if (p.id === 'FIT:fibrous-pericardium') return 'Derived heart envelope · BodyParts3D';

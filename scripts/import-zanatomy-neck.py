@@ -12,7 +12,7 @@ bone and cartilage of the neck is fitted to ours, and a smooth field carries
 those moves to the vessels. The donor gives the widths, the height of the fork
 and the way through the skull. In between, each vessel takes the smoothest
 course that joins our cut ends and clears its neighbors, and the cut ends of our
-own vessels bend with it. Lengths in millimeters, x to his left, y up, z forward.
+own vessels bend with it. Lengths in millimeters, x to the body's left, y up, z forward.
 """
 
 import gzip

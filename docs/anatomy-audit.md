@@ -12,10 +12,10 @@ The male count includes the reconstructed thoracic duct, cisterna chyli, ligamen
 | --- | --- | ---: | ---: |
 | native | Reference dataset with documented position adjustments | 1,993 | 973 |
 | mirrored | Source-published mirror of the contralateral mesh | 242 | 0 |
-| registered | Additional geometry aligned to this reference | 308 | 297 |
+| registered | Additional geometry aligned to this reference | 308 | 305 |
 | approximate | Derived from surfaces or landmarks | 10 | 5 |
 
-Native geometry carries 70.2% of male triangles and 69.3% of female triangles.
+Native geometry carries 70.2% of male triangles and 68.8% of female triangles.
 
 Male lymphatic meshes: 20. Female muscular meshes: 133. Separate female lower-limb donor meshes: 76.
 
@@ -137,8 +137,8 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 | Check | Male | Female |
 | --- | ---: | ---: |
-| Meshes | 2,553 | 1,275 |
-| Closed, manifold surfaces | 2,269 | 728 |
+| Meshes | 2,553 | 1,283 |
+| Closed, manifold surfaces | 2,269 | 736 |
 | Meshes with holes (boundary edges) | 37 | 463 |
 | Meshes with non-manifold edges | 256 | 103 |
 | Meshes with inconsistent face winding | 0 | 4 |
@@ -149,7 +149,7 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 Detached fragments include structures that are legitimately multi-part, such as intercostal muscles in separate spaces. Holes and non-manifold edges are the actionable defects; holes in the HuBMAP lung segments are walls stored once and shared with a neighbor.
 
-Triangle budget: male 2,812,925 of 6,885,850 source triangles (59.1% removed); female 3,138,273 of 7,786,935 (59.7% removed). The male source is already BodyParts3D's 99% reduction set.
+Triangle budget: male 2,812,925 of 6,885,850 source triangles (59.1% removed); female 3,159,089 of 7,786,935 (59.4% removed). The male source is already BodyParts3D's 99% reduction set.
 
 ### Male: largest topology defects
 

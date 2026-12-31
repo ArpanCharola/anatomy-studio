@@ -2,7 +2,7 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["numpy"]
 # ///
-"""Ease the front of her belly back.
+"""Ease the front of the female abdomen back.
 uv run scripts/flatten-female-belly.py
 
 The omentum of the female reference is a thick slab that stands far in front of

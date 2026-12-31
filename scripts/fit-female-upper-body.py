@@ -2,15 +2,15 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["numpy","scipy","trimesh","rtree"]
 # ///
-"""Fit his trunk, shoulder and neck muscles to her bones.
+"""Fit the male trunk, shoulder and neck muscles to the female bones.
 uv run scripts/fit-female-upper-body.py
 
 scripts/import-female-forearms.py carries the arm below the shoulder.
 
-No open source has these muscles for an adult female body. His meshes keep their
-own surface detail. A smooth warp carries them from his bones to hers, matched
+No open source has these muscles for an adult female body. The male meshes keep their
+own surface detail. A smooth warp carries them from the male bones to the female ones, matched
 over the bone surfaces. The layers of the belly wall then move outward together
-where her organs need the room, and everything stays under her skin.
+where the organs need the room, and everything stays under the skin.
 
 BodyParts3D (CC BY 4.0) and Z-Anatomy (CC BY-SA 4.0) go to separate files.
 Lengths in meters. No anatomist has reviewed the fit.
@@ -37,12 +37,12 @@ sys.path.insert(0, str(Path(__file__).parent / "lib"))
 from read_chunk import read_chunk  # noqa: E402
 
 models = Path(__file__).parents[1] / "public/models"
-his = json.loads((models / "atlas.json").read_text())
-hers = json.loads((models / "atlas-female.json").read_text())
+male_atlas = json.loads((models / "atlas.json").read_text())
+female_atlas = json.loads((models / "atlas-female.json").read_text())
 SKIN = "HRAF0003"
 FILES = {"FIT:fbp-": "female-upper-body.bin", "ZA:fza-": "female-upper-body-za.bin"}
 
-# His bones and hers.
+# Matching male and female bones.
 BONES = [
     ("FJ3178", "HRAF0823"), ("FJ3290", "HRAF0824"), ("FJ3393", "HRAF0825"), ("FJ3289", "BH:SKULL_MANDIBLE"),
     ("FJ3288", "HRAF0828 HRAF0959 HRAF0961"), ("FJ3152", "HRAF0827 HRAF0958 HRAF0960"),
@@ -128,7 +128,7 @@ def box(v):
 
 def warp_bones():
     """Start from each bone's box, then follow its surface."""
-    pairs = [(load(his, a), load(hers, b)) for a, b in BONES]
+    pairs = [(load(male_atlas, a), load(female_atlas, b)) for a, b in BONES]
     s = np.concatenate([box(a[0]) for a, _ in pairs])
     d = np.concatenate([box(b[0]) for _, b in pairs])
     warp = RBFInterpolator(s, d - s, kernel="thin_plate_spline", smoothing=1e-4)
@@ -206,14 +206,14 @@ def taut(surface):
 
 
 def make_room(fitted):
-    """Fit all layers of the belly wall between her organs and her skin, in order."""
+    """Fit all layers of the belly wall between the organs and the skin, in order."""
     organs = [
-        p["id"] for p in hers["parts"]
+        p["id"] for p in female_atlas["parts"]
         if p["system"] in ("digestive", "urinary") and p["bounds"][1][1] > 0.8 and p["bounds"][0][1] < 1.2
         and p["bounds"][1][2] > -0.05
     ]
-    full = grid(np.concatenate([dense(*load(hers, i), 20000) for i in organs]), np.maximum, 0.0)
-    skin = dense(*load(hers, SKIN), 900000)
+    full = grid(np.concatenate([dense(*load(female_atlas, i), 20000) for i in organs]), np.maximum, 0.0)
+    skin = dense(*load(female_atlas, SKIN), 900000)
     skin = skin[np.abs(skin[:, 0]) < 0.18]
     edge = gaussian_filter(filled(grid(skin, np.maximum, 0.0), 0.0), 1.5) - 0.006
     wall = {k: m for k, m in fitted.items() if any(w in k for w in WALL)}
@@ -301,19 +301,19 @@ def main():
     warp = warp_bones()
     fitted = {}
     for part, _, _, source in wanted:
-        v, f = load(his, source)
+        v, f = load(male_atlas, source)
         fitted[part] = (v + warp(v), f)
     make_room(fitted)
-    skin = trimesh.Trimesh(*load(hers, SKIN))
+    skin = trimesh.Trimesh(*load(female_atlas, SKIN))
 
     mine = {part for part, *_ in wanted} | {group for group, *_ in groups}
-    old = [p for p in hers["parts"] if p["id"] in mine]
-    hers["triangles"] -= sum(p["indexCount"] // 3 for p in old)
-    hers["parts"] = [p for p in hers["parts"] if p["id"] not in mine]
-    hers["concepts"] = [c for c in hers["concepts"] if c["id"] not in mine]
+    old = [p for p in female_atlas["parts"] if p["id"] in mine]
+    female_atlas["triangles"] -= sum(p["indexCount"] // 3 for p in old)
+    female_atlas["parts"] = [p for p in female_atlas["parts"] if p["id"] not in mine]
+    female_atlas["concepts"] = [c for c in female_atlas["concepts"] if c["id"] not in mine]
     for prefix, file in FILES.items():
         url, buf = f"/models/{file}", bytearray()
-        slot = next((i for i, c in enumerate(hers["chunks"]) if c["url"] == url), len(hers["chunks"]))
+        slot = next((i for i, c in enumerate(female_atlas["chunks"]) if c["url"] == url), len(female_atlas["chunks"]))
         for part, name, system, _ in wanted:
             if not part.startswith(prefix):
                 continue
@@ -328,17 +328,17 @@ def main():
                 entry[key] = len(buf)
                 buf += stream.tobytes()
             entry |= {"vertexCount": len(v), "indexCount": f.size, "bounds": [v.min(0).tolist(), v.max(0).tolist()]}
-            hers["parts"].append(entry)
-            hers["concepts"].append({"id": part, "name": name, "elements": [part]})
-            hers["triangles"] += len(f)
-        hers["concepts"] += [{"id": i, "name": n, "elements": e} for i, n, e in groups if i.startswith(prefix)]
+            female_atlas["parts"].append(entry)
+            female_atlas["concepts"].append({"id": part, "name": name, "elements": [part]})
+            female_atlas["triangles"] += len(f)
+        female_atlas["concepts"] += [{"id": i, "name": n, "elements": e} for i, n, e in groups if i.startswith(prefix)]
         packed = gzip.compress(bytes(buf), 9, mtime=0)
         (models / f"{file}.gz").write_bytes(packed)
         chunk = {"url": url, "bytes": len(buf), "gzip": f"{url}.gz", "gzipBytes": len(packed)}
-        hers["chunks"][slot : slot + 1] = [chunk]
+        female_atlas["chunks"][slot : slot + 1] = [chunk]
         print(f"{file}.gz {len(packed) / 1e6:.2f} MB")
-    (models / "atlas-female.json").write_text(json.dumps(hers, ensure_ascii=False, separators=(",", ":")))
-    print(len(hers["parts"]), "parts", len(hers["concepts"]), "concepts")
+    (models / "atlas-female.json").write_text(json.dumps(female_atlas, ensure_ascii=False, separators=(",", ":")))
+    print(len(female_atlas["parts"]), "parts", len(female_atlas["concepts"]), "concepts")
 
 
 main()

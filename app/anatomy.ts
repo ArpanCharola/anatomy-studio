@@ -136,6 +136,13 @@ export const EXPLANATIONS:Record<string,string> = {
  'uterus':'A muscular pelvic organ that receives an embryo from the uterine tube, houses and nourishes a developing fetus, and contracts during birth.',
  'ovary':'The paired female gonad. It holds the ovarian follicles, releases an oocyte in each cycle, and produces oestrogen and progesterone.',
  'fallopian tube':'The paired tube carrying an oocyte from the ovary toward the uterus. Fertilization normally takes place along its length.',
+ 'clitoris':'The main organ of female sexual sensation. Most of it is internal: a body bends back from the glans and divides into two crura along the pubic arch.',
+ 'bulb of vestibule':'Paired erectile tissue on each side of the vaginal opening, under the bulbospongiosus muscles. The bulbs fill with blood during arousal.',
+ 'labia majora':'The outer folds of the vulva, made of skin over fat. They cover the labia minora and the openings of the urethra and vagina.',
+ 'labium majus':'The outer folds of the vulva, made of skin over fat. They cover the labia minora and the openings of the urethra and vagina.',
+ 'labia minora':'The thin inner folds of the vulva. They border the vestibule, where the urethra and vagina open, and meet in front as the hood of the clitoris.',
+ 'labium minus':'The thin inner folds of the vulva. They border the vestibule, where the urethra and vagina open, and meet in front as the hood of the clitoris.',
+ 'female urethra':'A short tube, about 4 cm long, that carries urine from the bladder to the vestibule, just in front of the vagina. Its short length makes bladder infection more likely.',
  'vagina':'The muscular canal between the cervix and the vulva. It carries menstrual flow, receives the penis, and forms the birth canal.',
  'cervix':'The lower, narrow part of the uterus opening into the vagina. Its canal and mucus change across the cycle and dilate during labour.',
  'mammary gland':'The glandular tissue of the breast. Its lobes drain through lactiferous ducts to the nipple and produce milk after childbirth.',
@@ -396,7 +403,7 @@ const SYSTEM_NOTES:Record<Sex,Partial<Record<SystemId,string>>> = {
   reproductive:'The female reproductive structures represented here produce and carry oocytes, support fertilization and implantation, and produce sex hormones.',
   skeletal:'Bones form the supporting framework of the body. This female reference combines native Human Reference Atlas vertebrae, sternum, pelvis, and lower-limb bones with registered Visible Human Female CT bones from BoneHub and female costal cartilages.',
   connective:'Cartilage, ligaments, and other connective tissues support, connect, and separate structures. In this female reference they include the intervertebral disks and the soft tissue of the knee.',
-  muscular:'Skeletal muscles generate movement by pulling on their attachments. In this female reference, the trunk, arm and hand muscles are male muscles fitted to her bones.',
+  muscular:'Skeletal muscles generate movement by pulling on their attachments. In this female reference, the trunk, arm and hand muscles are male muscles fitted to the female bones.',
   integumentary:'The body surface provides an outer anatomical reference. In this female reference it also carries the breast and mammary gland.',
  },
 };
@@ -524,6 +531,9 @@ export function modelFitWarning(sex: Sex | undefined, ids: string[]) {
 // Keep the separate CT scan in its original pose. In the composite, explain
 // adaptations where the user selects them, including grouped selections.
 export function femaleRegistration(parts: Part[]) {
+ if (parts.length && parts.every(p => p.id.startsWith('FIT:peri-'))) {
+  return { label: 'Traced from donor photographs', detail: 'Outlined by eye on cross-section photographs of the donor of this skeleton. The external parts were then refitted to the skin of this model. Edges are approximate. The pale tissue beside the vagina is taken to be the bulbs.' };
+ }
  if (parts.length && parts.every(p => isFemaleForearm(p.id))) {
   return { label: 'Forearm and hand · Adapted from the male model', detail: 'Shape and fiber detail come from the male model, fitted to this body’s own arm and hand bones. Position and size are approximate.' };
  }
@@ -538,7 +548,7 @@ export function femaleRegistration(parts: Part[]) {
   return { label: 'Fitted hand · Approximate pose', detail: 'The fingers were opened to fit the hand surface. Each digit’s phalanges share one mesh. Individual joint positions are approximate.' };
  }
  if (parts.some(p => p.id.startsWith('FIT:fbp-') || p.id.startsWith('ZA:fza-'))) {
-  return { label: 'Male muscles fitted to her bones', detail: 'No open adult female source was found for these muscles. The male muscles were aligned to her bones, then fitted between her organs and skin. Their size, thickness and exact borders are approximate.' };
+  return { label: 'Male muscles fitted to the female bones', detail: 'No open adult female source was found for these muscles. The male muscles were aligned to the female bones, then fitted between the organs and skin. Their size, thickness and exact borders are approximate.' };
  }
  const numbers = parts.filter(p => p.id.startsWith('HRAF')).map(p => Number(p.id.slice(4)));
  if (numbers.some(n => (n >= 20 && n <= 69) || (n >= 382 && n <= 393) || (n >= 633 && n <= 646))) {

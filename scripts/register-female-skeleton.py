@@ -11,7 +11,7 @@ which operate on the opened digit chains. See docs/female-registration.md.
 
 Use --forearms to replace only the four forearm bones. The first registration
 had turned the hand about 60 degrees against them. The matrices now turn
-the radius back and tilt the ulna by about 3 degrees, as in the wrist of her CT. The bones themselves are unchanged.
+the radius back and tilt the ulna by about 3 degrees, as in the wrist of the donor's CT. The bones themselves are unchanged.
 """
 
 from __future__ import annotations

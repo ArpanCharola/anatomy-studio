@@ -97,7 +97,7 @@ const everydayQueries = [
   ['achilles heel', 'Calcaneal tendon', null], ['sit bones', 'Hip bone', 'Ischium'], ['head', 'Head', 'Skull'],
   ['neck', 'Neck', 'Cervical vertebra 1'], ['neck muscles', 'Muscle of neck', 'Sternocleidomastoid'], ['face muscles', null],
   ['temple', 'Temporal bone', null], ['lips', 'Lip', null], ['tonsils', null, 'Palatine tonsil'], ['teeth', 'Tooth', 'Tooth row'],
-  ['voice box', 'Laryngeal cartilage'], ['ear', 'External ear', null], ['pee tube', 'Urethra', null],
+  ['voice box', 'Laryngeal cartilage'], ['ear', 'External ear', null], ['pee tube', 'Urethra', 'Female urethra'],
   ['backside', 'Gluteal muscles'], ['anklebone', 'Talus', 'Left talus'], ['left anklebone', 'Left talus'],
   ['birth canal', null, 'Vagina'], ['eye tooth', 'Canine tooth', null], ['eye teeth', 'Canine tooth', null],
   ['white of the eye', 'Sclera', 'Left sclera'], ['whites of the eyes', 'Sclera', 'Left sclera'], ['left white of eye', 'Left sclera'],

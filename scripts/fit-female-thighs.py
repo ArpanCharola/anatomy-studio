@@ -2,7 +2,7 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["numpy==2.4.6","scipy==1.17.1"]
 # ///
-"""Put the donor's hip and thigh muscles back on her bones.
+"""Put the donor's hip and thigh muscles back on the same donor's bones.
 
 Run uv run scripts/fit-female-thighs.py --apply once, then fit-female-rectus.py.
 The first import matched bounding boxes, which left the hip and thigh groups

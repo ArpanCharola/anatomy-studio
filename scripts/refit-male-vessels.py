@@ -8,7 +8,7 @@ uv run scripts/refit-male-vessels.py
 
 The meshes keep their IDs, points and triangles. Only positions and normals
 change. The originals stay in the source files, so every run starts from the
-same points. Lengths in millimeters, x to his left, y up, z forward.
+same points. Lengths in millimeters, x to the body's left, y up, z forward.
 """
 
 import gzip

@@ -8,7 +8,7 @@ uv run scripts/refit-male-shoulder.py
 
 These BodyParts3D meshes keep their IDs, points and triangles. Only positions and
 normals change. The originals stay in the source files, so every run starts from
-the same points. Lengths in millimeters, x to his left, y up, z forward.
+the same points. Lengths in millimeters, x to the body's left, y up, z forward.
 """
 
 import gzip
@@ -38,7 +38,7 @@ SIDES = {
     -1: {"vein": "FJ2272", "deltoid": "FJ1468", "clavicle": "FJ3362"},
 }
 
-# His left groove between pectoralis major and deltoid, from level sections of both.
+# The left groove between pectoralis major and deltoid, from level sections of both.
 GUIDE = [
     (110.5, 1402.4, 7.8),
     (114, 1401.3, 9),

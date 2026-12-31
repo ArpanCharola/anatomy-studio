@@ -428,7 +428,7 @@ const neighborsOfMissing: [string[], string[]][] = [
   [['alveoli', 'alveolus', 'air sac', 'air sacs'], ['lungs', 'bronchi', 'trachea']],
   [['nostril', 'nostrils'], ['nose', 'hard palate']],
   [['scrotum'], ['testis']],
-  [['vulva', 'clitoris', 'labia'], ['vagina', 'uterus']],
+  [['vulva', 'clitoris', 'labia'], ['labia majora', 'labia minora', 'clitoris', 'vagina', 'uterus']],
 ];
 const missing = new Map(neighborsOfMissing.flatMap(([words, labels]) => words.map((word) => [word, labels] as const)));
 export const nearMissing = (word: string) => missing.get(word) ?? [];

@@ -8,11 +8,11 @@ Run uv run scripts/import-female-forearms.py --apply, after
 register-female-skeleton.py --forearms.
 
 Shapes are BodyParts3D 4.0 (CC BY 4.0). Every arm and hand bone of the male model is
-laid on her matching bone, section by section along its length, and the space
+laid on the matching female bone, section by section along its length, and the space
 between the bones carries the muscles. The source surfaces keep their triangles
 and their fiber relief. Where a muscle would touch bone or come too close to the
 skin, a smooth field moves it together with its neighbors, so the relief stays.
-Nothing here is traced from her. The fit is approximate.
+Nothing here is traced from the female donor. The fit is approximate.
 """
 
 import argparse
@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 legs = runpy.run_path(str(HERE / "lib" / "female_legs.py"))
 MODELS = legs["MODELS"]
 FILE = "forearm-female.bin"
-SOURCE = "BodyParts3D male model, fitted to her bones"
+SOURCE = "BodyParts3D male model, fitted to the female bones"
 SIDES = {"left": 1, "right": -1}
 
 # Female bone and the left male bone that matches it.
@@ -160,21 +160,21 @@ def middle_line(p, up, rows=15):
 
 
 def long_bone(a, b, turn_matrix, extra=None):
-    """Sections of his bone onto the same share of the length of hers."""
-    up, hers = axis(a), axis(b)
+    """Sections of the male bone onto the same share of the female bone's length."""
+    up, female_axis = axis(a), axis(b)
     t = share(a, up)
     g, ca = middle_line(a, up)
-    _, cb = middle_line(b, hers)
+    _, cb = middle_line(b, female_axis)
     at = lambda c, t: np.stack([np.interp(t, g, x) for x in c.T], 1)
-    ends = b[(b @ hers).argmin()] @ hers, b[(b @ hers).argmax()] @ hers
+    ends = b[(b @ female_axis).argmin()] @ female_axis, b[(b @ female_axis).argmax()] @ female_axis
     off = (a - at(ca, t)) @ turn_matrix.T
-    off -= np.outer(off @ hers, hers)
+    off -= np.outer(off @ female_axis, female_axis)
     if extra is not None:
-        off = Rotation.from_rotvec(np.outer(extra(t), hers)).apply(off)
+        off = Rotation.from_rotvec(np.outer(extra(t), female_axis)).apply(off)
     wide = lambda p, c, up: np.median(np.linalg.norm((p - at(c, share(p, up))), axis=1))
-    off *= wide(b, cb, hers) / wide(a, ca, up)
+    off *= wide(b, cb, female_axis) / wide(a, ca, up)
     x = at(cb, t) + off
-    x += np.outer(ends[0] + t * (ends[1] - ends[0]) - x @ hers, hers)
+    x += np.outer(ends[0] + t * (ends[1] - ends[0]) - x @ female_axis, female_axis)
     return x
 
 
@@ -193,29 +193,29 @@ def spread_out(a, x, n):
 
 
 def controls(male, target):
-    """Matching points on his and her bones. target(name) gives her bone as a left one."""
+    """Matching points on the male and female bones. target(name) gives the female bone as a left one."""
     out = []
     small = ("SCAPHOID", "LUNATE", "CAPITATE", "HAMATE", "TRIQUETRUM", "PISIFORM", "TRAPEZIUM")
-    his, her = (np.array([f(n).mean(0) for n in small]) for f in (lambda n: male.mesh(BONES[n])[0], lambda n: target(n)[0]))
-    wrist = Rotation.align_vectors(her - her.mean(0), his - his.mean(0))[0]
+    male_points, female_points = (np.array([f(n).mean(0) for n in small]) for f in (lambda n: male.mesh(BONES[n])[0], lambda n: target(n)[0]))
+    wrist = Rotation.align_vectors(female_points - female_points.mean(0), male_points - male_points.mean(0))[0]
     for k, (name, pid) in enumerate(BONES.items()):
         v, f, _ = male.mesh(pid)
         a, b = sample(v, f, 1500, k), sample(*target(name), 1500, 50 + k)
         tree = cKDTree(sample(*target(name), 14000, 90 + k))
-        up, hers = axis(a), axis(b)
-        base = Rotation.align_vectors([hers], [up])[0]
+        up, female_axis = axis(a), axis(b)
+        base = Rotation.align_vectors([female_axis], [up])[0]
         if name == "RADIUS":
             line = elbow_line(male.mesh(BONES["HUMERUS"])[0]), elbow_line(target("HUMERUS")[0])
             tip = lambda p, u: p[share(p, u) < 0.012].mean(0) - p[share(p, u) < 0.06].mean(0)
-            low = angle(tip(sample(*target(name), 9000, 1), hers), hers, line[1]) - angle(tip(sample(v, f, 9000, 1), up), up, line[0])
+            low = angle(tip(sample(*target(name), 9000, 1), female_axis), female_axis, line[1]) - angle(tip(sample(v, f, 9000, 1), up), up, line[0])
             low = (low + np.pi) % (2 * np.pi) - np.pi
-            zero = angle(base.as_matrix() @ line[0], hers, line[1])
+            zero = angle(base.as_matrix() @ line[0], female_axis, line[1])
             # The round head turns inside the muscles. The rest of the turn grows toward the wrist.
-            way = -1 if angle(np.cross(hers, line[1]), hers, line[1]) < 0 else 1
+            way = -1 if angle(np.cross(female_axis, line[1]), female_axis, line[1]) < 0 else 1
             x = long_bone(a, b, base.as_matrix(), lambda t: way * (np.interp(t, [0.05, 0.92], [low, 0.0]) - zero))
-            print("  radius turned %.0f degrees against his" % np.degrees(low))
+            print("  radius turned %.0f degrees against the male one" % np.degrees(low))
         elif name in ("SCAPULA", "ULNA", "HUMERUS") or name.startswith("META"):
-            starts = [Rotation.from_rotvec(hers * np.radians(d)) * base for d in range(0, 360, 20)]
+            starts = [Rotation.from_rotvec(female_axis * np.radians(d)) * base for d in range(0, 360, 20)]
             error, m, s, c, z = lay(a, b, starts)
             x = s * (a - c) @ m.T + z if name == "SCAPULA" else long_bone(a, b, m)
         else:
@@ -234,12 +234,12 @@ def controls(male, target):
                 out.append(spread_out(a[front] + n[front] * high, x[front] + n[front] @ m.T * high * 0.95, 24))
         out.append(spread_out(a, x, {"SCAPULA": 260, "HUMERUS": 380, "ULNA": 320, "RADIUS": 320}.get(name, 60)))
     for k, ids in FINGERS.items():
-        # Her finger is one mesh, his are two or three. Match shares of the whole length.
+        # The female finger is one mesh, the male ones are two or three. Match shares of the whole length.
         b = sample(*target(f"PHALANGE_HAND_{k}"), 2500, 200 + k)
         root = target(f"METACARPAL_{k}")[0].mean(0)
-        hers = np.linalg.svd(b - b.mean(0), full_matrices=False)[2][0]
-        hers *= np.sign(hers @ (b.mean(0) - root))
-        g, cb = middle_line(b, hers)
+        female_axis = np.linalg.svd(b - b.mean(0), full_matrices=False)[2][0]
+        female_axis *= np.sign(female_axis @ (b.mean(0) - root))
+        g, cb = middle_line(b, female_axis)
         tree, start, parts = cKDTree(b), male.mesh(BONES[f"METACARPAL_{k}"])[0].mean(0), []
         for pid in ids:
             v, f, _ = male.mesh(pid)
@@ -342,8 +342,8 @@ def build(atlas, male, side, muscles):
     """All muscles of one arm: key -> points, faces, normals."""
     s = SIDES[side]
     flip = np.array([s, 1.0, 1.0])
-    hers = lambda n: (lambda v, f: (v * flip, f if s > 0 else f[:, ::-1]))(*atlas.mesh(f"BH:{n}_{side.upper()}"))
-    p, q = controls(male, hers)
+    female_bone = lambda n: (lambda v, f: (v * flip, f if s > 0 else f[:, ::-1]))(*atlas.mesh(f"BH:{n}_{side.upper()}"))
+    p, q = controls(male, female_bone)
     warp = RBFInterpolator(p, q, kernel="linear", smoothing=2.0, degree=1)
     names = list(BONES) + ["TRAPEZOID"] + [f"PHALANGE_HAND_{k}" for k in FINGERS]
     his_bones = [male.mesh(i)[:2] for i in [*BONES.values(), *(x for ids in FINGERS.values() for x in ids)]]
@@ -353,7 +353,7 @@ def build(atlas, male, side, muscles):
     new = np.vstack([warp(v) for v, _, _ in source.values()])
     box = new.min(0) - 14, new.max(0) + 14
     skin = atlas.mesh("HRAF0003")
-    bone, skin = Field([hers(n) for n in names], *box), Field([(skin[0] * flip, skin[1] if s > 0 else skin[1][:, ::-1])], *box)
+    bone, skin = Field([female_bone(n) for n in names], *box), Field([(skin[0] * flip, skin[1] if s > 0 else skin[1][:, ::-1])], *box)
     # Points sit closer together on small muscles. Give each the area it stands for.
     weight = np.concatenate([np.full(len(v), np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1).sum() / len(v))
                              for v, f, _ in source.values()])
@@ -364,7 +364,7 @@ def build(atlas, male, side, muscles):
         n = n + corner_normals(x, f) - corner_normals(v, f)
         n /= np.linalg.norm(n, axis=1)[:, None] + 1e-9
         volume = lambda v: abs(np.einsum("ij,ij->", v[f[:, 0]], np.cross(v[f[:, 1]], v[f[:, 2]]))) / 6000
-        print("%-20s %-5s %5.1f mL, his %5.1f. In bone %.1f mm at most (his %.1f), skin at least %.1f mm away" % (
+        print("%-20s %-5s %5.1f mL, male %5.1f. In bone %.1f mm at most (male %.1f), skin at least %.1f mm away" % (
             k, side, volume(x), volume(v), -bone.dist(x).min(), -touch[at - len(v):at].min(), -skin.dist(x).max()), flush=True)
         out[k] = x * flip, f if s > 0 else f[:, ::-1], n * flip
     return out
