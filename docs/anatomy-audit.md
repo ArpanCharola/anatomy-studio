@@ -12,10 +12,10 @@ The male count includes the reconstructed thoracic duct, cisterna chyli, ligamen
 | --- | --- | ---: | ---: |
 | native | Reference dataset with documented position adjustments | 1,993 | 973 |
 | mirrored | Source-published mirror of the contralateral mesh | 242 | 0 |
-| registered | Additional geometry aligned to this reference | 254 | 297 |
+| registered | Additional geometry aligned to this reference | 308 | 297 |
 | approximate | Derived from surfaces or landmarks | 10 | 5 |
 
-Native geometry carries 71.7% of male triangles and 69.3% of female triangles.
+Native geometry carries 70.2% of male triangles and 69.3% of female triangles.
 
 Male lymphatic meshes: 20. Female muscular meshes: 133. Separate female lower-limb donor meshes: 76.
 
@@ -124,7 +124,7 @@ The [optional diagrams](male-guides.md) are excluded from these counts. Their ma
 | Peritoneum / greater omentum | high | mesh (2, registered) | mesh (1) | Greater omentum |
 | Lymph nodes (any) | high | mesh (15, registered) | mesh (6) | Inferior tracheobronchial lymph nodes |
 | Cisterna chyli | medium | mesh (1, approximate) | missing | Cisterna chyli |
-| Joint ligaments (any) | high | mesh (22, native/mirrored/registered) | mesh (12) | Right long plantar ligament |
+| Joint ligaments (any) | high | mesh (69, native/mirrored/registered) | mesh (12) | Right long plantar ligament |
 | Thyroid gland | high | mesh (1, registered) | mesh (1, registered) | Thyroid gland |
 
 Of 72 checklist structures, the male model has 64 with meshes, 3 grouped and 5 missing. The female model has 46, 2 and 24.
@@ -137,19 +137,19 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 | Check | Male | Female |
 | --- | ---: | ---: |
-| Meshes | 2,499 | 1,275 |
-| Closed, manifold surfaces | 2,220 | 728 |
-| Meshes with holes (boundary edges) | 33 | 463 |
-| Meshes with non-manifold edges | 251 | 103 |
+| Meshes | 2,553 | 1,275 |
+| Closed, manifold surfaces | 2,269 | 728 |
+| Meshes with holes (boundary edges) | 37 | 463 |
+| Meshes with non-manifold edges | 256 | 103 |
 | Meshes with inconsistent face winding | 0 | 4 |
 | Closed meshes with inverted normals | 0 | 2 |
 | Meshes with small detached fragments | 242 | 83 |
-| Degenerate triangles | 3,413 | 964 |
+| Degenerate triangles | 3,421 | 964 |
 | Meshes under 60 triangles | 5 | 23 |
 
 Detached fragments include structures that are legitimately multi-part, such as intercostal muscles in separate spaces. Holes and non-manifold edges are the actionable defects; holes in the HuBMAP lung segments are walls stored once and shared with a neighbor.
 
-Triangle budget: male 2,754,527 of 6,885,850 source triangles (60.0% removed); female 3,138,273 of 7,786,935 (59.7% removed). The male source is already BodyParts3D's 99% reduction set.
+Triangle budget: male 2,812,925 of 6,885,850 source triangles (59.1% removed); female 3,138,273 of 7,786,935 (59.7% removed). The male source is already BodyParts3D's 99% reduction set.
 
 ### Male: largest topology defects
 
@@ -157,7 +157,11 @@ Triangle budget: male 2,754,527 of 6,885,850 source triangles (60.0% removed); f
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Mesentery of small intestine | digestive | native | 25,172 | 0 | 201 | 0 | 212 |
 | Right corona ciliaris | sensory | native | 11,788 | 0 | 72 | 0 | 34 |
+| Right posterior sacroiliac ligament | connective | registered | 1,599 | 2 | 53 | 0 | 0 |
+| Left posterior sacroiliac ligament | connective | registered | 1,599 | 3 | 52 | 0 | 0 |
 | Left corona ciliaris | sensory | native | 10,150 | 3 | 42 | 0 | 35 |
+| Left ligament of head of femur | connective | registered | 803 | 99 | 14 | 0 | 0 |
+| Right ligament of head of femur | connective | registered | 803 | 99 | 14 | 0 | 0 |
 | Eyebrow | integumentary | native | 6,174 | 0 | 35 | 0 | 165 |
 | External intercostal muscle | muscular | mirrored | 26,534 | 0 | 34 | 0 | 46 |
 | innermost intercostal muscle | muscular | native | 21,278 | 0 | 34 | 0 | 8 |
@@ -166,10 +170,6 @@ Triangle budget: male 2,754,527 of 6,885,850 source triangles (60.0% removed); f
 | Right hilum | respiratory | registered | 1,423 | 113 | 0 | 0 | 0 |
 | Left medial basal bronchopulmonary segment | respiratory | registered | 455 | 105 | 0 | 0 | 0 |
 | Innermost intercostal muscle | muscular | mirrored | 21,206 | 0 | 25 | 0 | 8 |
-| Left hilum | respiratory | registered | 1,362 | 86 | 0 | 0 | 0 |
-| Suspensory ligament of right lens | sensory | native | 2,484 | 0 | 21 | 0 | 3 |
-| Left anterior bronchopulmonary segment | respiratory | registered | 631 | 81 | 0 | 0 | 0 |
-| Right lateral basal bronchopulmonary segment | respiratory | registered | 448 | 78 | 0 | 0 | 0 |
 
 ### Female: largest topology defects
 
